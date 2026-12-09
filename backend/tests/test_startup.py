@@ -1,0 +1,48 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from tests.conftest import make_settings
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+EXPECTED_PATHS = {
+    "/api/v1/health",
+    "/api/v1/health/database",
+    "/api/v1/metrics/definitions",
+    "/api/v1/metrics/definitions/{metric_id}",
+    "/api/v1/data-sources",
+    "/api/v1/pipeline/runs",
+    "/api/v1/pipeline/runs/{run_id}",
+}
+
+
+def test_app_starts_without_any_database() -> None:
+    with TestClient(create_app(make_settings())) as client:
+        assert client.get("/api/v1/health").status_code == 200
+
+
+def test_openapi_documents_exactly_the_phase_1_endpoints() -> None:
+    with TestClient(create_app(make_settings())) as client:
+        document = client.get("/api/v1/openapi.json").json()
+        assert client.get("/api/v1/docs").status_code == 200
+    assert set(document["paths"]) == EXPECTED_PATHS
+    assert all(set(ops) == {"get"} for ops in document["paths"].values())
+
+
+def test_openapi_export_is_deterministic() -> None:
+    def export() -> str:
+        return subprocess.run(
+            [sys.executable, "-m", "app.scripts.export_openapi"],
+            cwd=BACKEND_DIR,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+
+    first = export()
+    assert first == export()
+    assert json.loads(first)["info"]["title"] == "FinSight API"

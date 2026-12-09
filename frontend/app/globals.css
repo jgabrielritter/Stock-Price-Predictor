@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/*
+ * FinSight design tokens. Dark-first terminal palette:
+ * cool charcoal surfaces, hairline borders instead of shadows, and emerald reserved for
+ * "working / available" semantics. Amber = needs attention, red = failure, slate = not built yet.
+ */
+@theme {
+  --color-base: #0e1114;
+  --color-panel: #14181c;
+  --color-raised: #1b2025;
+  --color-line: #283038;
+  --color-line-strong: #36404a;
+  --color-ink: #e4e7ea;
+  --color-muted: #98a1ab;
+  --color-faint: #6c7682;
+  --color-ok: #34a57c;
+  --color-ok-soft: #5cc49b;
+  --color-warn: #d2a04c;
+  --color-fail: #dd6b5e;
+  --color-planned: #7d8894;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ok-soft);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+
+const DESTINATIONS = [
+  { link: "Overview", heading: "FinSight" },
+  { link: "Companies", heading: "Companies" },
+  { link: "Comparisons", heading: "Comparisons" },
+  { link: "Portfolios", heading: "Portfolios" },
+  { link: "Risk analytics", heading: "Risk analytics" },
+  { link: "Forecasting", heading: "Forecasting" },
+  { link: "Reports", heading: "Reports" },
+  { link: "Data sources", heading: "Data sources" },
+  { link: "Settings", heading: "Settings" },
+];
+
+test("overview separates healthy infrastructure from absent financial data", async ({ page }) => {
+  await page.goto("/");
+  const infrastructure = page.getByRole("region", { name: "Infrastructure" });
+  await expect(infrastructure.getByText("Online")).toBeVisible();
+  await expect(infrastructure.getByText("Healthy")).toBeVisible();
+  await expect(infrastructure.getByText("Up to date")).toBeVisible();
+
+  const data = page.getByRole("region", { name: "Financial data" });
+  await expect(data.getByText("None ingested yet")).toBeVisible();
+  await expect(data.getByText("Ingestion not built yet")).toBeVisible();
+  await expect(data.getByText("None recorded")).toBeVisible();
+});
+
+test("every navigation destination opens with its title", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const destination of DESTINATIONS) {
+    await nav.getByRole("link", { name: new RegExp(`^${destination.link}`) }).click();
+    await expect(page.getByRole("heading", { level: 1, name: destination.heading })).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: new RegExp(`^${destination.link}`) }),
+    ).toHaveAttribute("aria-current", "page");
+  }
+});
+
+test("unbuilt modules say so instead of showing data", async ({ page }) => {
+  for (const path of ["/comparisons", "/portfolios", "/risk", "/forecasting", "/reports"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
+  }
+});
+
+test("data sources lists SEC EDGAR from the database with an empty run history", async ({ page }) => {
+  await page.goto("/data-sources");
+  const source = page.getByRole("article", { name: "SEC EDGAR" });
+  await expect(source.getByText("Ingestion not built yet")).toBeVisible();
+  await expect(source.getByText("No data ingested")).toBeVisible();
+  await expect(page.getByText("No ingestion runs recorded")).toBeVisible();
+});
+
+test("companies page explains metric definitions served by the API", async ({ page }) => {
+  await page.goto("/companies");
+  const toggle = page.getByRole("button", { name: /Return on equity/ });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByText("Net income attributable to parent / Average equity attributable to parent"),
+  ).toBeVisible();
+});
+
+test("unknown addresses show a not-found page", async ({ page }) => {
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+});

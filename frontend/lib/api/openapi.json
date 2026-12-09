@@ -1,0 +1,1413 @@
+{
+  "components": {
+    "schemas": {
+      "ApiHealth": {
+        "description": "Liveness of the API process only. It says nothing about the database or data.",
+        "properties": {
+          "build_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Sha"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/ConfigurationStatus"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
+          "scope_note": {
+            "title": "Scope Note",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version",
+          "methodology_version",
+          "environment",
+          "build_sha",
+          "checked_at",
+          "configuration",
+          "scope_note"
+        ],
+        "title": "ApiHealth",
+        "type": "object"
+      },
+      "ConfigurationIssueOut": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "required_for": {
+            "title": "Required For",
+            "type": "string"
+          },
+          "setting": {
+            "description": "Environment variable name. Values are never returned.",
+            "title": "Setting",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "warning",
+              "error"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "setting",
+          "severity",
+          "message",
+          "required_for"
+        ],
+        "title": "ConfigurationIssueOut",
+        "type": "object"
+      },
+      "ConfigurationStatus": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigurationIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "issues"
+        ],
+        "title": "ConfigurationStatus",
+        "type": "object"
+      },
+      "DataSourceList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DataSourceList",
+        "type": "object"
+      },
+      "DataSourceOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "configuration": {
+            "additionalProperties": true,
+            "description": "Non-secret metadata only. Credentials are never stored here.",
+            "title": "Configuration",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataSourceStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "provider",
+          "source_name",
+          "source_type",
+          "enabled",
+          "configuration",
+          "created_at",
+          "updated_at",
+          "status"
+        ],
+        "title": "DataSourceOut",
+        "type": "object"
+      },
+      "DataSourceStatus": {
+        "properties": {
+          "configuration": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ],
+            "title": "Configuration",
+            "type": "string"
+          },
+          "configuration_messages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Configuration Messages",
+            "type": "array"
+          },
+          "data_available": {
+            "description": "True only if at least one run has succeeded.",
+            "title": "Data Available",
+            "type": "boolean"
+          },
+          "ingestion": {
+            "description": "not_implemented: no ingestion job exists yet in this build. disabled: a job exists but the source is switched off. ready: a job exists and the source is enabled.",
+            "enum": [
+              "not_implemented",
+              "disabled",
+              "ready"
+            ],
+            "title": "Ingestion",
+            "type": "string"
+          },
+          "last_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_successful_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Successful Run At"
+          }
+        },
+        "required": [
+          "ingestion",
+          "configuration",
+          "configuration_messages",
+          "data_available",
+          "last_run",
+          "last_successful_run_at"
+        ],
+        "title": "DataSourceStatus",
+        "type": "object"
+      },
+      "DatabaseConnectivity": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Error class only; connection details are not exposed",
+            "title": "Error"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "reachable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the database is not configured",
+            "title": "Reachable"
+          },
+          "server_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Version"
+          }
+        },
+        "required": [
+          "configured",
+          "reachable",
+          "latency_ms",
+          "server_version",
+          "error"
+        ],
+        "title": "DatabaseConnectivity",
+        "type": "object"
+      },
+      "DatabaseHealth": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "database": {
+            "$ref": "#/components/schemas/DatabaseConnectivity"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "migrations": {
+            "$ref": "#/components/schemas/MigrationStatus"
+          },
+          "status": {
+            "enum": [
+              "healthy",
+              "not_configured",
+              "unavailable",
+              "migrations_pending",
+              "schema_mismatch"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "detail",
+          "checked_at",
+          "database",
+          "migrations"
+        ],
+        "title": "DatabaseHealth",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IngestionRunDetail": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "data_source_code": {
+            "title": "Data Source Code",
+            "type": "string"
+          },
+          "data_source_id": {
+            "title": "Data Source Id",
+            "type": "integer"
+          },
+          "error_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "execution_metadata": {
+            "additionalProperties": true,
+            "title": "Execution Metadata",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "records_failed": {
+            "title": "Records Failed",
+            "type": "integer"
+          },
+          "records_processed": {
+            "title": "Records Processed",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "validation_results": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationResultOut"
+            },
+            "title": "Validation Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "data_source_id",
+          "data_source_code",
+          "status",
+          "started_at",
+          "completed_at",
+          "records_processed",
+          "records_failed",
+          "error_summary",
+          "execution_metadata",
+          "validation_results"
+        ],
+        "title": "IngestionRunDetail",
+        "type": "object"
+      },
+      "IngestionRunOut": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "data_source_code": {
+            "title": "Data Source Code",
+            "type": "string"
+          },
+          "data_source_id": {
+            "title": "Data Source Id",
+            "type": "integer"
+          },
+          "error_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "execution_metadata": {
+            "additionalProperties": true,
+            "title": "Execution Metadata",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "records_failed": {
+            "title": "Records Failed",
+            "type": "integer"
+          },
+          "records_processed": {
+            "title": "Records Processed",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "data_source_id",
+          "data_source_code",
+          "status",
+          "started_at",
+          "completed_at",
+          "records_processed",
+          "records_failed",
+          "error_summary",
+          "execution_metadata"
+        ],
+        "title": "IngestionRunOut",
+        "type": "object"
+      },
+      "IngestionRunPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IngestionRunOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "items"
+        ],
+        "title": "IngestionRunPage",
+        "type": "object"
+      },
+      "InputBasis": {
+        "enum": [
+          "period",
+          "period_end",
+          "average_balance",
+          "prior_period"
+        ],
+        "title": "InputBasis",
+        "type": "string"
+      },
+      "LastRun": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "started_at",
+          "completed_at"
+        ],
+        "title": "LastRun",
+        "type": "object"
+      },
+      "MetricCategory": {
+        "enum": [
+          "profitability",
+          "liquidity",
+          "leverage",
+          "growth",
+          "cash_flow"
+        ],
+        "title": "MetricCategory",
+        "type": "string"
+      },
+      "MetricDefinitionList": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MetricDefinitionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "methodology_version",
+          "count",
+          "note",
+          "items"
+        ],
+        "title": "MetricDefinitionList",
+        "type": "object"
+      },
+      "MetricDefinitionOut": {
+        "properties": {
+          "calculation_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Calculation Notes",
+            "type": "array"
+          },
+          "category": {
+            "$ref": "#/components/schemas/MetricCategory"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "methodology_reference": {
+            "title": "Methodology Reference",
+            "type": "string"
+          },
+          "required_inputs": {
+            "items": {
+              "$ref": "#/components/schemas/MetricInputOut"
+            },
+            "title": "Required Inputs",
+            "type": "array"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/MetricUnit"
+          },
+          "unit_description": {
+            "title": "Unit Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "category",
+          "description",
+          "formula",
+          "required_inputs",
+          "unit",
+          "unit_description",
+          "calculation_notes",
+          "limitations",
+          "methodology_reference"
+        ],
+        "title": "MetricDefinitionOut",
+        "type": "object"
+      },
+      "MetricInputOut": {
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/InputBasis"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "line_item": {
+            "title": "Line Item",
+            "type": "string"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_item",
+          "display_name",
+          "basis",
+          "optional"
+        ],
+        "title": "MetricInputOut",
+        "type": "object"
+      },
+      "MetricUnit": {
+        "enum": [
+          "ratio",
+          "currency"
+        ],
+        "title": "MetricUnit",
+        "type": "string"
+      },
+      "MigrationStatus": {
+        "properties": {
+          "current_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision"
+          },
+          "head_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Revision"
+          },
+          "up_to_date": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the database could not be checked",
+            "title": "Up To Date"
+          }
+        },
+        "required": [
+          "current_revision",
+          "head_revision",
+          "up_to_date"
+        ],
+        "title": "MigrationStatus",
+        "type": "object"
+      },
+      "Problem": {
+        "description": "RFC 9457 problem details. Served with media type application/problem+json.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ValidationIssue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "examples": [
+              "urn:finsight:problem:not-found"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "ValidationIssue": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationIssue",
+        "type": "object"
+      },
+      "ValidationResultOut": {
+        "properties": {
+          "affected_records": {
+            "title": "Affected Records",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "warning",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "validation_type": {
+            "title": "Validation Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "validation_type",
+          "status",
+          "affected_records",
+          "message",
+          "details",
+          "created_at"
+        ],
+        "title": "ValidationResultOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "\nFinSight API: Phase 1 foundation.\n\nImplemented: health checks, financial metric **definitions**, data-source registry and\ningestion run history. No financial data is ingested or computed yet; endpoints that would\nneed it do not exist. Errors use `application/problem+json` (RFC 9457).\n",
+    "license": {
+      "identifier": "GPL-3.0-only",
+      "name": "GPL-3.0"
+    },
+    "title": "FinSight API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/data-sources": {
+      "get": {
+        "operationId": "get_data_sources_api_v1_data_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Registered data sources with configuration and ingestion status",
+        "tags": [
+          "data sources"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiHealth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "API liveness and configuration status",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/database": {
+      "get": {
+        "operationId": "get_database_health_api_v1_health_database_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseHealth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseHealth"
+                }
+              }
+            },
+            "description": "Database not healthy"
+          }
+        },
+        "summary": "Database connectivity and migration status",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/metrics/definitions": {
+      "get": {
+        "operationId": "list_metric_definitions_api_v1_metrics_definitions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MetricCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricDefinitionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Financial metric definitions (formulas, inputs, limitations)",
+        "tags": [
+          "metrics"
+        ]
+      }
+    },
+    "/api/v1/metrics/definitions/{metric_id}": {
+      "get": {
+        "operationId": "get_metric_api_v1_metrics_definitions__metric_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "metric_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9_]{1,64}$",
+              "title": "Metric Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricDefinitionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One metric definition",
+        "tags": [
+          "metrics"
+        ]
+      }
+    },
+    "/api/v1/pipeline/runs": {
+      "get": {
+        "operationId": "get_runs_api_v1_pipeline_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "data_source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{2,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Data Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "running",
+                    "succeeded",
+                    "partial",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRunPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Ingestion run history, newest first",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/api/v1/pipeline/runs/{run_id}": {
+      "get": {
+        "operationId": "get_run_detail_api_v1_pipeline_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Run Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "One ingestion run with its validation results",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    }
+  }
+}
