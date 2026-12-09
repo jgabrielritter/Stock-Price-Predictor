@@ -1,0 +1,8 @@
+# Dependencies of legacy/stock_price_predictor.py (the original 2024 script).
+# These versions are the ones the Phase 0 audit actually ran the script with (2026-12-09, Python 3.13).
+# matplotlib, listed in the original README, is NOT imported by the script and is omitted.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+plotly==7.2.0
+yfinance==1.8.0
