@@ -46,3 +46,29 @@ def test_openapi_export_is_deterministic() -> None:
     first = export()
     assert first == export()
     assert json.loads(first)["info"]["title"] == "FinSight API"
+
+
+def test_openapi_documents_errors_as_problem_json() -> None:
+    """Documented error responses must match what the error handlers actually send."""
+    with TestClient(create_app(make_settings())) as client:
+        document = client.get("/api/v1/openapi.json").json()
+    problem_ref = {"$ref": "#/components/schemas/Problem"}
+    error_responses = [
+        (path, code, response)
+        for path, ops in document["paths"].items()
+        for code, response in ops["get"]["responses"].items()
+        if int(code) >= 400
+    ]
+    assert error_responses
+    for path, code, response in error_responses:
+        if path == "/api/v1/health/database":
+            # Health reports its 503 state as a DatabaseHealth body, not a problem.
+            assert response["content"]["application/json"]["schema"] == {
+                "$ref": "#/components/schemas/DatabaseHealth"
+            }
+            continue
+        assert response["content"] == {"application/problem+json": {"schema": problem_ref}}, (
+            path,
+            code,
+        )
+    assert "HTTPValidationError" not in document["components"]["schemas"]

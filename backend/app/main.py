@@ -13,6 +13,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
+from app.api.openapi import install_openapi
 from app.api.v1 import api_router
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -109,4 +110,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
 
     app.include_router(api_router)
+    install_openapi(app)
     return app
