@@ -1,0 +1,127 @@
+"""Environment-based configuration.
+
+Values come from environment variables (and, for local development only, a repository-root
+`.env` file). Secrets are typed as `SecretStr` so they never appear in reprs or logs.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+REPO_ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
+_PLACEHOLDER_DOMAINS = re.compile(
+    r"@([A-Za-z0-9-]+\.)*(example\.(com|org|net)|[A-Za-z0-9-]+\.example|your-domain\.[A-Za-z.]+)$",
+    re.IGNORECASE,
+)
+
+Severity = Literal["warning", "error"]
+
+
+@dataclass(frozen=True)
+class ConfigurationIssue:
+    setting: str
+    severity: Severity
+    message: str
+    required_for: str
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT_ENV_FILE,
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    finsight_env: Literal["development", "test", "production"] = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    cors_origins: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3000"]
+    )
+    finsight_build_sha: str | None = None
+
+    database_url: SecretStr | None = None
+    database_connect_timeout_seconds: int = Field(default=3, ge=1, le=30)
+
+    sec_user_agent: str | None = None
+    sec_max_requests_per_second: float = Field(default=5, gt=0, le=10)
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator("cors_origins")
+    @classmethod
+    def _reject_wildcard(cls, value: list[str]) -> list[str]:
+        if "*" in value:
+            raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed")
+        return value
+
+    @field_validator("database_url", "sec_user_agent", "finsight_build_sha", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    def sec_user_agent_issue(self) -> ConfigurationIssue | None:
+        """Why SEC_USER_AGENT cannot be used yet, or None if it is acceptable.
+
+        The SEC fair-access policy requires a User-Agent that identifies the requester with a
+        real contact. FinSight never invents one, so placeholders are rejected.
+        """
+        required_for = "SEC EDGAR ingestion (Phase 2)"
+        value = self.sec_user_agent
+        if value is None:
+            return ConfigurationIssue(
+                "SEC_USER_AGENT",
+                "warning",
+                "Not set. Provide an application name and a contact email you control.",
+                required_for,
+            )
+        match = _EMAIL.search(value)
+        if match is None:
+            return ConfigurationIssue(
+                "SEC_USER_AGENT", "warning", "Must include a contact email address.", required_for
+            )
+        if _PLACEHOLDER_DOMAINS.search(match.group(0)):
+            return ConfigurationIssue(
+                "SEC_USER_AGENT",
+                "warning",
+                "Uses a placeholder email domain; replace it with a real contact.",
+                required_for,
+            )
+        return None
+
+    def configuration_issues(self) -> list[ConfigurationIssue]:
+        issues: list[ConfigurationIssue] = []
+        if self.database_url is None:
+            issues.append(
+                ConfigurationIssue(
+                    "DATABASE_URL",
+                    "error",
+                    "Not set. The API cannot reach PostgreSQL.",
+                    "All database-backed endpoints",
+                )
+            )
+        sec_issue = self.sec_user_agent_issue()
+        if sec_issue is not None:
+            issues.append(sec_issue)
+        return issues
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
