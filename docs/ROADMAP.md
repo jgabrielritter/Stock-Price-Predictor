@@ -2,26 +2,30 @@
 
 Each phase ends with something that **works end to end**, is tested in CI, and is documented. A phase is complete only when its exit criteria are verified by commands that were actually run, not by inspection.
 
-## Phase 0 — Audit and architecture ✅ (this change)
+## Phase 0 — Audit and architecture ✅
 Delivered: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [DATA_SOURCES.md](DATA_SOURCES.md), [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md), [API_CONTRACTS.md](API_CONTRACTS.md), [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md), the legacy script relocated to `legacy/` with pinned deps and a reproducible audit script, the README rewritten, and `.env.example`.
 
-## Phase 1 — Foundation
+## Phase 1 — Foundation ✅
 **Goal:** an empty-but-real application. `docker compose up` gives a web shell talking to an API backed by a migrated Postgres, and CI is green.
 
-1. `backend/`: `pyproject.toml` (uv), FastAPI app factory, `pydantic-settings` config, structured logging with request IDs, problem+json error handlers, CORS allow-list.
-2. DB: SQLAlchemy 2.0 base, session management, Alembic. First migration: `data_source`, `ingestion_run`, `validation_result` (the provenance backbone).
-3. Endpoints: `/health`, `/health/ready`, `/meta`, `/metrics/definitions`, the last backed by a metric registry with definitions only, no calculations yet.
-4. `analytics/` package skeleton with `MetricResult` and status enums, plus unit tests of the result contract.
-5. `frontend/`: Next.js (App Router, TS strict, Tailwind), dark theme tokens, app shell with the nine-item navigation, Overview page showing API health and `/meta`. Other pages are honest "Not built yet — Phase N" placeholders; no fake charts.
-6. `lib/format` with tested formatters (currency, %, ratio, compact large numbers, dates, negatives in parentheses or minus, per the setting).
-7. Generated API types (`openapi-typescript`) plus a CI drift check.
-8. `docker-compose.yml` (postgres, api, web), Dockerfiles, `.env.example` updated.
-9. GitHub Actions: ruff, mypy, pytest (Postgres service), eslint, tsc, vitest, Playwright smoke (shell loads, health shows OK), pip-audit and npm audit.
+Delivered (details in [ARCHITECTURE.md §10](ARCHITECTURE.md#10-what-phase-1-implements)):
 
-**Exit criteria:** fresh clone → `docker compose up` → shell at `localhost:3000` shows "API: healthy, DB: migrated"; CI green; `DEVELOPMENT_SETUP.md` steps verified on a clean checkout.
+1. `backend/`: uv project, FastAPI app factory, `pydantic-settings` config with validation of `SEC_USER_AGENT` (no invented contact; placeholders rejected), JSON logging with request ids, problem+json errors, CORS allow-list.
+2. Database: SQLAlchemy 2.0, Alembic with a naming convention, migration `0001` creating `data_sources`, `ingestion_runs` and `validation_results`, and registering SEC EDGAR as a disabled source.
+3. Endpoints: `/health`, `/health/database` (healthy, not configured, unavailable, migrations pending, schema mismatch), `/metrics/definitions[/{id}]`, `/data-sources`, `/pipeline/runs[/{id}]`.
+4. `analytics/`: `MetricResult` and `MetricStatus` contract; a registry of 10 metric **definitions**, with no calculations.
+5. `frontend/`: Next.js, TypeScript strict, Tailwind v4, dark theme; app shell with nine destinations; Overview separating infrastructure health from data availability; Data Sources and Settings pages backed by the API; honest placeholders for the six unbuilt modules.
+6. `lib/format` with tested formatters.
+7. OpenAPI → TypeScript generation, with a CI drift check.
+8. `docker-compose.yml` (db, one-shot migrate, api, web) with health checks and dependency ordering; multi-stage, non-root Dockerfiles; `.env.example`.
+9. GitHub Actions: backend (ruff, mypy strict, migration round trip, `alembic check`, pytest on PostgreSQL), frontend (ESLint, tsc, Vitest, build), API contract drift, and the Compose stack with Playwright plus a database-outage check.
+
+**Exit criteria (verified):** a fresh clone with no `.env` → `docker compose up --build` → all services healthy, migration job exited 0 → the Overview shows API online, database healthy and "None ingested yet"; Playwright passes against that stack; the `DEVELOPMENT_SETUP.md` commands were run on a clean checkout.
+
+Not done in Phase 1, by decision: `pip-audit` / `npm audit` in CI (moved to Phase 8); negative numbers in parentheses (needs a settings store); authentication (Phase 4).
 
 ## Phase 2 — SEC financial data pipeline
-1. SEC client: User-Agent from config, ≤ 5 req/s token bucket, retries with backoff, typed errors.
+1. SEC client: User-Agent from config (refuse to run while `SEC_USER_AGENT` is missing or a placeholder), ≤ 5 req/s token bucket, retries with backoff, typed errors.
 2. Ticker/CIK/exchange load → `company`, `security`.
 3. Submissions → `company` profile and `filing`.
 4. Companyfacts → `financial_fact` (raw, idempotent upserts).
@@ -29,7 +33,7 @@ Delivered: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [ARCHITECTURE.md](ARCHITECTURE.
 6. Transform v1 → `financial_value` + lineage: period derivation, Q4, YTD differencing, restatement flags.
 7. Validation checks ([DATA_SOURCES.md §4](DATA_SOURCES.md#4-data-integrity-checks-phase-2)) → `validation_result`.
 8. CLI: `finsight ingest sec --cik …`, `--tickers-file`, `finsight validate`.
-9. API: `/data-sources`, `/data-sources/status`, `/pipeline/runs`. UI: **Data Sources** page (freshness, runs, open issues).
+9. API: register SEC ingestion in `IMPLEMENTED_INGESTION`; add freshness and open validation issues to each source's `status`. UI: extend the existing **Data Sources** page with freshness and open issues.
 10. Tests: transforms run against **real, committed SEC JSON excerpts** for 5–8 companies chosen to cover edge cases (Sept FY end, 52/53-week year, bank, restater, negative equity, pre-ASC 606 history). Each fixture records its URL and retrieval date.
 
 **Exit:** ingest the fixture companies from the live SEC API (needs network access), with zero validation *errors* and warnings explained; integration tests pass.
@@ -56,15 +60,22 @@ Performance (query plans, caching), security review (threat model, dependency au
 
 ---
 
+## Decisions made
+
+| Decision | Outcome | When |
+|---|---|---|
+| Licence | **GPL-3.0 retained** | Phase 1 |
+| Project visibility | **Public portfolio project** | Phase 1 |
+| Initial data source | **SEC EDGAR** | Phase 1 |
+| Market data | **No paid provider for now**; nothing may assume market prices are available | Phase 1 |
+
 ## Open decisions
 
 | # | Decision | Needed by | Recommendation |
 |---|---|---|---|
-| 1 | Keep **GPL-3.0** or relicense (owner is sole author) | Phase 1 | Owner's choice. MIT/Apache-2.0 are more common for portfolio projects; GPL-3.0 is fine if copyleft is intended. |
-| 2 | **Market-data provider** and account | Phase 4 (earlier if prices are wanted on the overview) | Tiingo free tier for development |
-| 3 | **Deployment visibility** (private vs public demo) | Phase 4 | Private until a provider license permits display; a public demo can show SEC fundamentals only |
-| 4 | **`SEC_USER_AGENT` contact** | Phase 2 | A dedicated project email, not a personal one |
-| 5 | **Authentication** approach | Phase 4 | Server-side sessions (e.g. via an auth library compatible with FastAPI) with per-user portfolio ownership |
-| 6 | **Hosting** target | Phase 8 | Decide later; Docker images keep options open |
-| 7 | **Cloud session network access** for `data.sec.gov`, `www.sec.gov`, the price provider and `api.stlouisfed.org` | Phase 2 | Add these hosts to the environment allowlist when Phase 2 starts |
-| 8 | Fate of `legacy/` after Phase 6 | Phase 6 | Remove; the audit document preserves the findings |
+| 1 | **`SEC_USER_AGENT` contact email** (blocks Phase 2 ingestion; FinSight will not invent one) | Phase 2 | A dedicated project address you control, not a personal one |
+| 2 | **Cloud session network access** to `data.sec.gov` and `www.sec.gov` (blocked today) | Phase 2 | Add both hosts to the environment allowlist when Phase 2 starts. CI does not need them. |
+| 3 | **Market-data source** for Phase 4, within the no-paid-provider constraint | Phase 4 | Re-evaluate free tiers and their display/redistribution terms then; a public demo can show SEC fundamentals without any price data |
+| 4 | **Authentication** approach | Phase 4 | Server-side sessions with per-user portfolio ownership |
+| 5 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |
+| 6 | Fate of `legacy/` after Phase 6 | Phase 6 | Remove; the audit document preserves the findings |

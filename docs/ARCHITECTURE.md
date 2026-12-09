@@ -1,6 +1,6 @@
 # FinSight Architecture
 
-Status: **Proposed (Phase 0)**. Nothing below is implemented yet except `docs/` and `legacy/`.
+Status: **Phase 1 implemented.** Sections 1–9 are the target design. [Section 10](#10-what-phase-1-implements) describes what exists in the code today and where it deviates from the target. Anything not listed in section 10 is not built yet.
 
 ## 1. Goals that drive the design
 
@@ -51,9 +51,9 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 | API | FastAPI, Pydantic v2 | As briefed |
 | ORM / migrations | SQLAlchemy 2.0 (typed, sync), Alembic | Sync engine: simpler, and the API is not I/O-bound on many concurrent upstream calls. Revisit only if profiling says so. |
 | DB | PostgreSQL 16 | `NUMERIC` for money and source values; `JSONB` for run parameters and validation details |
-| Python tooling | `uv` + `pyproject.toml` + `uv.lock`, Ruff (lint+format), mypy (strict on `analytics/`) | |
+| Python tooling | `uv` + `pyproject.toml` + `uv.lock`, Ruff (lint+format), mypy | Phase 1 runs mypy **strict on the whole backend**, tests included (with relaxed overrides for test helpers). |
 | Analytics | pandas, NumPy, scikit-learn (Phase 6 only), statsmodels only if needed | |
-| Frontend | Next.js (App Router), React, TypeScript (strict), Tailwind CSS, Recharts | As briefed |
+| Frontend | Next.js (App Router), React, TypeScript (strict), Tailwind CSS, Recharts | As briefed. Recharts arrives with the first real chart (Phase 3); Phase 1 has no charts. |
 | API contract | FastAPI OpenAPI → `openapi-typescript` → `frontend/lib/api/schema.d.ts` | CI fails if the generated file is stale. This replaces "shared types" without a shared package. |
 | Server state in UI | TanStack Query | Caching, loading and error states without hand-rolled hooks |
 | Testing | pytest (+ `hypothesis` for metric edge cases), Vitest + Testing Library, Playwright (`--trace off` by default) | |
@@ -139,7 +139,7 @@ Full schema: [DATA_DICTIONARY.md](DATA_DICTIONARY.md). API: [API_CONTRACTS.md](A
 
 ## 7. Configuration
 
-Configuration uses `pydantic-settings`, read from environment variables; `.env` is used for local development only. See [.env.example](../.env.example) and [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md). The app refuses to start without `SEC_USER_AGENT` when SEC ingestion is enabled.
+Configuration uses `pydantic-settings`, read from environment variables; `.env` is used for local development only. See [.env.example](../.env.example) and [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md). In Phase 1 the API starts with any configuration and **reports** missing or invalid settings (by name, never value) on `/api/v1/health`. From Phase 2, SEC ingestion will refuse to run without a valid `SEC_USER_AGENT`.
 
 ## 8. Security baseline
 
@@ -150,13 +150,13 @@ Configuration uses `pydantic-settings`, read from environment variables; `.env` 
 * Rate limiting on expensive endpoints (comparisons, reports, forecast runs), in process at first.
 * Outbound HTTP only to configured provider base URLs (no user-supplied URLs, so no SSRF surface).
 * Logging never includes API keys, the SEC contact email, or portfolio contents.
-* Dependency auditing in CI (`pip-audit`, `npm audit --omit=dev`), plus Dependabot.
+* Dependency auditing in CI (`pip-audit`, `npm audit --omit=dev`), plus Dependabot. *Not yet in Phase 1 CI;* scheduled for Phase 8 hardening, or earlier if an advisory affects a dependency.
 * **Authentication:** none in Phases 1–3 (read-only public data). Before portfolios are exposed on a shared deployment (Phase 4), add server-side sessions with per-user ownership checks on every portfolio query. Decision recorded in [ROADMAP.md](ROADMAP.md#open-decisions).
 
 ## 9. Coding conventions
 
 **Python**
-* Ruff (format + lint, including `I`, `B`, `UP`, `S`); mypy strict for `analytics/`, `transforms/` and `core/`.
+* Ruff (format + lint, including `I`, `B`, `UP`, `S`, `C4`, `SIM`, `RUF`); mypy strict for the whole backend.
 * Type hints everywhere; no bare `except`; domain errors are subclasses of `FinSightError`.
 * Analytics functions take explicit inputs and return typed results. A result that cannot be computed returns a `MetricResult(value=None, status=…, reason=…)`; it never returns `0` and never raises for expected data gaps.
 * Every metric or formula change updates [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md) in the same PR and bumps the relevant `transform_version` / `METHODOLOGY_VERSION`.
@@ -171,3 +171,93 @@ Configuration uses `pydantic-settings`, read from environment variables; `.env` 
 
 **Data**
 * No hand-entered financial values anywhere in the repo. Test fixtures are real excerpts with source URL and retrieval date, or synthetic data labelled `SYNTHETIC` in the file name and header.
+
+## 10. What Phase 1 implements
+
+Phase 1 is the application foundation: a real API, database and web app with no financial data. Everything below is in the code and covered by tests.
+
+### 10.1 Runtime topology
+
+```text
+ browser ──► web (Next.js, :3000) ──HTTP GET──► api (FastAPI, :8000) ──► db (PostgreSQL 16)
+                                                       ▲
+                               migrate (alembic upgrade head, runs once) ──┘
+```
+
+`docker-compose.yml` starts `db`, then `migrate`, then `api` (only after `migrate` exits 0), then `web` (only after `api` is healthy). The browser calls the API directly; Next.js does not proxy it. The web app's pages are statically prerendered, and all data is fetched client-side through TanStack Query, so the UI can show loading, error and empty states for each request separately.
+
+### 10.2 Backend layout as built
+
+```text
+backend/
+├── pyproject.toml, uv.lock, Dockerfile, alembic.ini
+├── alembic/env.py, alembic/versions/20261209_0001_provenance_foundation.py
+├── app/
+│   ├── main.py                  # create_app(): CORS, request-id middleware, routers, lifespan
+│   ├── core/                    # config (pydantic-settings), logging (JSON), errors (problem+json),
+│   │                            # request_context (request-id contextvar), version
+│   ├── db/                      # Base + naming convention, engine factory, migration-state checks
+│   ├── models/                  # DataSource, IngestionRun, ValidationResult
+│   ├── schemas/                 # Pydantic response models
+│   ├── services/                # health, data_sources, pipeline (DB → schema)
+│   ├── api/openapi.py           # OpenAPI generation (documents errors as problem+json)
+│   ├── api/v1/                  # health, metrics, data_sources, pipeline routers
+│   ├── analytics/results.py     # MetricStatus + MetricResult contract
+│   ├── analytics/financial_metrics/definitions.py   # registry of 10 metric definitions
+│   ├── ingestion/__init__.py    # IMPLEMENTED_INGESTION = frozenset() (nothing yet)
+│   └── scripts/export_openapi.py
+└── tests/ unit/ · api/ · integration/ · test_startup.py
+```
+
+Not created yet, because nothing needs them: `periods/`, `portfolio/`, `risk/`, `forecasting/`, `transforms/`, `validation/`, `reference/` and `cli.py`.
+
+### 10.3 Backend behaviour
+
+* **App factory.** `create_app(settings)` builds an app from explicit settings, so tests create apps with no database, an unreachable database or a migrated test database, without touching the environment. Uvicorn runs it with `--factory`.
+* **Database access.** A sync SQLAlchemy engine with `pool_pre_ping` and a bounded `connect_timeout`. When `DATABASE_URL` is unset there is no engine: database endpoints return 503 `database-not-configured`, and the rest of the API keeps working.
+* **Health model.** `/health` never touches the database. `/health/database` connects, reads `alembic_version`, and compares it with the head revision of the migration scripts shipped in the image. It returns `healthy`, `not_configured`, `unavailable`, `migrations_pending` or `schema_mismatch`. [API_CONTRACTS.md §2.1](API_CONTRACTS.md#21-health) has the details.
+* **Errors.** Every exception path ends in an RFC 9457 problem document with a `urn:finsight:problem:*` type and the request id. Database driver errors map to 503 `database-unavailable`; anything unexpected maps to 500 with no internals. The OpenAPI document is post-processed (`app/api/openapi.py`) so it describes these bodies as `application/problem+json`, which keeps the generated frontend types honest.
+* **Logging.** One JSON object per line on stdout, with `request_id` on every record. Uvicorn's access log is replaced by a request log carrying method, path, status and duration. Query strings, headers and bodies are not logged.
+* **Data-source status is computed, not stored.** `ingestion` comes from the code (`IMPLEMENTED_INGESTION`, empty in Phase 1), `configuration` from the settings validators, and `data_available` from the presence of a succeeded run. A source therefore cannot claim to have data that was never ingested.
+* **Metric registry.** `METRIC_DEFINITIONS` is an immutable mapping of frozen dataclasses. Tests check that each definition's `methodology_reference` anchor exists in [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md), so the code and the documentation cannot drift apart silently. No values are calculated.
+
+### 10.4 Database
+
+One migration, `0001`, creates `data_sources`, `ingestion_runs` and `validation_results`, with check constraints, foreign keys, indexes and timestamps. It also registers SEC EDGAR as a disabled source. Constraint and index names follow a fixed naming convention, so autogenerated migrations are stable. `alembic check` in CI fails if the models and migrations disagree. Column-level detail: [DATA_DICTIONARY.md](DATA_DICTIONARY.md#provenance-and-pipeline).
+
+### 10.5 Frontend layout as built
+
+```text
+frontend/
+├── app/                         # one route per navigation destination, plus not-found
+│   ├── layout.tsx, providers.tsx (TanStack Query), globals.css (Tailwind v4 theme tokens)
+│   └── page.tsx (Overview), companies/, comparisons/, portfolios/, risk/, forecasting/,
+│       reports/, data-sources/, settings/
+├── components/shell/            # AppShell (skip link, responsive sidebar, mobile menu), SideNav, StatusStrip
+├── components/ui/               # Panel, PageHeader, StatusIndicator, QueryStates (loading/error/empty)
+├── features/system/             # readiness ledger, module directory, data sources, pipeline runs, configuration
+├── features/metrics/            # metric definition list (expandable rows)
+├── features/modules/            # ModulePlaceholder: honest "planned for Phase N" pages
+├── lib/api/                     # client.ts (openapi-fetch + ApiError), queries.ts, generated openapi.json + schema.d.ts
+├── lib/format/                  # number, currency, percent and date formatters
+├── lib/navigation.ts, lib/site.ts
+├── tests/ (Vitest)  e2e/ (Playwright)
+```
+
+* **One API client.** `lib/api/client.ts` is the only module that performs HTTP requests. Its paths and response types come from the generated `schema.d.ts`, so a renamed field or removed endpoint is a type error. Failures become an `ApiError` with `kind` `unreachable` (network) or `http` (with the problem document).
+* **Retries.** Queries retry up to twice on network errors and 5xx, never on 4xx. Status queries refresh every 30 s. Every panel has its own loading, error (with a Retry button) and empty state.
+* **Infrastructure vs data.** The Overview separates *Infrastructure* (API, database, migrations, configuration) from *Financial data* (available data, sources, runs). A healthy stack still reads "None ingested yet", because that is the truth.
+* **Unbuilt modules** show what they will do, what they depend on and their phase. They show no sample data.
+* **Design tokens.** A dark, low-glare palette with one emerald accent reserved for healthy and available states, amber for warnings and red for failures. Type is IBM Plex Sans and Mono, bundled with `@fontsource` (no font CDN at build or run time), with tabular numerals.
+
+### 10.6 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| `/health/ready` and `/meta` | `/health/database`; version data in `/health` | Readiness is about the database; a separate `/meta` duplicated `/health`. |
+| `/data-sources/status` | A `status` object on each `/data-sources` item | One request gives the UI everything it needs, and status cannot be fetched out of sync with the source. |
+| `/data-sources` and `/pipeline/runs` in Phase 2 | Phase 1, serving real (empty) tables | The Phase 1 brief asked for them; an empty run history is the honest initial state. |
+| `data_source` columns `name`, `base_url`, `license_summary` … | `provider`, `source_name`, `source_type`, `enabled`, `configuration` (JSONB) | The Phase 1 brief specified these fields. Licence, attribution and URLs live in `configuration`. |
+| Plural vs singular table names | Plural (`data_sources` …) | As specified in the Phase 1 brief. Later tables will follow the same convention. |
+| Negative numbers "in parentheses or minus, per the setting" | Minus sign only | There is no settings store yet. Parentheses can be added with the Settings page in a later phase. |
+| `pip-audit` / `npm audit` in Phase 1 CI | Not added | Not in the Phase 1 brief; see §8. |

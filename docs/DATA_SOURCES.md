@@ -1,6 +1,6 @@
 # Data Sources and Licensing
 
-Status: **Proposed (Phase 0)**. Terms below were checked on **2026-12-09** from provider pages and secondary sources (links at the end). Provider terms change, so **re-verify each before enabling it**, and record the check date here.
+Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is registered in the database (`data_sources.code = 'sec_edgar'`, `enabled = false`); ingestion is built in Phase 2 and needs a real `SEC_USER_AGENT` contact first. **No paid market-data provider will be used for now**, and nothing may assume market prices are available: the market-data evaluation below is kept as input for Phase 4, not as a commitment. Terms below were checked on **2026-12-09** from provider pages and secondary sources (links at the end). Provider terms change, so **re-verify each before enabling it**, and record the check date here.
 
 > FinSight is not a licensed redistributor of market data. Until a licensing decision is made (see [Open decisions](#open-decisions)), any market prices shown in a *shared or public* deployment must come from a source whose terms allow it.
 

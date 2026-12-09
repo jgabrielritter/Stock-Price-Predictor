@@ -1,6 +1,8 @@
-# Data Dictionary — Proposed Relational Model
+# Data Dictionary
 
-Status: **Proposed (Phase 0)**. Tables are introduced by the phase that first needs them (last column of each table summary). Types are PostgreSQL. All tables have `created_at timestamptz not null default now()`; mutable tables also have `updated_at`. These columns are omitted below for brevity.
+Status: the **provenance tables** (`data_sources`, `ingestion_runs`, `validation_results`) are **implemented** (Phase 1). Every other table on this page is **proposed** and is introduced by the phase that first needs it (shown in each heading). Types are PostgreSQL.
+
+Naming: implemented tables use **plural** names. Proposed tables below keep their Phase 0 singular names for readability, and will be created with plural names (`companies`, `securities`, `filings` …) when implemented. All tables have `created_at timestamptz not null default now()`; mutable tables also have `updated_at`. Proposed-table summaries omit these columns for brevity.
 
 ## Design principles
 
@@ -13,7 +15,7 @@ Status: **Proposed (Phase 0)**. Tables are introduced by the phase that first ne
 ## Entity overview
 
 ```text
-data_source 1─* ingestion_run 1─* validation_result
+data_sources 1─* ingestion_runs 1─* validation_results        (implemented)
 company 1─* security 1─* market_price
 company 1─* filing 1─* financial_fact *─* financial_value (via financial_value_source)
 line_item_definition 1─* concept_mapping
@@ -32,48 +34,67 @@ Tables from the brief that are deliberately **not** created:
 | `financial_metrics` | Computed on read from `financial_value` by versioned pure functions. Add a cache table later only if needed. |
 | `portfolio_positions` | Derived from the transaction ledger. Storing balances invites drift. A snapshot cache may come in Phase 4 if performance requires it. |
 | `benchmarks` | A benchmark is a `security` (e.g. an ETF) with `is_benchmark = true`. |
-| `securities` / `companies` | Kept, as `security` / `company` (singular table names by convention). |
+| `securities` / `companies` | Kept, as `securities` / `companies` (plural, matching the implemented tables). |
 
 ---
 
 ## Provenance and pipeline
 
-### `data_source` — Phase 1
-| Column | Type | Notes |
-|---|---|---|
-| id | smallint PK | |
-| code | text unique | `sec_edgar`, `fred`, `tiingo`, `alpha_vantage`, `yfinance_dev` |
-| name | text | |
-| base_url | text | |
-| license_summary | text | Short statement of permitted use; links to DATA_SOURCES.md |
-| attribution_text | text null | Shown in UI and reports where required |
-| redistribution_allowed | boolean | Drives export and report gating |
-| is_dev_only | boolean | e.g. yfinance |
+Implemented in Phase 1 by migration `0001` (`backend/alembic/versions/20261209_0001_provenance_foundation.py`). Models: `backend/app/models/`. Constraint names follow the convention in `backend/app/db/base.py` (`pk_`, `fk_`, `uq_`, `ck_<table>_<name>`, `ix_`).
 
-### `ingestion_run` — Phase 2
-| Column | Type | Notes |
+### `data_sources` — implemented (Phase 1)
+| Column | Type | Constraints / notes |
 |---|---|---|
-| id | bigint PK | |
-| data_source_id | FK → data_source | |
-| job | text | `sec_submissions`, `sec_companyfacts`, `prices_daily`, `rates_daily` |
-| params | jsonb | e.g. `{"cik": "0000320193"}` |
+| id | smallint PK | auto-increment |
+| code | text, unique | `^[a-z0-9_]{2,64}$`; stable machine name, e.g. `sec_edgar` |
+| provider | text | Organisation that publishes the data, e.g. "U.S. Securities and Exchange Commission" |
+| source_name | text | Display name, e.g. "SEC EDGAR" |
+| source_type | text | `regulatory_filings` · `market_prices` · `reference_rates` |
+| enabled | boolean, default `false` | Whether ingestion may run. Ingestion code must also exist (see below). |
+| configuration | jsonb object, default `{}` | Non-secret reference metadata: base URLs, documentation and policy URLs, provider rate limit, `required_settings`, `license_summary`, `attribution`, `redistribution_allowed`. Keys that look like credentials are rejected by the model; secrets live in the environment only. |
+| created_at, updated_at | timestamptz, default `now()` | `updated_at` is maintained by the ORM on update |
+
+Seeded by the migration: one row, `sec_edgar`, `enabled = false`, `planned_phase: 2`. This is registration metadata, not financial data.
+
+What is **not** a column: whether ingestion is implemented, whether configuration is complete, and whether data exists. The API computes these on each request (see [API_CONTRACTS.md §2.3](API_CONTRACTS.md#23-data-sources-and-pipeline)), so a stored flag cannot go stale.
+
+### `ingestion_runs` — implemented (Phase 1, first written in Phase 2)
+| Column | Type | Constraints / notes |
+|---|---|---|
+| id | bigint PK | auto-increment |
+| data_source_id | smallint FK → `data_sources.id` | `ON DELETE RESTRICT`: a source with history cannot be deleted |
 | status | text | `running` · `succeeded` · `partial` · `failed` |
-| started_at / finished_at | timestamptz | |
-| rows_inserted / rows_unchanged | integer | |
-| error_summary | text null | No secrets, no full payloads |
-| code_version | text | Git SHA |
+| started_at | timestamptz, default `now()` | |
+| completed_at | timestamptz null | Null **if and only if** `status = 'running'`; must be ≥ `started_at` |
+| records_processed | integer, default 0 | ≥ 0 |
+| records_failed | integer, default 0 | 0 ≤ `records_failed` ≤ `records_processed` |
+| error_summary | text null | ≤ 2000 characters. No secrets, no payloads. |
+| execution_metadata | jsonb object, default `{}` | Job parameters, code version, etc. |
+| created_at | timestamptz, default `now()` | |
 
-### `validation_result` — Phase 2
-| Column | Type | Notes |
+Indexes: `ix_ingestion_runs_started_at (started_at DESC)` for the run history, and `ix_ingestion_runs_source_started (data_source_id, started_at DESC)` for per-source history and "last run" lookups.
+
+Nothing writes to this table in Phase 1, and no rows are seeded.
+
+### `validation_results` — implemented (Phase 1, first written in Phase 2)
+| Column | Type | Constraints / notes |
 |---|---|---|
-| id | bigint PK | |
-| ingestion_run_id | FK null | Null for scheduled freshness checks |
-| check_code | text | e.g. `duplicate_fact_conflict`, `balance_sheet_identity`, `price_nonpositive`, `stale_source` |
-| severity | text | `info` · `warning` · `error` |
-| entity_type / entity_id | text / text | e.g. `company` / `0000320193` |
-| period_end | date null | |
-| details | jsonb | Observed vs expected, tolerance |
-| resolved_at | timestamptz null | |
+| id | bigint PK | auto-increment |
+| ingestion_run_id | bigint FK → `ingestion_runs.id` | `ON DELETE CASCADE`; indexed |
+| validation_type | text | `^[a-z0-9_]{2,64}$`, e.g. `duplicate_fact_conflict`, `balance_sheet_identity` |
+| status | text | `passed` · `warning` · `failed` |
+| affected_records | integer, default 0 | ≥ 0 |
+| message | text | Human-readable summary |
+| details | jsonb object, default `{}` | Observed vs expected, tolerance, entity identifiers |
+| created_at | timestamptz, default `now()` | |
+
+Index: `ix_validation_results_type_status (validation_type, status)`.
+
+Differences from the Phase 0 proposal:
+
+* Every result belongs to a run. Scheduled freshness checks will create a run of their own rather than leave `ingestion_run_id` null.
+* `severity` (`info`/`warning`/`error`) became `status` (`passed`/`warning`/`failed`), so passing checks are recorded too.
+* Entity columns (`entity_type`, `entity_id`, `period_end`) and `resolved_at` are deferred to Phase 2, when real checks define what they need. Until then those details go in `details`.
 
 ---
 

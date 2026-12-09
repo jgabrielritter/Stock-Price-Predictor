@@ -2,7 +2,7 @@
 
 **FinSight** is a financial analytics and investment-intelligence platform under development. It turns public company filings and market data into explainable financial analysis: statements, ratios, comparisons, portfolio performance, risk and forecasts. Every number can be traced to its source and formula.
 
-> **Status: Phase 0 complete (audit and architecture). No application code exists yet.** This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
+> **Status: Phase 1 complete (application foundation).** The API, database and web app run, are tested in CI and start with one command. **No financial data is collected or shown yet**: SEC ingestion is Phase 2, and the app says so rather than displaying sample figures. This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
 
 ## Why
 
@@ -13,21 +13,40 @@ Most stock-analysis demos show a price chart and a model score. FinSight aims to
 - **Reproducible analytics:** raw source values are stored separately from normalized values, with lineage and versioned transforms.
 - **Valid forecasting:** walk-forward validation against naive baselines, point-in-time data, and explicit scenario assumptions.
 
-## Planned modules
+## Quick start
 
-| Module | Phase |
-|---|---|
-| Foundation: API, database, web shell, CI | 1 |
-| SEC financial data pipeline and data-quality monitoring | 2 |
-| Company analysis: statements, ratios, trends, comparisons | 3 |
-| Portfolios: transaction ledger, cost basis, TWR/XIRR, benchmarks | 4 |
-| Risk analytics: volatility, drawdown, beta, correlation, Sharpe, concentration | 5 |
-| Forecasting and scenario analysis | 6 |
-| Reports and exports: CSV, Excel, PDF | 7 |
+Requires Docker with Compose v2.
 
-## Planned stack
+```bash
+docker compose up --build
+```
 
-Python · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pandas/NumPy · scikit-learn | Next.js · React · TypeScript · Tailwind CSS · Recharts | pytest · Vitest · Playwright · GitHub Actions · Docker
+Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/docs> (API). No `.env` is needed for local use. Development workflows, tests and configuration are in [Development setup](docs/DEVELOPMENT_SETUP.md).
+
+## What works today (Phase 1)
+
+* **API** (FastAPI): health checks that distinguish an unconfigured, unreachable or unmigrated database from a healthy one; financial metric **definitions** (formulas, inputs, limitations; no values); the data-source registry; and ingestion run history (empty until Phase 2). Errors use RFC 9457 problem details.
+* **Database** (PostgreSQL 16, Alembic): provenance tables for data sources, ingestion runs and validation results, with constraints that reject inconsistent records.
+* **Web app** (Next.js, TypeScript, Tailwind): navigation for all nine planned areas; an Overview that separates infrastructure health from data availability; live Data Sources and Settings pages; and plain statements of what each unbuilt module will do and when.
+* **Quality gates:** typed API client generated from the OpenAPI document, with CI failing on contract drift; pytest against a real PostgreSQL; Vitest; Playwright against the full Docker stack, including a database-outage check.
+
+## Modules
+
+| Module | Phase | Status |
+|---|---|---|
+| Foundation: API, database, web shell, CI | 1 | Done |
+| SEC financial data pipeline and data-quality monitoring | 2 | Next |
+| Company analysis: statements, ratios, trends, comparisons | 3 | Planned |
+| Portfolios: transaction ledger, cost basis, TWR/XIRR, benchmarks | 4 | Planned |
+| Risk analytics: volatility, drawdown, beta, correlation, Sharpe, concentration | 5 | Planned |
+| Forecasting and scenario analysis | 6 | Planned |
+| Reports and exports: CSV, Excel, PDF | 7 | Planned |
+
+## Stack
+
+In use: Python 3.12 · FastAPI · Pydantic · SQLAlchemy 2 · Alembic · PostgreSQL 16 · uv · Ruff · mypy | Next.js · React · TypeScript · Tailwind CSS · TanStack Query · openapi-typescript | pytest · Vitest · Testing Library · Playwright · GitHub Actions · Docker Compose
+
+Added in later phases: pandas/NumPy (Phase 3), Recharts (Phase 3), scikit-learn (Phase 6).
 
 ## Documentation
 
@@ -35,12 +54,12 @@ Python · FastAPI · Pydantic · SQLAlchemy · Alembic · PostgreSQL · pandas/N
 |---|---|
 | [Project audit](docs/PROJECT_AUDIT.md) | What the original repository contained, what was verified by running it, and its defects |
 | [Architecture](docs/ARCHITECTURE.md) | System design, layer rules, technology decisions, security baseline, coding conventions |
-| [Data dictionary](docs/DATA_DICTIONARY.md) | Proposed relational schema with provenance |
-| [Data sources](docs/DATA_SOURCES.md) | SEC EDGAR, market-data provider evaluation, licensing, integrity checks |
+| [Data dictionary](docs/DATA_DICTIONARY.md) | Implemented provenance tables and the proposed schema for later phases |
+| [Data sources](docs/DATA_SOURCES.md) | SEC EDGAR (chosen), market-data evaluation for later, licensing, integrity checks |
 | [Financial methodology](docs/FINANCIAL_METHODOLOGY.md) | Formulas and edge-case rules for every metric, portfolio, risk and forecast calculation |
-| [API contracts](docs/API_CONTRACTS.md) | v1 conventions and endpoints |
+| [API contracts](docs/API_CONTRACTS.md) | v1 conventions, implemented endpoints and planned ones |
 | [Roadmap](docs/ROADMAP.md) | Phases, exit criteria, open decisions |
-| [Development setup](docs/DEVELOPMENT_SETUP.md) | How to run what exists today |
+| [Development setup](docs/DEVELOPMENT_SETUP.md) | Running the stack, backend and frontend workflows, tests, CI |
 
 ## The legacy predictor
 
