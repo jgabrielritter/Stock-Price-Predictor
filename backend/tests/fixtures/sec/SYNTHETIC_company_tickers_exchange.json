@@ -1,0 +1,47 @@
+{
+ "_fixture": "SYNTHETIC TEST FIXTURE. Structure follows SEC EDGAR JSON; every company, identifier and value is invented for offline tests. Not real company data.",
+ "fields": [
+  "cik",
+  "name",
+  "ticker",
+  "exchange"
+ ],
+ "data": [
+  [
+   9990000001,
+   "Fixture Devices Inc. (SYNTHETIC)",
+   "FXDV",
+   "Nasdaq"
+  ],
+  [
+   9990000002,
+   "Fixture Industrial Corp. (SYNTHETIC)",
+   "FXIN",
+   "NYSE"
+  ],
+  [
+   9990000002,
+   "Fixture Industrial Corp. (SYNTHETIC)",
+   "FXIN-P",
+   "NYSE"
+  ],
+  [
+   9990000003,
+   "Fixture Shell Holdings (SYNTHETIC)",
+   "FXSH",
+   null
+  ],
+  [
+   9990000001,
+   "Fixture Devices Inc. (SYNTHETIC)",
+   "FXDW",
+   "OTC"
+  ],
+  [
+   "not-a-cik",
+   "Broken Row",
+   "BRKN",
+   "NYSE"
+  ]
+ ]
+}

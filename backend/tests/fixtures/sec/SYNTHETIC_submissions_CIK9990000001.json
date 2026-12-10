@@ -1,0 +1,160 @@
+{
+ "_fixture": "SYNTHETIC TEST FIXTURE. Structure follows SEC EDGAR JSON; every company, identifier and value is invented for offline tests. Not real company data.",
+ "cik": "9990000001",
+ "entityType": "operating",
+ "sic": "3571",
+ "sicDescription": "Electronic Computers",
+ "ownerOrg": "Synthetic Office",
+ "insiderTransactionForOwnerExists": 0,
+ "insiderTransactionForIssuerExists": 0,
+ "name": "Fixture Devices Inc. (SYNTHETIC)",
+ "tickers": [
+  "FXDV"
+ ],
+ "exchanges": [
+  "Nasdaq"
+ ],
+ "ein": "000000000",
+ "description": "",
+ "website": "",
+ "investorWebsite": "",
+ "category": "Large accelerated filer",
+ "fiscalYearEnd": "0928",
+ "stateOfIncorporation": "DE",
+ "stateOfIncorporationDescription": "DE",
+ "addresses": {},
+ "phone": "000-000-0000",
+ "flags": "",
+ "formerNames": [
+  {
+   "name": "Fixture Gadgets Corp (SYNTHETIC)",
+   "from": "2001-01-01T00:00:00.000Z",
+   "to": "2015-06-30T00:00:00.000Z"
+  }
+ ],
+ "filings": {
+  "recent": {
+   "accessionNumber": [
+    "9990000001-25-000001",
+    "9990000001-24-000012",
+    "9990000001-24-000011",
+    "9990000001-24-000008",
+    "9990000001-24-000005",
+    "9990000001-24-000002"
+   ],
+   "filingDate": [
+    "2025-01-15",
+    "2024-11-01",
+    "2024-10-31",
+    "2024-08-02",
+    "2024-05-03",
+    "2024-02-02"
+   ],
+   "reportDate": [
+    "2024-09-28",
+    "2024-09-28",
+    "2024-10-31",
+    "2024-06-29",
+    "2024-03-30",
+    "2023-12-30"
+   ],
+   "acceptanceDateTime": [
+    "2025-01-15T16:30:00.000Z",
+    "2024-11-01T16:30:00.000Z",
+    "2024-10-31T16:30:00.000Z",
+    "2024-08-02T16:30:00.000Z",
+    "2024-05-03T16:30:00.000Z",
+    "2024-02-02T16:30:00.000Z"
+   ],
+   "act": [
+    "34",
+    "34",
+    "34",
+    "34",
+    "34",
+    "34"
+   ],
+   "form": [
+    "10-K/A",
+    "10-K",
+    "8-K",
+    "10-Q",
+    "10-Q",
+    "10-Q"
+   ],
+   "fileNumber": [
+    "000-00000",
+    "000-00000",
+    "000-00000",
+    "000-00000",
+    "000-00000",
+    "000-00000"
+   ],
+   "filmNumber": [
+    "00000000",
+    "00000000",
+    "00000000",
+    "00000000",
+    "00000000",
+    "00000000"
+   ],
+   "items": [
+    "",
+    "",
+    "2.02",
+    "",
+    "",
+    ""
+   ],
+   "core_type": [
+    "10-K/A",
+    "10-K",
+    "8-K",
+    "10-Q",
+    "10-Q",
+    "10-Q"
+   ],
+   "size": [
+    123456,
+    123456,
+    123456,
+    123456,
+    123456,
+    123456
+   ],
+   "isXBRL": [
+    1,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "isInlineXBRL": [
+    1,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "primaryDocument": [
+    "fxdv-20240928a.htm",
+    "fxdv-20240928.htm",
+    "fxdv-8k-20241031.htm",
+    "fxdv-20240629.htm",
+    "fxdv-20240330.htm",
+    "fxdv-20231230.htm"
+   ],
+   "primaryDocDescription": [
+    "10-K/A",
+    "10-K",
+    "8-K",
+    "10-Q",
+    "10-Q",
+    "10-Q"
+   ]
+  },
+  "files": []
+ }
+}

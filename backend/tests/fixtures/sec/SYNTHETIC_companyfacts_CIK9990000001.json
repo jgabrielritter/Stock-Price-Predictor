@@ -1,0 +1,604 @@
+{
+ "_fixture": "SYNTHETIC TEST FIXTURE. Structure follows SEC EDGAR JSON; every company, identifier and value is invented for offline tests. Not real company data.",
+ "cik": 9990000001,
+ "entityName": "Fixture Devices Inc. (SYNTHETIC)",
+ "facts": {
+  "dei": {
+   "EntityCommonStockSharesOutstanding": {
+    "label": "Entity Common Stock, Shares Outstanding",
+    "description": "Synthetic description for Entity Common Stock, Shares Outstanding.",
+    "units": {
+     "shares": [
+      {
+       "end": "2024-10-25",
+       "val": 20000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   }
+  },
+  "us-gaap": {
+   "RevenueFromContractWithCustomerExcludingAssessedTax": {
+    "label": "Revenue from Contract with Customer, Excluding Assessed Tax",
+    "description": "Synthetic description for Revenue from Contract with Customer, Excluding Assessed Tax.",
+    "units": {
+     "USD": [
+      {
+       "start": "2022-10-02",
+       "end": "2023-09-30",
+       "val": 400000000,
+       "accn": "9990000001-23-000010",
+       "fy": 2023,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2023-11-03"
+      },
+      {
+       "start": "2022-10-02",
+       "end": "2023-09-30",
+       "val": 400000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01",
+       "frame": "CY2023"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2023-12-30",
+       "val": 110000000,
+       "accn": "9990000001-24-000002",
+       "fy": 2024,
+       "fp": "Q1",
+       "form": "10-Q",
+       "filed": "2024-02-02",
+       "frame": "CY2023Q4"
+      },
+      {
+       "start": "2023-12-31",
+       "end": "2024-03-30",
+       "val": 95000000,
+       "accn": "9990000001-24-000005",
+       "fy": 2024,
+       "fp": "Q2",
+       "form": "10-Q",
+       "filed": "2024-05-03",
+       "frame": "CY2024Q1"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-03-30",
+       "val": 205000000,
+       "accn": "9990000001-24-000005",
+       "fy": 2024,
+       "fp": "Q2",
+       "form": "10-Q",
+       "filed": "2024-05-03"
+      },
+      {
+       "start": "2024-03-31",
+       "end": "2024-06-29",
+       "val": 100000000,
+       "accn": "9990000001-24-000008",
+       "fy": 2024,
+       "fp": "Q3",
+       "form": "10-Q",
+       "filed": "2024-08-02",
+       "frame": "CY2024Q2"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-06-29",
+       "val": 305000000,
+       "accn": "9990000001-24-000008",
+       "fy": 2024,
+       "fp": "Q3",
+       "form": "10-Q",
+       "filed": "2024-08-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 420000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 421500000,
+       "accn": "9990000001-25-000001",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K/A",
+       "filed": "2025-01-15",
+       "frame": "CY2024"
+      }
+     ]
+    }
+   },
+   "CostOfGoodsAndServicesSold": {
+    "label": "Cost of Goods and Services Sold",
+    "description": "Synthetic description for Cost of Goods and Services Sold.",
+    "units": {
+     "USD": [
+      {
+       "start": "2022-10-02",
+       "end": "2023-09-30",
+       "val": 240000000,
+       "accn": "9990000001-23-000010",
+       "fy": 2023,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2023-11-03"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-06-29",
+       "val": 180000000,
+       "accn": "9990000001-24-000008",
+       "fy": 2024,
+       "fp": "Q3",
+       "form": "10-Q",
+       "filed": "2024-08-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 250000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "GrossProfit": {
+    "label": "Gross Profit",
+    "description": "Synthetic description for Gross Profit.",
+    "units": {
+     "USD": [
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 170000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "NetIncomeLoss": {
+    "label": "Net Income (Loss) Attributable to Parent",
+    "description": "Synthetic description for Net Income (Loss) Attributable to Parent.",
+    "units": {
+     "USD": [
+      {
+       "start": "2022-10-02",
+       "end": "2023-09-30",
+       "val": -15000000,
+       "accn": "9990000001-23-000010",
+       "fy": 2023,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2023-11-03"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2023-12-30",
+       "val": 10000000,
+       "accn": "9990000001-24-000002",
+       "fy": 2024,
+       "fp": "Q1",
+       "form": "10-Q",
+       "filed": "2024-02-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 30000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "EarningsPerShareDiluted": {
+    "label": "Earnings Per Share, Diluted",
+    "description": "Synthetic description for Earnings Per Share, Diluted.",
+    "units": {
+     "USD/shares": [
+      {
+       "start": "2022-10-02",
+       "end": "2023-09-30",
+       "val": -0.76,
+       "accn": "9990000001-23-000010",
+       "fy": 2023,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2023-11-03"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2023-12-30",
+       "val": 0.5,
+       "accn": "9990000001-24-000002",
+       "fy": 2024,
+       "fp": "Q1",
+       "form": "10-Q",
+       "filed": "2024-02-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-03-30",
+       "val": 1.05,
+       "accn": "9990000001-24-000005",
+       "fy": 2024,
+       "fp": "Q2",
+       "form": "10-Q",
+       "filed": "2024-05-03"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 1.5,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "EarningsPerShareBasic": {
+    "label": "Earnings Per Share, Basic",
+    "description": "Synthetic description for Earnings Per Share, Basic.",
+    "units": {
+     "USD/shares": [
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 1.52,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "NetCashProvidedByUsedInOperatingActivities": {
+    "label": "Net Cash Provided by (Used in) Operating Activities",
+    "description": "Synthetic description for Net Cash Provided by (Used in) Operating Activities.",
+    "units": {
+     "USD": [
+      {
+       "start": "2023-10-01",
+       "end": "2023-12-30",
+       "val": 25000000,
+       "accn": "9990000001-24-000002",
+       "fy": 2024,
+       "fp": "Q1",
+       "form": "10-Q",
+       "filed": "2024-02-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-03-30",
+       "val": 60000000,
+       "accn": "9990000001-24-000005",
+       "fy": 2024,
+       "fp": "Q2",
+       "form": "10-Q",
+       "filed": "2024-05-03"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-06-29",
+       "val": 90000000,
+       "accn": "9990000001-24-000008",
+       "fy": 2024,
+       "fp": "Q3",
+       "form": "10-Q",
+       "filed": "2024-08-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 130000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "PaymentsToAcquirePropertyPlantAndEquipment": {
+    "label": "Payments to Acquire Property, Plant, and Equipment",
+    "description": "Synthetic description for Payments to Acquire Property, Plant, and Equipment.",
+    "units": {
+     "USD": [
+      {
+       "start": "2023-10-01",
+       "end": "2023-12-30",
+       "val": 5000000,
+       "accn": "9990000001-24-000002",
+       "fy": 2024,
+       "fp": "Q1",
+       "form": "10-Q",
+       "filed": "2024-02-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-03-30",
+       "val": 11000000,
+       "accn": "9990000001-24-000005",
+       "fy": 2024,
+       "fp": "Q2",
+       "form": "10-Q",
+       "filed": "2024-05-03"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-06-29",
+       "val": 16000000,
+       "accn": "9990000001-24-000008",
+       "fy": 2024,
+       "fp": "Q3",
+       "form": "10-Q",
+       "filed": "2024-08-02"
+      },
+      {
+       "start": "2023-10-01",
+       "end": "2024-09-28",
+       "val": 22000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "Assets": {
+    "label": "Assets",
+    "description": "Synthetic description for Assets.",
+    "units": {
+     "USD": [
+      {
+       "end": "2023-09-30",
+       "val": 900000000,
+       "accn": "9990000001-23-000010",
+       "fy": 2023,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2023-11-03"
+      },
+      {
+       "end": "2023-09-30",
+       "val": 900000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01",
+       "frame": "CY2023Q3I"
+      },
+      {
+       "end": "2024-09-28",
+       "val": 950000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01",
+       "frame": "CY2024Q3I"
+      },
+      {
+       "end": "2024-09-28",
+       "val": 950000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "AssetsCurrent": {
+    "label": "Assets, Current",
+    "description": "Synthetic description for Assets, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 300000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "LiabilitiesCurrent": {
+    "label": "Liabilities, Current",
+    "description": "Synthetic description for Liabilities, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 200000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "Liabilities": {
+    "label": "Liabilities",
+    "description": "Synthetic description for Liabilities.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 600000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "StockholdersEquity": {
+    "label": "Stockholders' Equity Attributable to Parent",
+    "description": "Synthetic description for Stockholders' Equity Attributable to Parent.",
+    "units": {
+     "USD": [
+      {
+       "end": "2023-09-30",
+       "val": 330000000,
+       "accn": "9990000001-23-000010",
+       "fy": 2023,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2023-11-03"
+      },
+      {
+       "end": "2024-09-28",
+       "val": 350000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "label": "Cash and Cash Equivalents, at Carrying Value",
+    "description": "Synthetic description for Cash and Cash Equivalents, at Carrying Value.",
+    "units": {
+     "USD": [
+      {
+       "end": "2023-12-30",
+       "val": 70000000,
+       "accn": "9990000001-24-000002",
+       "fy": 2024,
+       "fp": "Q1",
+       "form": "10-Q",
+       "filed": "2024-02-02"
+      },
+      {
+       "end": "2024-09-28",
+       "val": 80000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "LongTermDebtNoncurrent": {
+    "label": "Long-Term Debt, Excluding Current Maturities",
+    "description": "Synthetic description for Long-Term Debt, Excluding Current Maturities.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 110000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "LongTermDebt": {
+    "label": "Long-Term Debt",
+    "description": "Synthetic description for Long-Term Debt.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 120000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "AccountsPayableCurrent": {
+    "label": "Accounts Payable, Current",
+    "description": "Synthetic description for Accounts Payable, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 45000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "NumberOfStores": {
+    "label": "Number of Stores",
+    "description": "Synthetic description for Number of Stores.",
+    "units": {
+     "Store": [
+      {
+       "end": "2024-09-28",
+       "val": 12,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

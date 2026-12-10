@@ -1,0 +1,96 @@
+{
+ "_fixture": "SYNTHETIC TEST FIXTURE. Structure follows SEC EDGAR JSON; every company, identifier and value is invented for offline tests. Not real company data.",
+ "cik": "9990000002",
+ "entityType": "operating",
+ "sic": "3560",
+ "sicDescription": "General Industrial Machinery & Equipment",
+ "ownerOrg": "Synthetic Office",
+ "insiderTransactionForOwnerExists": 0,
+ "insiderTransactionForIssuerExists": 0,
+ "name": "Fixture Industrial Corp. (SYNTHETIC)",
+ "tickers": [
+  "FXIN",
+  "FXIN-P"
+ ],
+ "exchanges": [
+  "NYSE",
+  "NYSE"
+ ],
+ "ein": "000000000",
+ "description": "",
+ "website": "",
+ "investorWebsite": "",
+ "category": "Large accelerated filer",
+ "fiscalYearEnd": "1231",
+ "stateOfIncorporation": "DE",
+ "stateOfIncorporationDescription": "DE",
+ "addresses": {},
+ "phone": "000-000-0000",
+ "flags": "",
+ "formerNames": [],
+ "filings": {
+  "recent": {
+   "accessionNumber": [
+    "9990000002-21-000004",
+    "9990000002-20-000003"
+   ],
+   "filingDate": [
+    "2021-02-25",
+    "2020-02-20"
+   ],
+   "reportDate": [
+    "2021-01-02",
+    "2019-12-28"
+   ],
+   "acceptanceDateTime": [
+    "2021-02-25T16:30:00.000Z",
+    "2020-02-20T16:30:00.000Z"
+   ],
+   "act": [
+    "34",
+    "34"
+   ],
+   "form": [
+    "10-K",
+    "10-K"
+   ],
+   "fileNumber": [
+    "000-00000",
+    "000-00000"
+   ],
+   "filmNumber": [
+    "00000000",
+    "00000000"
+   ],
+   "items": [
+    "",
+    ""
+   ],
+   "core_type": [
+    "10-K",
+    "10-K"
+   ],
+   "size": [
+    123456,
+    123456
+   ],
+   "isXBRL": [
+    1,
+    1
+   ],
+   "isInlineXBRL": [
+    1,
+    1
+   ],
+   "primaryDocument": [
+    "fxin-20210102.htm",
+    "fxin-20191228.htm"
+   ],
+   "primaryDocDescription": [
+    "10-K",
+    "10-K"
+   ]
+  },
+  "files": []
+ }
+}
