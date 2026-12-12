@@ -91,7 +91,7 @@ def _company(session: Session, cik: str) -> Company:
 
 def _freshness(company: Company, settings: Settings) -> Freshness:
     retrieved = company.facts_retrieved_at
-    stale = retrieved is None or datetime.now(UTC) - retrieved > timedelta(
+    stale = retrieved is not None and datetime.now(UTC) - retrieved > timedelta(
         days=settings.sec_facts_max_age_days
     )
     return Freshness(

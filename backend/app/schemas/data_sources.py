@@ -41,8 +41,12 @@ class SourceFreshness(BaseModel):
     oldest_facts_retrieved_at: datetime | None
     newest_facts_retrieved_at: datetime | None
     stale_companies: int = Field(
-        description="Registered companies whose facts were never retrieved or are older than "
-        "SEC_FACTS_MAX_AGE_DAYS"
+        description="Registered companies whose financial facts were retrieved more than "
+        "SEC_FACTS_MAX_AGE_DAYS ago"
+    )
+    companies_without_facts: int = Field(
+        description="Registered companies with no retrieved financial facts (SEC has no "
+        "companyfacts for them, or facts were never requested). Not counted as stale."
     )
     max_age_days: int
 

@@ -118,9 +118,13 @@ def _sec_details(
     ).one()
     stale = (
         session.scalar(
-            select(func.count())
-            .select_from(Company)
-            .where(or_(Company.facts_retrieved_at.is_(None), Company.facts_retrieved_at < cutoff))
+            select(func.count()).select_from(Company).where(Company.facts_retrieved_at < cutoff)
+        )
+        or 0
+    )
+    without_facts = (
+        session.scalar(
+            select(func.count()).select_from(Company).where(Company.facts_retrieved_at.is_(None))
         )
         or 0
     )
@@ -137,6 +141,7 @@ def _sec_details(
             oldest_facts_retrieved_at=oldest,
             newest_facts_retrieved_at=newest,
             stale_companies=stale,
+            companies_without_facts=without_facts,
             max_age_days=settings.sec_facts_max_age_days,
         ),
         last_document,

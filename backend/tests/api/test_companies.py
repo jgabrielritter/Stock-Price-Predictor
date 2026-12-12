@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from tests.sec_helpers import DEVICES, INDUSTRIAL, SHELL, make_pipeline
 
@@ -176,6 +176,8 @@ def test_data_quality_report(client: TestClient) -> None:
 @pytest.mark.usefixtures("ingested")
 def test_data_quality_for_company_without_facts(client: TestClient) -> None:
     report = get(client, f"/companies/{SHELL}/data-quality")
+    assert report["freshness"]["facts_retrieved_at"] is None
+    assert report["freshness"]["is_stale"] is False
     assert report["raw_fact_count"] == 0
     assert report["completeness"] is None
     assert report["notes"]
@@ -219,8 +221,25 @@ def test_data_source_status_after_ingestion(client: TestClient) -> None:
     assert sec["record_counts"]["companies"] == 3
     assert sec["last_successful_retrieval_at"] is not None
     assert sec["recent_errors"]
+    # The shell company has no XBRL facts at all: that is reported separately, not as stale.
+    assert sec["freshness"]["stale_companies"] == 0
+    assert sec["freshness"]["companies_without_facts"] == 1
 
 
 def test_company_endpoints_without_database(client_without_db: TestClient) -> None:
     response = client_without_db.get("/api/v1/companies")
     assert response.status_code == 503
+
+
+def test_old_facts_are_reported_stale(ingested: Engine, client: TestClient) -> None:
+    with ingested.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE companies SET facts_retrieved_at = now() - interval '30 days' "
+                "WHERE cik = :cik"
+            ),
+            {"cik": DEVICES},
+        )
+    assert get(client, f"/companies/{DEVICES}")["freshness"]["is_stale"] is True
+    sources = {s["code"]: s for s in get(client, "/data-sources")["items"]}
+    assert sources["sec_edgar"]["status"]["freshness"]["stale_companies"] == 1

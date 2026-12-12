@@ -23,7 +23,8 @@ class Freshness(BaseModel):
     latest_filing_date: date | None
     latest_period_end: date | None
     is_stale: bool = Field(
-        description="True when facts were never retrieved or are older than SEC_FACTS_MAX_AGE_DAYS."
+        description="True when facts were retrieved more than SEC_FACTS_MAX_AGE_DAYS ago. False "
+        "when no facts were ever retrieved: see facts_retrieved_at."
     )
 
 
