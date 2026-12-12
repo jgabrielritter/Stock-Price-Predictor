@@ -24,22 +24,28 @@ Delivered (details in [ARCHITECTURE.md §10](ARCHITECTURE.md#10-what-phase-1-imp
 
 Not done in Phase 1, by decision: `pip-audit` / `npm audit` in CI (moved to Phase 8); negative numbers in parentheses (needs a settings store); authentication (Phase 4).
 
-## Phase 2 — SEC financial data pipeline
-1. SEC client: User-Agent from config (refuse to run while `SEC_USER_AGENT` is missing or a placeholder), ≤ 5 req/s token bucket, retries with backoff, typed errors.
-2. Ticker/CIK/exchange load → `company`, `security`.
-3. Submissions → `company` profile and `filing`.
-4. Companyfacts → `financial_fact` (raw, idempotent upserts).
-5. Reference data: `line_item_definition`, `concept_mapping` (us-gaap, ~30 line items).
-6. Transform v1 → `financial_value` + lineage: period derivation, Q4, YTD differencing, restatement flags.
-7. Validation checks ([DATA_SOURCES.md §4](DATA_SOURCES.md#4-data-integrity-checks-phase-2)) → `validation_result`.
-8. CLI: `finsight ingest sec --cik …`, `--tickers-file`, `finsight validate`.
-9. API: register SEC ingestion in `IMPLEMENTED_INGESTION`; add freshness and open validation issues to each source's `status`. UI: extend the existing **Data Sources** page with freshness and open issues.
-10. Tests: transforms run against **real, committed SEC JSON excerpts** for 5–8 companies chosen to cover edge cases (Sept FY end, 52/53-week year, bank, restater, negative equity, pre-ASC 606 history). Each fixture records its URL and retrieval date.
+## Phase 2 — SEC financial data pipeline — built; live verification pending
+**Goal:** reliable, traceable SEC financial data in the database, with its quality visible.
 
-**Exit:** ingest the fixture companies from the live SEC API (needs network access), with zero validation *errors* and warnings explained; integration tests pass.
+Delivered (details in [ARCHITECTURE.md §11](ARCHITECTURE.md#11-what-phase-2-implements) and [SEC_INGESTION.md](SEC_INGESTION.md)):
+
+1. SEC client: User-Agent from config (refuses to run while `SEC_USER_AGENT` is missing or a placeholder), ≤ 5 req/s spacing, retries with backoff on 429/5xx/timeouts, no retry on 403/404, SEC hosts only, typed errors.
+2. Company registry keyed on CIK, with ticker, name and exchange history (`companies`, `company_identifiers`) and the SEC ticker map (`sec_ticker_map`). No `security` table yet (see ARCHITECTURE §11.3).
+3. Submissions → company profile and `sec_filings`, including older filing pages on request.
+4. Companyfacts → `sec_source_documents` (compressed, hashed, append-only) and `sec_raw_facts` (unaltered, idempotent).
+5. Mapping registry `reference/sec_mappings.py`: 24 metrics, 47 us-gaap concept mappings with priorities and accounting meaning, plus excluded concepts with reasons.
+6. Normalization v1 → `normalized_facts` + `normalized_fact_sources`: fiscal periods from dates, derived Q2/Q3/Q4, `latest_filed` selection with restatement flags, conflict detection, component derivations.
+7. Validation → `validation_results` ([SEC_INGESTION.md §6](SEC_INGESTION.md#6-validation)).
+8. CLI: `python -m app.cli sec refresh-tickers | resolve | ingest | refresh-metadata | refresh-facts | reprocess | status`, with exit codes; incremental by default, `--force` to re-fetch.
+9. API: six company endpoints, the mapping registry endpoint, and SEC health, counts, freshness, open issues and recent errors on `/data-sources`. UI: company directory and profile with facts, source lineage, filings and data quality; Data Sources and pipeline monitoring extended.
+10. Tests: synthetic SEC-format fixtures (see deviation below), pytest for client, parsers, periods, normalization, pipeline, CLI, schema and API; Vitest and Playwright for the new pages; CI checks the fixtures against their generator and the CLI's refusal without a contact address.
+
+**Deviation:** item 10 planned real, committed SEC JSON excerpts. They could not be retrieved (SEC hosts blocked in the development environment, no contact address configured), so the tests use **synthetic** fixtures labelled `SYNTHETIC` that reproduce the planned edge cases. They are not company data.
+
+**Exit criteria:** integration tests pass — **met** (offline). Ingest real companies from the live SEC API with zero validation errors and warnings explained — **not met yet**: it needs open decisions 1 and 2. The checklist is in [SEC_INGESTION.md §9](SEC_INGESTION.md#9-live-verification-checklist). Phase 2 should not be marked ✅ until it has been run, and real SEC excerpts should then replace or complement the synthetic fixtures.
 
 ## Phase 3 — Company analytics
-Ratio calculators per [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics), with hand-computed test tables. Statement, metric, lineage and comparison endpoints. UI: company search, profile, statements (annual/quarterly/TTM toggle), ratio trends, the "how is this calculated?" popover, value lineage drawer, comparison view with alignment warnings. Overview dashboard populated with **only** real ingested companies.
+Company search, profile, filings, facts and value lineage already exist (Phase 2). Ratio calculators per [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics), with hand-computed test tables. Statement, metric, lineage and comparison endpoints. UI: company search, profile, statements (annual/quarterly/TTM toggle), ratio trends, the "how is this calculated?" popover, value lineage drawer, comparison view with alignment warnings. Overview dashboard populated with **only** real ingested companies.
 
 **Exit:** Playwright flow: search → company → statements → metric popover → compare two companies; displayed values equal API values equal hand-checked SEC values for two fixture companies.
 
@@ -73,8 +79,8 @@ Performance (query plans, caching), security review (threat model, dependency au
 
 | # | Decision | Needed by | Recommendation |
 |---|---|---|---|
-| 1 | **`SEC_USER_AGENT` contact email** (blocks Phase 2 ingestion; FinSight will not invent one) | Phase 2 | A dedicated project address you control, not a personal one |
-| 2 | **Cloud session network access** to `data.sec.gov` and `www.sec.gov` (blocked today) | Phase 2 | Add both hosts to the environment allowlist when Phase 2 starts. CI does not need them. |
+| 1 | **`SEC_USER_AGENT` contact email** (blocks live Phase 2 verification; FinSight will not invent one) | Phase 2 exit | A dedicated project address you control, not a personal one |
+| 2 | **Cloud session network access** to `data.sec.gov` and `www.sec.gov` (still blocked) | Phase 2 exit | Add both hosts to the environment allowlist, or run the live checklist from a machine that can reach them. CI does not need them. |
 | 3 | **Market-data source** for Phase 4, within the no-paid-provider constraint | Phase 4 | Re-evaluate free tiers and their display/redistribution terms then; a public demo can show SEC fundamentals without any price data |
 | 4 | **Authentication** approach | Phase 4 | Server-side sessions with per-user portfolio ownership |
 | 5 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |

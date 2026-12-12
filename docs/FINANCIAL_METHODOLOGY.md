@@ -19,30 +19,49 @@ FinSight is an analytical and educational tool. Nothing it computes is investmen
 
 ## 2. From SEC facts to statements
 
-### 2.1 Fact selection
-For each (company, line item, period):
+Implemented in Phase 2 by `backend/app/transforms/periods.py` and `backend/app/transforms/sec_normalization.py` (normalization version `sec-norm-1.0.0`), with metric definitions and concept mappings in `backend/app/reference/sec_mappings.py` (mapping version `2026.12.1`). Operational details are in [SEC_INGESTION.md](SEC_INGESTION.md).
 
-1. Gather raw facts whose `(taxonomy, concept)` maps to the line item (`concept_mapping`) and whose period duration matches (annual 350–380 days, quarter 80–100 days, instant = no start).
-2. Keep the highest-priority concept present for that period. Never sum alternative concepts.
-3. If several filings report the period, the **selected value comes from the most recently filed** report (latest restated view). `first_reported_filing_id` and `as_first_reported_value` are kept, and `is_restated = true` when they differ.
-4. Point-in-time mode (forecasting, §6) instead selects the latest filing with `acceptance_datetime ≤ as_of`.
+### 2.1 Fact selection
+For each company, metric, period (exact start and end dates) and unit:
+
+1. Gather raw facts whose `(taxonomy, concept)` has an **active** mapping to the metric, and whose shape matches it. The unit kind must match (currency, currency per share, shares). Instants must be balance-sheet metrics and durations must be flow metrics. Facts with the wrong shape are not normalized, and are reported.
+2. Keep the **highest-priority concept** present for that exact period and unit. Alternative concepts are never summed.
+3. **Selection policy `latest_filed`.** If several filings report the period, the displayed value comes from the most recently filed one; ties go to an amendment, then the highest accession number. The earliest filed value and its accession are kept as *first reported*.
+4. `is_restated = true` when a later filing reported a different value (`restatement_type`: `amended_filing` for a `/A` form, otherwise `later_filing`). The observation is a `warning`: the value is displayed, and the original value is shown on drill-down.
+5. If **one** filing reports two different values for the same concept, period and unit, the observation is `invalid` and its value is null until reviewed. FinSight does not choose between them.
+6. *(Not built.)* Point-in-time mode for forecasting (§6) will select the latest filing with `acceptance_datetime ≤ as_of`. `acceptance_datetime` is already stored.
 
 ### 2.2 Fiscal periods
-* The fiscal year is labelled by the calendar year in which it **ends**. This is the SEC convention; FinSight does not use `fy` from the payload to label a fact's own period.
-* Quarters are numbered from the fiscal year start, using `company.fiscal_year_end`. 52/53-week years are matched to the nearest month-end within ±7 days.
-* **Q4 (flows)** = FY value − 9-month YTD value, when both come from the same fiscal year. The derivation is recorded as `q4_from_fy_minus_9m`. Both inputs use their latest-filed values (§2.1); if only one of them was restated, the Q4 value is flagged with a warning.
-* **Discrete Q2/Q3 cash flows** = YTD(n) − YTD(n−1) (`quarter_from_ytd_difference`).
-* **TTM** (flows) = sum of the latest four discrete quarters, and only if all four exist and are contiguous. Otherwise `unavailable`.
-* Balance-sheet items are instants and need no derivation.
+* A fact's period comes from its own `start`/`end` dates, **never** from `fy`/`fp`, which describe the filing (a FY2024 10-K also reports FY2023 and FY2022).
+* Duration classes (days between start and end): quarter 80–100, half year 170–200, nine months 260–290, annual 350–380. Other durations are kept raw but not normalized (`unsupported_duration`).
+* The **fiscal year is labelled by the year of the nominal fiscal-year-end date** (`company.fiscal_year_end`, MMDD) that the period end falls on. A 52/53-week year may end up to **10 days** after the nominal date; quarter ends may sit up to **16 days** from the nominal quarter boundary. Example: a December filer whose 53-week year ends on 2021-01-02 reports **FY2020**. This differs from a plain "calendar year in which it ends" rule only for such January ends, which would otherwise be mislabelled.
+* Quarters are numbered in 3-month steps from the previous fiscal year end. Half-year, nine-month and annual durations must start at the fiscal year start (within 10 days) to count as year-to-date or annual.
+* When submissions give no fiscal year end, it is inferred from the month-day of 10-K annual periods, and the inference is recorded. If neither is available, no fact can be placed in a period: a `failed` validation result is recorded and nothing is normalized.
+* **Derived discrete quarters.** These apply to additive flow metrics only. Per-share metrics are never differenced.
 
-### 2.3 Line-item derivations
-| Line item | Rule when not directly reported |
+  | Quarter | Derivation | Name |
+  |---|---|---|
+  | Q2 | half-year YTD − Q1 | `quarter_from_ytd_difference` |
+  | Q3 | nine-month YTD − half-year YTD | `quarter_from_ytd_difference` |
+  | Q4 | annual − nine-month YTD | `q4_from_annual_minus_ytd` |
+
+  A derivation requires both inputs to use the same concept and start date, and the difference to span a valid quarter. Otherwise nothing is derived and a validation result explains why. A reported discrete quarter always wins over a derived one. Inputs use their latest-filed values. If either input was restated, the derived quarter is flagged `derived_from_restated_input`. Lineage records both inputs (`minuend`, `subtrahend`), and `derivation_details` records the formula.
+* Balance-sheet items are instants and need no derivation.
+* *(Not built.)* **TTM** (sum of the latest four contiguous discrete quarters) arrives with the statement views in Phase 3.
+
+### 2.3 Metric derivations
+| Metric | Rule |
 |---|---|
-| Gross profit | Revenue − cost of revenue (`derived`), only if both are reported for the same period |
-| Free cash flow | Always derived: operating cash flow − capex (§3.6) |
-| Total debt | Sum of available components: short-term borrowings + current portion of long-term debt + long-term debt (non-current). If **no** component is reported, debt is `unavailable`, not zero. Operating lease liabilities are **excluded** (stated in the UI). |
-| Total liabilities | If not reported: total liabilities and equity − total equity (including non-controlling interest), flagged `derived` |
-| EPS | Reported diluted EPS only; **never computed** by FinSight (share counts and adjustments are not reliably reconstructable) |
+| Gross profit | Reported `GrossProfit` when present. Otherwise revenue − cost of revenue (`gross_profit_from_revenue_minus_cost`), only when both exist for the same period and unit. A reported value that differs from revenue − cost by more than 0.5% of revenue is flagged (`gross_profit_inconsistent`) and not changed. |
+| Free cash flow | Always derived: operating cash flow − capital expenditures (`free_cash_flow_from_ocf_minus_capex`). Capex is the reported outflow `PaymentsToAcquirePropertyPlantAndEquipment`. |
+| Total liabilities | Reported `Liabilities` only. *(Not built.)* Deriving it as liabilities-and-equity − equity is deferred. Until then it is `unavailable` when not reported. |
+| Total debt | Not a Phase 2 metric. Short-term debt (`DebtCurrent`) and long-term debt (`LongTermDebtNoncurrent`) are normalized separately. `LongTermDebt` is **excluded** because it includes the current portion and would double-count. |
+| EPS | Reported basic and diluted EPS only (`BasicAndDiluted` maps to both). **Never computed** by FinSight. |
+
+Values are never converted between currencies. A metric reported in several currencies keeps one observation per currency, and a `mixed_currency` warning is recorded. Subset checks flag current assets above total assets and current liabilities above total liabilities (`subset_exceeds_total`). The values are not altered.
+
+### 2.4 Mapping registry
+Every metric definition states its statement, period type, unit kind, whether it is additive, and its accounting meaning. Every concept mapping states its priority, the concept's accounting meaning, and when it applies (for example, `SalesRevenueNet` for pre-ASC 606 periods). Concepts reviewed and deliberately not used are recorded as `excluded`, with the reason; they appear in each company's data-quality report. Any other concept is `unmapped`: it is stored raw, counted in the data-quality report, and never silently discarded. Changing a mapping requires bumping `MAPPING_VERSION`, and changing normalization logic requires bumping `NORMALIZATION_VERSION`. The latter makes the next run re-normalize every company.
 
 ## 3. Company metrics
 

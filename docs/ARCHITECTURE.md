@@ -261,3 +261,48 @@ frontend/
 | Plural vs singular table names | Plural (`data_sources` …) | As specified in the Phase 1 brief. Later tables will follow the same convention. |
 | Negative numbers "in parentheses or minus, per the setting" | Minus sign only | There is no settings store yet. Parentheses can be added with the Settings page in a later phase. |
 | `pip-audit` / `npm audit` in Phase 1 CI | Not added | Not in the Phase 1 brief; see §8. |
+
+## 11. What Phase 2 implements
+
+Phase 2 adds the SEC EDGAR pipeline. Operational detail (configuration, CLI, run semantics, validation rules, live verification checklist) is in [SEC_INGESTION.md](SEC_INGESTION.md); tables are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md#sec-pipeline-tables--implemented-phase-2); normalization rules are in [FINANCIAL_METHODOLOGY.md §2](FINANCIAL_METHODOLOGY.md#2-from-sec-facts-to-statements).
+
+### 11.1 Backend layout added
+
+```text
+backend/app/
+├── ingestion/sec/
+│   ├── client.py        # fair-access HTTP client: required User-Agent, ≤5 req/s, retries, SEC hosts only
+│   ├── errors.py        # configuration error and typed HTTP errors (not found, denied, rate limited, server, transport, invalid response)
+│   ├── parsers.py       # ticker map, submissions and companyfacts JSON → typed records (Decimal values)
+│   ├── repository.py    # idempotent upserts (ON CONFLICT) keyed on CIK, accession and fact_key
+│   └── pipeline.py      # run tracking, incremental decisions, per-company transactions
+├── transforms/
+│   ├── periods.py       # duration classes and fiscal periods from dates and fiscal year end
+│   └── sec_normalization.py   # selection, derived quarters, components, restatements
+├── validation/sec_rules.py    # per-company validation records written to validation_results
+├── reference/sec_mappings.py  # versioned concept-mapping registry (24 metrics, 47 mappings)
+├── models/sec.py, schemas/companies.py, services/companies.py, api/v1/companies.py, api/v1/reference.py
+└── cli.py               # `python -m app.cli sec …` (argparse)
+```
+
+Migration `0002` adds the nine SEC tables, extends `ingestion_runs` and `validation_results`, and enables the `sec_edgar` source. `httpx2` moved from a dev dependency to a runtime one.
+
+### 11.2 How a run flows
+
+The CLI resolves targets (CIK, or ticker through the stored ticker map), opens an `ingestion_runs` row, then processes each company in up to three transactions: submissions → profile, identifiers and filings; companyfacts → source document, raw facts, normalized facts and lineage; then validation results and status. A failure in the facts step leaves the committed metadata and marks the company `partial`. Runs still `running` six hours after they started (a crashed process) are closed as `failed` when the next run starts. Incremental runs skip the facts download when no new filing has arrived and the facts are not stale; `--force` re-fetches. `reprocess` re-normalizes stored raw facts without any network access.
+
+The API only reads. It never calls the SEC, and the web app shows nothing that a run did not store.
+
+### 11.3 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| `finsight` Typer CLI | `python -m app.cli sec …` with argparse | No new dependency for a dozen subcommands; exit codes are explicit (0 succeeded, 1 failed, 2 usage, 3 configuration, 4 partial). |
+| `reference/concept_map.yaml`, `line_items.yaml` loaded into tables | A typed Python module, `reference/sec_mappings.py`, versioned by `MAPPING_VERSION` and exposed at `GET /reference/sec-mappings` | Type-checked, reviewed in diffs like code, and impossible to load half-way. Normalized rows record the mapping and normalization versions, so changing the registry is traceable. |
+| `security` table with tickers | Tickers stored as `company_identifiers` history on the company | No market data exists yet; a securities table belongs with market data in a later phase. |
+| Fixtures: real SEC JSON excerpts | Synthetic SEC-format fixtures (`SYNTHETIC_*`, CIKs 9990000001–3) built by a checked-in generator | SEC hosts were unreachable from the development environment, and no contact address was configured. The fixtures exercise the same edge cases and are never presented as company data. Real excerpts should be added once live access is verified. |
+| `/companies/{cik}/values/{line_item}/lineage` | `/companies/{cik}/facts/{fact_id}/source` | Lineage belongs to a stored normalized fact, which already identifies metric and period. |
+
+### 11.4 Frontend added
+
+`features/companies/` (directory, profile, facts explorer with source panel, filings, data quality), `app/companies/[cik]/page.tsx`, and SEC-specific health, freshness and counters in `features/system/`. The company profile route sets `export const instant = false`: with `cacheComponents` enabled, a dynamic `[cik]` segment that has no static params cannot be prerendered, so this one route opts into blocking rendering.

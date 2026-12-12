@@ -11,6 +11,7 @@ export const DOCUMENTS = [
   { file: "ARCHITECTURE.md", title: "Architecture", summary: "System design, layers and conventions" },
   { file: "FINANCIAL_METHODOLOGY.md", title: "Financial methodology", summary: "Formulas and edge-case rules for every metric" },
   { file: "DATA_SOURCES.md", title: "Data sources", summary: "SEC EDGAR, provider licensing, integrity checks" },
+  { file: "SEC_INGESTION.md", title: "SEC ingestion", summary: "Configuring and running the SEC pipeline, validation rules" },
   { file: "API_CONTRACTS.md", title: "API contracts", summary: "Endpoints, error format and conventions" },
   { file: "ROADMAP.md", title: "Roadmap", summary: "Phases, exit criteria and open decisions" },
   { file: "PROJECT_AUDIT.md", title: "Project audit", summary: "What the original repository contained and why it was replaced" },

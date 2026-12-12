@@ -1,13 +1,13 @@
 # Data Dictionary
 
-Status: the **provenance tables** (`data_sources`, `ingestion_runs`, `validation_results`) are **implemented** (Phase 1). Every other table on this page is **proposed** and is introduced by the phase that first needs it (shown in each heading). Types are PostgreSQL.
+Status: the **provenance tables** (`data_sources`, `ingestion_runs`, `validation_results`, Phase 1) and the **SEC pipeline tables** (Phase 2, migration `0002`) are **implemented**. Every other table on this page is **proposed** and is introduced by the phase that first needs it (shown in each heading). Types are PostgreSQL.
 
 Naming: implemented tables use **plural** names. Proposed tables below keep their Phase 0 singular names for readability, and will be created with plural names (`companies`, `securities`, `filings` …) when implemented. All tables have `created_at timestamptz not null default now()`; mutable tables also have `updated_at`. Proposed-table summaries omit these columns for brevity.
 
 ## Design principles
 
-1. **Raw and normalized are separate.** `financial_fact` stores what the SEC said, unaltered. `financial_value` stores standardized line items with a pointer back to the raw fact(s) and the derivation method.
-2. **CIK, not ticker, identifies a company.** Tickers change and get reused; they live on `security` with validity dates.
+1. **Raw and normalized are separate.** `sec_raw_facts` stores what the SEC said, unaltered (and `sec_source_documents` the exact downloaded bytes). `normalized_facts` stores standardized metrics with lineage back to the raw fact(s) and the derivation method.
+2. **CIK, not ticker, identifies a company.** Tickers change and get reused; they live in `company_identifiers` (history) and `sec_ticker_map` (SEC's current list). A `securities` table for priced instruments arrives with market data in Phase 4.
 3. **Derived things are computed, not stored**, until there is a measured reason to cache them. These are ratios, portfolio positions and statements (a statement is a *view* over line items, not a table).
 4. **Every ingested row knows its provenance:** `data_source_id`, `ingestion_run_id` and `retrieved_at`.
 5. **No zero-filling.** An absent value is an absent row, or `NULL` with a status. It is never `0`.
@@ -15,11 +15,12 @@ Naming: implemented tables use **plural** names. Proposed tables below keep thei
 ## Entity overview
 
 ```text
-data_sources 1─* ingestion_runs 1─* validation_results        (implemented)
-company 1─* security 1─* market_price
-company 1─* filing 1─* financial_fact *─* financial_value (via financial_value_source)
-line_item_definition 1─* concept_mapping
-line_item_definition 1─* financial_value
+data_sources 1─* ingestion_runs 1─* validation_results               (implemented, Phase 1)
+companies 1─* company_identifiers                                     (implemented, Phase 2)
+companies 1─* sec_filings 1─* sec_raw_facts *─* normalized_facts      (via normalized_fact_sources)
+sec_source_documents 1─* sec_raw_facts ; xbrl_concepts ; sec_ticker_map
+metric + concept mapping registry: version-controlled code, not tables (app/reference/sec_mappings.py)
+companies 1─* security 1─* market_price                               (proposed, Phase 4)
 reference_rate_observation (risk-free rate)
 portfolio 1─* portfolio_transaction *─1 security
 forecast_run 1─* forecast_point ; forecast_run 1─* forecast_evaluation
@@ -30,8 +31,8 @@ Tables from the brief that are deliberately **not** created:
 
 | Brief entity | Decision |
 |---|---|
-| `financial_statements` | A statement is a grouping of line items (`line_item_definition.statement`). A table would duplicate `financial_value`. |
-| `financial_metrics` | Computed on read from `financial_value` by versioned pure functions. Add a cache table later only if needed. |
+| `financial_statements` | A statement is a grouping of metrics (`MetricDefinition.statement`). A table would duplicate `normalized_facts`. |
+| `financial_metrics` | Ratios are computed on read from `normalized_facts` by versioned pure functions (Phase 3). Add a cache table later only if needed. |
 | `portfolio_positions` | Derived from the transaction ledger. Storing balances invites drift. A snapshot cache may come in Phase 4 if performance requires it. |
 | `benchmarks` | A benchmark is a `security` (e.g. an ETF) with `is_benchmark = true`. |
 | `securities` / `companies` | Kept, as `securities` / `companies` (plural, matching the implemented tables). |
@@ -54,11 +55,11 @@ Implemented in Phase 1 by migration `0001` (`backend/alembic/versions/20261209_0
 | configuration | jsonb object, default `{}` | Non-secret reference metadata: base URLs, documentation and policy URLs, provider rate limit, `required_settings`, `license_summary`, `attribution`, `redistribution_allowed`. Keys that look like credentials are rejected by the model; secrets live in the environment only. |
 | created_at, updated_at | timestamptz, default `now()` | `updated_at` is maintained by the ORM on update |
 
-Seeded by the migration: one row, `sec_edgar`, `enabled = false`, `planned_phase: 2`. This is registration metadata, not financial data.
+Seeded by migration `0001`: one row, `sec_edgar`, `enabled = false`, `planned_phase: 2`. Migration `0002` sets `enabled = true`, replaces `planned_phase` with `implemented_phase: 2`, and adds `datasets` and `client_rate_limit_requests_per_second_default: 5` (the downgrade restores the Phase 1 row). This is registration metadata, not financial data.
 
 What is **not** a column: whether ingestion is implemented, whether configuration is complete, and whether data exists. The API computes these on each request (see [API_CONTRACTS.md §2.3](API_CONTRACTS.md#23-data-sources-and-pipeline)), so a stored flag cannot go stale.
 
-### `ingestion_runs` — implemented (Phase 1, first written in Phase 2)
+### `ingestion_runs` — implemented (Phase 1; written by the SEC pipeline since Phase 2)
 | Column | Type | Constraints / notes |
 |---|---|---|
 | id | bigint PK | auto-increment |
@@ -69,14 +70,21 @@ What is **not** a column: whether ingestion is implemented, whether configuratio
 | records_processed | integer, default 0 | ≥ 0 |
 | records_failed | integer, default 0 | 0 ≤ `records_failed` ≤ `records_processed` |
 | error_summary | text null | ≤ 2000 characters. No secrets, no payloads. |
-| execution_metadata | jsonb object, default `{}` | Job parameters, code version, etc. |
+| execution_metadata | jsonb object, default `{}` | Trigger, app and normalization versions, job parameters, and per-company outcomes (first 200) |
+| run_type | text null | Phase 2. `company_ingest` · `metadata_refresh` · `facts_refresh` · `reprocess` · `ticker_map_refresh`; null only for pre-Phase 2 rows |
+| companies_processed, companies_failed | integer, default 0 | Phase 2. ≥ 0; `companies_failed` ≤ `companies_processed` |
+| filings_processed, raw_facts_retrieved, raw_facts_inserted, normalized_facts_created, records_skipped | integer, default 0 | Phase 2. ≥ 0. `raw_facts_inserted` counts only rows new to the database, so an unchanged re-run reports 0 |
+| validation_warnings, validation_failures | integer, default 0 | Phase 2. ≥ 0 |
+| api_requests | integer, default 0 | Phase 2. SEC HTTP requests made by the run, retries included |
 | created_at | timestamptz, default `now()` | |
+
+For SEC runs, `records_processed` = filings processed + raw facts retrieved + ticker-map rows; `records_failed` counts facts and filings that could not be stored in typed form.
 
 Indexes: `ix_ingestion_runs_started_at (started_at DESC)` for the run history, and `ix_ingestion_runs_source_started (data_source_id, started_at DESC)` for per-source history and "last run" lookups.
 
-Nothing writes to this table in Phase 1, and no rows are seeded.
+No rows are seeded. Only ingestion jobs write runs; nothing fabricates history.
 
-### `validation_results` — implemented (Phase 1, first written in Phase 2)
+### `validation_results` — implemented (Phase 1; written by the SEC pipeline since Phase 2)
 | Column | Type | Constraints / notes |
 |---|---|---|
 | id | bigint PK | auto-increment |
@@ -86,127 +94,154 @@ Nothing writes to this table in Phase 1, and no rows are seeded.
 | affected_records | integer, default 0 | ≥ 0 |
 | message | text | Human-readable summary |
 | details | jsonb object, default `{}` | Observed vs expected, tolerance, entity identifiers |
+| cik | text null FK → `companies.cik` | Phase 2. `ON DELETE CASCADE`; null for run-level checks such as the ticker map |
+| subject_type | text null | Phase 2. `company` · `filing` · `raw_fact` · `normalized_fact` · `source_document` |
 | created_at | timestamptz, default `now()` | |
 
-Index: `ix_validation_results_type_status (validation_type, status)`.
+Indexes: `ix_validation_results_type_status (validation_type, status)` and `ix_validation_results_cik_status (cik, status)`. The check types written by the SEC pipeline are listed in [SEC_INGESTION.md §6](SEC_INGESTION.md#6-validation).
 
 Differences from the Phase 0 proposal:
 
 * Every result belongs to a run. Scheduled freshness checks will create a run of their own rather than leave `ingestion_run_id` null.
 * `severity` (`info`/`warning`/`error`) became `status` (`passed`/`warning`/`failed`), so passing checks are recorded too.
-* Entity columns (`entity_type`, `entity_id`, `period_end`) and `resolved_at` are deferred to Phase 2, when real checks define what they need. Until then those details go in `details`.
+* Phase 2 added `cik` and `subject_type`. Per-fact identifiers (fact IDs, periods, accession numbers) go in `details`. `resolved_at` is not needed: each company's open issues are the results of its latest run.
 
 ---
 
-## Companies and securities
+## SEC pipeline tables — implemented (Phase 2)
 
-### `company` — Phase 2
+Created by migration `0002` (`backend/alembic/versions/20261210_0002_sec_financial_data_pipeline.py`). Models: `backend/app/models/sec.py`. The pipeline that writes them is described in [SEC_INGESTION.md](SEC_INGESTION.md). Natural keys are SHA-256 hashes of the listed parts, so every write is an idempotent upsert.
+
+### `companies`
 | Column | Type | Notes |
 |---|---|---|
-| id | bigint PK | |
-| cik | char(10) unique | Zero-padded SEC Central Index Key; the canonical identifier |
-| name | text | Current conformed name from SEC submissions |
-| former_names | jsonb | From submissions `formerNames` |
-| sic_code / sic_description | text | SEC SIC classification, used as "sector/industry" (GICS is proprietary) |
-| fiscal_year_end | char(4) | `MMDD`, e.g. `0930` |
-| entity_type | text | `operating`, … |
-| state_of_incorporation | text null | |
-| reporting_taxonomy | text | `us-gaap` or `ifrs-full` (dominant in companyfacts) |
-| submissions_retrieved_at | timestamptz | |
+| cik | text PK | 10 digits, zero-padded (check constraint). The canonical identifier |
+| name | text | Current conformed name from submissions |
+| entity_type, sic_code, sic_description, state_of_incorporation | text null | As reported. SIC is the industry classification (GICS is proprietary) |
+| fiscal_year_end | text null | `MMDD`, from submissions `fiscalYearEnd` |
+| tickers, exchanges | jsonb arrays | Current values from submissions |
+| entity_metadata | jsonb object | Other submissions profile fields (addresses excluded) |
+| reporting_taxonomies | jsonb null | Taxonomies present in companyfacts, e.g. `["dei", "us-gaap"]` |
+| latest_filing_date, latest_period_end | date null | |
+| metadata_retrieved_at, facts_retrieved_at | timestamptz null | `facts_retrieved_at` stays null when SEC has no companyfacts (404) |
+| facts_sha256 | text null | Hash of the last processed companyfacts document (skips unchanged downloads) |
+| normalization_version | text null | Version that produced the current normalized facts |
+| last_ingestion_run_id | bigint null FK → `ingestion_runs` | `ON DELETE SET NULL` |
+| last_ingestion_status | text null | `succeeded` · `partial` · `failed` |
+| last_successful_ingestion_at | timestamptz null | |
 
-### `security` — Phase 2
-| Column | Type | Notes |
-|---|---|---|
-| id | bigint PK | |
-| company_id | FK null | Null for instruments without a CIK-based company profile |
-| ticker | text | |
-| exchange | text null | From SEC `company_tickers_exchange.json` |
-| security_type | text | `common_stock` · `etf` · `index_proxy` |
-| currency | char(3) | ISO 4217 |
-| is_benchmark | boolean | |
-| valid_from / valid_to | date / date null | Ticker validity window |
-| | | Unique: (ticker, exchange, valid_from) |
+A company with raw or normalized facts cannot be deleted (`RESTRICT`).
 
----
-
-## Fundamentals
-
-### `filing` — Phase 2
-| Column | Type | Notes |
-|---|---|---|
-| id | bigint PK | |
-| company_id | FK | |
-| accession_number | text unique | e.g. `0000320193-24-000123` |
-| form | text | `10-K`, `10-Q`, `10-K/A`, `20-F`, `40-F`, … |
-| filed_date | date | |
-| acceptance_datetime | timestamptz null | Used for point-in-time ("known as of") queries |
-| report_date | date null | Period of report |
-| is_amendment | boolean | |
-
-### `financial_fact` (raw, immutable) — Phase 2
-One row per XBRL fact as published in SEC companyfacts.
+### `company_identifiers`
+Ticker and name history. Unique `natural_key` (CIK, type, value, exchange, source).
 
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| company_id | FK | |
-| filing_id | FK | via `accn` |
-| taxonomy | text | `us-gaap`, `ifrs-full`, `dei`, `srt` |
-| concept | text | e.g. `RevenueFromContractWithCustomerExcludingAssessedTax` |
-| unit | text | As published: `USD`, `EUR`, `USD/shares`, `shares`, `pure` |
-| value | numeric | Exactly as published |
-| period_start | date null | Null for instant (balance-sheet) facts |
+| cik | text FK → `companies` | `ON DELETE CASCADE` |
+| identifier_type | text | `ticker` · `name` |
+| value, exchange | text, text null | |
+| source | text | `sec_submissions` · `sec_submissions_former_names` · `sec_company_tickers_exchange` |
+| valid_from, valid_to | date null | From SEC `formerNames` where reported; otherwise null |
+| is_current | boolean | Set false when a later submissions document no longer lists the value |
+| first_seen_at, last_seen_at | timestamptz | When FinSight first and last saw the value |
+
+### `sec_ticker_map`
+SEC's `company_tickers_exchange.json`: one row per (CIK, ticker, exchange), with `company_name`, `is_current` (false once SEC stops listing it), first/last seen times and the `source_document_id` it came from. Used for ticker → CIK resolution; it does not register companies.
+
+### `sec_source_documents`
+Every distinct SEC document version, stored unaltered. Unique `natural_key` (document type, URL, SHA-256).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| document_type | text | `submissions` · `submissions_page` · `companyfacts` · `company_tickers_exchange` |
+| cik | text null | |
+| url | text | |
+| sha256 | text | Hash of the uncompressed bytes |
+| byte_size | bigint | Uncompressed size |
+| content_encoding, payload | text, bytea | `gzip`; the exact response bytes, compressed |
+| http_last_modified | text null | |
+| first_retrieved_at, last_retrieved_at | timestamptz | |
+| first_ingestion_run_id, last_ingestion_run_id | bigint null FK | `ON DELETE SET NULL` |
+
+Append-only: a download whose bytes changed creates a new row, and earlier versions are kept, so every raw fact can still be traced to the exact document it was parsed from (`RESTRICT`). Re-downloading identical bytes only updates `last_retrieved_at`, `last_ingestion_run_id` and `http_last_modified`. No retention policy exists yet, so storage grows with each changed companyfacts version.
+
+### `sec_filings`
+Unique (`cik`, `accession_number`).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| cik | text FK → `companies` | `RESTRICT` |
+| accession_number | text | `##########-##-######` (check constraint) |
+| form | text | `10-K`, `10-Q`, `10-K/A`, `8-K`, … |
+| filing_date, report_date | date, date null | |
+| acceptance_datetime | timestamptz null | Kept for future point-in-time queries |
+| primary_document, primary_document_description | text null | |
+| is_amendment | boolean | Form ends in `/A` |
+| is_xbrl, is_inline_xbrl | boolean null | |
+| archive_url | text | EDGAR archive folder of the filing |
+| record_source | text | `submissions`, or `companyfacts` for filings known only because facts cite them |
+| filing_metadata | jsonb object | Other submissions columns (items, size, act, …) |
+
+### `xbrl_concepts`
+Unique (`taxonomy`, `concept`), with the SEC `label` and `description`. Labels shown on drill-down.
+
+### `sec_raw_facts`
+One row per distinct XBRL fact in companyfacts, **exactly as published**. Unique `fact_key` = SHA-256 of (CIK, taxonomy, concept, unit, start, end, accession, canonical value).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| cik | text FK → `companies` | `RESTRICT` |
+| filing_id | bigint FK → `sec_filings` | `RESTRICT`; never null |
+| accession_number, form, filed_date | text, text, date | Of the reporting filing |
+| taxonomy, concept, unit | text | Unit as published: `USD`, `EUR`, `USD/shares`, `shares`, `pure`, … |
+| value | numeric | Exact decimal |
+| period_start | date null | Null for instants (`period_end ≥ period_start` checked) |
 | period_end | date | |
-| duration_days | integer null | Generated: `period_end - period_start` |
-| fy / fp | integer / text | **Filing's** fiscal year/period labels, *not* necessarily the fact's own period |
-| form | text | Form of the filing that reported it |
-| frame | text null | SEC calendar frame (e.g. `CY2023Q4I`), present on SEC's deduplicated pick |
-| data_source_id, ingestion_run_id, retrieved_at | | Provenance |
-| | | Unique: (company_id, taxonomy, concept, unit, period_start, period_end, filing_id) |
+| fiscal_year, fiscal_period | integer null, text null | SEC `fy`/`fp`: the **filing's** labels, not the fact's own period |
+| frame | text null | SEC's calendar frame. The only field updated in place: SEC reassigns frames |
+| extra | jsonb null | Any fact fields FinSight does not model, kept verbatim |
+| source_document_id | bigint FK → `sec_source_documents` | `RESTRICT` |
+| first_ingestion_run_id | bigint null FK | |
+| ingested_at | timestamptz | |
 
-### `line_item_definition` — Phase 2 (reference data)
-| Column | Type | Notes |
-|---|---|---|
-| code | text PK | `revenue`, `cost_of_revenue`, `gross_profit`, `operating_income`, `net_income`, `eps_diluted`, `cash_and_equivalents`, `current_assets`, `total_assets`, `current_liabilities`, `total_liabilities`, `total_equity`, `short_term_debt`, `long_term_debt`, `inventory`, `receivables`, `short_term_investments`, `operating_cash_flow`, `investing_cash_flow`, `financing_cash_flow`, `capex`, `shares_outstanding`, … |
-| statement | text | `income` · `balance` · `cash_flow` · `per_share` · `cover` |
-| period_kind | text | `duration` · `instant` |
-| unit_kind | text | `currency` · `currency_per_share` · `shares` |
-| sign_convention | text | e.g. capex stored as a positive outflow |
-| display_name, description | text | |
+Every fact is stored, mapped or not. A raw fact cited by lineage cannot be deleted.
 
-### `concept_mapping` — Phase 2 (reference data, versioned)
-| Column | Type | Notes |
-|---|---|---|
-| id | serial PK | |
-| line_item_code | FK | |
-| taxonomy / concept | text | |
-| priority | smallint | Lower wins when several concepts are present for the same period |
-| valid_from_fy / valid_to_fy | integer null | e.g. `SalesRevenueNet` before ASC 606 adoption |
-| mapping_version | text | Bumped on change; recorded on `financial_value` |
-| notes | text | Rationale |
+### `normalized_facts`
+Standardized observations. Unique `natural_key` = (CIK, metric, frequency, start, end, unit, normalization version).
 
-### `financial_value` (normalized) — Phase 2
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| company_id | FK | |
-| line_item_code | FK | |
-| period_type | text | `FY` · `Q` (discrete quarter) · `YTD` · `INSTANT` |
-| fiscal_year / fiscal_quarter | integer / smallint null | Derived from period dates and `company.fiscal_year_end`, **not** copied from `fy`/`fp` |
-| period_start / period_end | date null / date | |
-| value | numeric null | |
-| unit / currency | text / char(3) | |
-| status | text | `reported` · `derived` · `unavailable` · `conflict` |
-| derivation | text | `direct` · `q4_from_fy_minus_9m` · `quarter_from_ytd_difference` · `sum_of_components` · `gross_profit_from_revenue_minus_cost` |
-| selected_filing_id | FK → filing | Filing whose value was selected |
-| first_reported_filing_id | FK → filing | Earliest filing that reported this period |
-| is_restated | boolean | Selected value differs from the first-reported value |
-| as_first_reported_value | numeric null | Kept when restated |
-| transform_version | text | |
-| | | Unique: (company_id, line_item_code, period_type, period_end, transform_version) |
+| cik | text FK → `companies` | `RESTRICT` |
+| metric, statement | text | From the mapping registry; `income_statement` · `balance_sheet` · `cash_flow_statement` |
+| period_type | text | `duration` · `instant`; instants have no `period_start` (checked) |
+| frequency | text | `annual` · `quarterly` · `year_to_date` · `point_in_time` |
+| fiscal_year, fiscal_period | integer, text | From period dates and `fiscal_year_end`; `FY`, `Q1`–`Q4` |
+| period_start, period_end | date null, date | |
+| unit, currency | text, text null | As reported; never converted |
+| value | numeric null | Null **only** when `validation_status = 'invalid'` (checked) |
+| derivation | text | `reported` · `quarter_from_ytd_difference` · `q4_from_annual_minus_ytd` · `gross_profit_from_revenue_minus_cost` · `free_cash_flow_from_ocf_minus_capex` |
+| concept | text null | `taxonomy:concept` of reported values |
+| selected_filing_id, selected_accession, selected_filed_date | | Filing whose value is displayed |
+| first_reported_accession, first_reported_value | text null, numeric null | |
+| is_restated, restatement_type | boolean, text | `none` · `amended_filing` · `later_filing` · `derived_from_restated_input` |
+| observation_count, distinct_value_count | smallint | How many facts reported this period, and how many distinct values |
+| selection_policy | text | `latest_filed` |
+| normalization_version, mapping_version | text | |
+| validation_status | text | `valid` · `warning` · `invalid` |
+| validation_messages | jsonb array | `{code, message}` per finding |
+| derivation_details | jsonb object | Formula and input references for derived values |
+| ingestion_run_id | bigint null FK | Run that last wrote the row |
 
-### `financial_value_source` — Phase 2
-Many-to-many lineage: (`financial_value_id`, `financial_fact_id`, `role` = `input` · `subtracted`).
+### `normalized_fact_sources`
+Lineage. Primary key (`normalized_fact_id`, `raw_fact_id`, `role`). `role` is `selected` · `alternative` (other filings reporting the same period) · `minuend` · `subtrahend` · `component`. Deleting a normalized fact deletes its lineage (`CASCADE`); a referenced raw fact cannot be deleted (`RESTRICT`).
+
+### Mapping registry (code, not tables)
+Metric definitions and concept mappings live in `backend/app/reference/sec_mappings.py`, versioned with `MAPPING_VERSION`, reviewed in pull requests, and served at `GET /api/v1/reference/sec-mappings`. The Phase 0 plan proposed `line_item_definition` and `concept_mapping` tables; code was chosen because mappings change only with a code release and must be reviewed with the logic that uses them. Each row of `normalized_facts` records the `mapping_version` it was produced with.
 
 ---
 
