@@ -97,9 +97,9 @@ def require_user_agent(settings: Settings) -> str:
     if issue is not None or settings.sec_user_agent is None:
         message = issue.message if issue else "Not set."
         raise SecConfigurationError(
-            f"SEC_USER_AGENT is not usable: {message} Set it to an application name and a "
-            "contact email you control, e.g. 'FinSight/1.0 (you@your-domain)'. No SEC request "
-            "was made."
+            f"SEC_USER_AGENT is not usable: {message} Expected form: "
+            "'AppName/version (contact@your-own-domain)'; see docs/SEC_INGESTION.md. No SEC "
+            "request was made."
         )
     return settings.sec_user_agent
 

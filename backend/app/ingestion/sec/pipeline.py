@@ -1,6 +1,6 @@
 """SEC EDGAR ingestion pipeline: orchestration, run tracking and incremental updates.
 
-Workflow per company (docs/SEC_INGESTION.md §6):
+Workflow per company (docs/SEC_INGESTION.md §4):
 
 1. submissions  -> company profile, identifier history, filings      (one transaction)
 2. companyfacts -> source document, concepts, filings, raw facts,

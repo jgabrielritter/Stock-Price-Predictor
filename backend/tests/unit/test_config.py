@@ -13,6 +13,8 @@ from tests.conftest import VALID_SEC_USER_AGENT, make_settings
         ("FinSight/0.1 (contact@your-domain.example)", "placeholder"),
         ("FinSight/0.1 (admin@example.com)", "placeholder"),
         ("FinSight/0.1 (me@sub.example.org)", "placeholder"),
+        ("FinSight/0.2 (you@your-own-domain.org)", "placeholder"),
+        ("FinSight/0.2 (data-team@your-own-domain.org)", "placeholder"),
     ],
 )
 def test_sec_user_agent_rejects_missing_or_placeholder_contacts(

@@ -19,7 +19,8 @@ REPO_ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
 _PLACEHOLDER_DOMAINS = re.compile(
-    r"@([A-Za-z0-9-]+\.)*(example\.(com|org|net)|[A-Za-z0-9-]+\.example|your-domain\.[A-Za-z.]+)$",
+    r"@([A-Za-z0-9-]+\.)*(example\.(com|org|net)|[A-Za-z0-9-]+\.example"
+    r"|your-(own-)?domain\.[A-Za-z.]+)$",
     re.IGNORECASE,
 )
 
