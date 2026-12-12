@@ -38,7 +38,7 @@ test("every navigation destination opens with its title", async ({ page }) => {
 });
 
 test("unbuilt modules say so instead of showing data", async ({ page }) => {
-  for (const path of ["/comparisons", "/portfolios", "/risk", "/forecasting", "/reports"]) {
+  for (const path of ["/portfolios", "/risk", "/forecasting", "/reports"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
   }

@@ -507,6 +507,11 @@ export interface components {
         ComparisonMetric: {
             /** Category */
             category: string;
+            /**
+             * Display Format
+             * @enum {string}
+             */
+            display_format: "percent" | "multiple" | "currency";
             /** Display Name */
             display_name: string;
             /** Metric Id */
@@ -745,6 +750,12 @@ export interface components {
              */
             status: "healthy" | "not_configured" | "unavailable" | "migrations_pending" | "schema_mismatch";
         };
+        /**
+         * DisplayFormat
+         * @description How the UI presents a value. Calculation is unaffected: values stay exact decimals.
+         * @enum {string}
+         */
+        DisplayFormat: "percent" | "multiple" | "currency";
         /** FactLineage */
         FactLineage: {
             /** Attribution */
@@ -1151,6 +1162,7 @@ export interface components {
             category: components["schemas"]["MetricCategory"];
             /** Description */
             description: string;
+            display_format: components["schemas"]["DisplayFormat"];
             /** Display Name */
             display_name: string;
             /** Formula */
@@ -1162,7 +1174,7 @@ export interface components {
             /** Methodology Reference */
             methodology_reference: string;
             /** Required Inputs */
-            required_inputs: components["schemas"]["app__schemas__metrics__MetricInputOut"][];
+            required_inputs: components["schemas"]["MetricInputOut"][];
             unit: components["schemas"]["MetricUnit"];
             /** Unit Description */
             unit_description: string;
@@ -1192,6 +1204,41 @@ export interface components {
             /** Unit Kind */
             unit_kind: string;
         };
+        /** MetricInputOut */
+        MetricInputOut: {
+            basis: components["schemas"]["InputBasis"];
+            /** Display Name */
+            display_name: string;
+            /** Line Item */
+            line_item: string;
+            /** Optional */
+            optional: boolean;
+        };
+        /** MetricInputValueOut */
+        MetricInputValueOut: {
+            /** Fact Ids */
+            fact_ids: number[];
+            /** Fiscal Period */
+            fiscal_period: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Line Item */
+            line_item: string;
+            /** Period End */
+            period_end: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "period" | "period_end" | "opening_balance" | "prior_period";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "used" | "missing" | "invalid" | "other_currency" | "not_reported" | "not_additive";
+            /** Value */
+            value: number | null;
+        };
         /** MetricResultOut */
         MetricResultOut: {
             /** Fiscal Period */
@@ -1199,7 +1246,7 @@ export interface components {
             /** Fiscal Year */
             fiscal_year: number;
             /** Inputs */
-            inputs: components["schemas"]["app__schemas__analytics__MetricInputOut"][];
+            inputs: components["schemas"]["MetricInputValueOut"][];
             /** Metric Id */
             metric_id: string;
             /**
@@ -1227,6 +1274,11 @@ export interface components {
         MetricSeries: {
             /** Category */
             category: string;
+            /**
+             * Display Format
+             * @enum {string}
+             */
+            display_format: "percent" | "multiple" | "currency";
             /** Display Name */
             display_name: string;
             /** Formula */
@@ -1668,41 +1720,6 @@ export interface components {
             subject_type?: string | null;
             /** Validation Type */
             validation_type: string;
-        };
-        /** MetricInputOut */
-        app__schemas__analytics__MetricInputOut: {
-            /** Fact Ids */
-            fact_ids: number[];
-            /** Fiscal Period */
-            fiscal_period: string;
-            /** Fiscal Year */
-            fiscal_year: number;
-            /** Line Item */
-            line_item: string;
-            /** Period End */
-            period_end: string | null;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "period" | "period_end" | "opening_balance" | "prior_period";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "used" | "missing" | "invalid" | "other_currency" | "not_reported" | "not_additive";
-            /** Value */
-            value: number | null;
-        };
-        /** MetricInputOut */
-        app__schemas__metrics__MetricInputOut: {
-            basis: components["schemas"]["InputBasis"];
-            /** Display Name */
-            display_name: string;
-            /** Line Item */
-            line_item: string;
-            /** Optional */
-            optional: boolean;
         };
     };
     responses: never;

@@ -8,7 +8,7 @@ import type { MetricDefinitionList } from "@/lib/api/client";
 import { renderWithClient, stubApi } from "../utils";
 
 const definitions: MetricDefinitionList = {
-  methodology_version: "0.1",
+  methodology_version: "0.2",
   count: 1,
   note: "Definitions only.",
   items: [
@@ -23,6 +23,7 @@ const definitions: MetricDefinitionList = {
         { line_item: "current_liabilities", display_name: "Current liabilities", basis: "period_end", optional: false },
       ],
       unit: "ratio",
+      display_format: "multiple",
       unit_description: "Multiple, expressed as a decimal (1.5 means 1.5×).",
       calculation_notes: ["Both balances are taken at the same balance-sheet date."],
       limitations: ["Not applicable to unclassified balance sheets."],

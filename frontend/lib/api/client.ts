@@ -27,6 +27,24 @@ export type FactPage = Schemas["FactPage"];
 export type FactLineage = Schemas["FactLineage"];
 export type DataQualityReport = Schemas["DataQualityReport"];
 export type StatementAvailability = Schemas["StatementAvailability"];
+export type StatementKey = Schemas["StatementTable"]["statement"];
+export type AnalyticsView = Schemas["StatementTable"]["view"];
+export type StatementTable = Schemas["StatementTable"];
+export type StatementCell = Schemas["StatementCell"];
+export type PeriodOut = Schemas["PeriodOut"];
+export type CompanyMetrics = Schemas["CompanyMetrics"];
+export type MetricSeries = Schemas["MetricSeries"];
+export type MetricResult = Schemas["MetricResultOut"];
+export type MetricInputValue = Schemas["MetricInputValueOut"];
+export type Comparison = Schemas["Comparison"];
+export type AlignmentWarning = Schemas["AlignmentWarning"];
+export type DisplayFormat = MetricSeries["display_format"];
+export type ComparisonQuery = {
+  ciks: string[];
+  view: AnalyticsView;
+  fiscalYear?: number;
+  fiscalPeriod?: "FY" | "Q1" | "Q2" | "Q3" | "Q4";
+};
 
 export type CompanySort = "name" | "cik" | "latest_filing_date" | "last_ingested";
 export type CompanyQuery = { q?: string; sort: CompanySort; page: number; pageSize: number };
@@ -152,3 +170,29 @@ export const fetchFactLineage = (cik: string, factId: number) =>
 
 export const fetchDataQuality = (cik: string) =>
   request(() => api.GET("/api/v1/companies/{cik}/data-quality", { params: { path: { cik } } }));
+
+export const fetchStatement = (cik: string, statement: StatementKey, view: AnalyticsView) =>
+  request(() =>
+    api.GET("/api/v1/companies/{cik}/statements/{statement}", {
+      params: { path: { cik, statement }, query: { view } },
+    }),
+  );
+
+export const fetchCompanyMetrics = (cik: string, view: AnalyticsView) =>
+  request(() =>
+    api.GET("/api/v1/companies/{cik}/metrics", { params: { path: { cik }, query: { view } } }),
+  );
+
+export const fetchComparison = ({ ciks, view, fiscalYear, fiscalPeriod }: ComparisonQuery) =>
+  request(() =>
+    api.GET("/api/v1/comparisons", {
+      params: {
+        query: {
+          ciks: ciks.join(","),
+          view,
+          fiscal_year: fiscalYear,
+          fiscal_period: fiscalPeriod,
+        },
+      },
+    }),
+  );

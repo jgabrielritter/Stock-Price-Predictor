@@ -17,14 +17,14 @@ const CATEGORY_LABELS: Record<MetricDefinition["category"], string> = {
   cash_flow: "Cash flow",
 };
 
-const BASIS_LABELS: Record<MetricDefinition["required_inputs"][number]["basis"], string> = {
+export const BASIS_LABELS: Record<MetricDefinition["required_inputs"][number]["basis"], string> = {
   period: "for the period",
   period_end: "at period end",
   average_balance: "average of opening and closing",
   prior_period: "comparable prior period",
 };
 
-function methodologyUrl(reference: string): string {
+export function methodologyUrl(reference: string): string {
   const anchor = reference.split("#")[1] ?? "";
   return `${DOCS_BASE_URL}/FINANCIAL_METHODOLOGY.md#${anchor}`;
 }
@@ -87,7 +87,7 @@ export function MetricDefinitions() {
   return (
     <Panel
       title="Metric definitions"
-      description="How each ratio will be calculated once company data is ingested. Definitions only; no values are computed yet."
+      description="How each ratio is calculated. Definitions only; values for an ingested company are on its page and in Comparisons."
     >
       {query.isPending ? <LoadingRows rows={5} label="Loading metric definitions" /> : null}
       {query.isError ? <ErrorNotice error={query.error} onRetry={() => void query.refetch()} /> : null}

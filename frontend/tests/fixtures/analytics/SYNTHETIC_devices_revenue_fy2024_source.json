@@ -1,0 +1,136 @@
+{
+ "fact": {
+  "id": 53,
+  "metric": "revenue",
+  "metric_display_name": "Revenue",
+  "statement": "income_statement",
+  "period_type": "duration",
+  "frequency": "annual",
+  "fiscal_year": 2024,
+  "fiscal_period": "FY",
+  "period_start": "2023-10-01",
+  "period_end": "2024-09-28",
+  "unit": "USD",
+  "currency": "USD",
+  "value": 421500000,
+  "derivation": "reported",
+  "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+  "is_restated": true,
+  "restatement_type": "amended_filing",
+  "observation_count": 2,
+  "validation_status": "warning",
+  "validation_messages": [
+   {
+    "code": "restated",
+    "message": "First reported as 420000000 in 9990000001-24-000012; the displayed value 421500000 comes from the later filing 9990000001-25-000001 (an amendment)."
+   }
+  ],
+  "normalization_version": "sec-norm-1.1.0",
+  "source": {
+   "accession_number": "9990000001-25-000001",
+   "form": "10-K/A",
+   "filed_date": "2025-01-15",
+   "filing_url": "https://www.sec.gov/Archives/edgar/data/9990000001/999000000125000001/fxdv-20240928a.htm"
+  }
+ },
+ "selection_policy": "latest_filed: among filings reporting the same concept, unit and period, the most recently filed value is displayed (ties: amendment first, then highest accession number); the earliest filed value is kept as first reported.",
+ "derivation_details": {
+  "selection_policy": "latest_filed"
+ },
+ "first_reported_value": 420000000,
+ "first_reported_accession": "9990000001-24-000012",
+ "lineage": [
+  {
+   "role": "selected",
+   "raw_fact": {
+    "id": 10,
+    "taxonomy": "us-gaap",
+    "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "concept_label": "Revenue from Contract with Customer, Excluding Assessed Tax",
+    "unit": "USD",
+    "value": 421500000,
+    "period_start": "2023-10-01",
+    "period_end": "2024-09-28",
+    "filing_fiscal_year": 2024,
+    "filing_fiscal_period": "FY",
+    "form": "10-K/A",
+    "filed_date": "2025-01-15",
+    "accession_number": "9990000001-25-000001",
+    "frame": "CY2024",
+    "extra": null,
+    "ingested_at": "2026-12-12T07:06:42.904614Z",
+    "source_document": {
+     "id": 3,
+     "document_type": "companyfacts",
+     "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK9990000001.json",
+     "sha256": "30947a0ffbc88d1f6e1ccb6f61d098d1b074d7669a6ada8819c08591695d24cb",
+     "first_retrieved_at": "2026-12-12T07:06:42.904287Z",
+     "last_retrieved_at": "2026-12-12T07:06:42.904287Z"
+    }
+   },
+   "filing": {
+    "id": 1,
+    "accession_number": "9990000001-25-000001",
+    "form": "10-K/A",
+    "filing_date": "2025-01-15",
+    "report_date": "2024-09-28",
+    "acceptance_datetime": "2025-01-15T16:30:00Z",
+    "primary_document": "fxdv-20240928a.htm",
+    "primary_document_description": "10-K/A",
+    "is_amendment": true,
+    "is_xbrl": true,
+    "is_inline_xbrl": true,
+    "archive_url": "https://www.sec.gov/Archives/edgar/data/9990000001/999000000125000001/fxdv-20240928a.htm",
+    "record_source": "submissions",
+    "raw_fact_count": 0
+   }
+  },
+  {
+   "role": "alternative",
+   "raw_fact": {
+    "id": 9,
+    "taxonomy": "us-gaap",
+    "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "concept_label": "Revenue from Contract with Customer, Excluding Assessed Tax",
+    "unit": "USD",
+    "value": 420000000,
+    "period_start": "2023-10-01",
+    "period_end": "2024-09-28",
+    "filing_fiscal_year": 2024,
+    "filing_fiscal_period": "FY",
+    "form": "10-K",
+    "filed_date": "2024-11-01",
+    "accession_number": "9990000001-24-000012",
+    "frame": null,
+    "extra": null,
+    "ingested_at": "2026-12-12T07:06:42.904614Z",
+    "source_document": {
+     "id": 3,
+     "document_type": "companyfacts",
+     "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK9990000001.json",
+     "sha256": "30947a0ffbc88d1f6e1ccb6f61d098d1b074d7669a6ada8819c08591695d24cb",
+     "first_retrieved_at": "2026-12-12T07:06:42.904287Z",
+     "last_retrieved_at": "2026-12-12T07:06:42.904287Z"
+    }
+   },
+   "filing": {
+    "id": 2,
+    "accession_number": "9990000001-24-000012",
+    "form": "10-K",
+    "filing_date": "2024-11-01",
+    "report_date": "2024-09-28",
+    "acceptance_datetime": "2024-11-01T16:30:00Z",
+    "primary_document": "fxdv-20240928.htm",
+    "primary_document_description": "10-K",
+    "is_amendment": false,
+    "is_xbrl": true,
+    "is_inline_xbrl": true,
+    "archive_url": "https://www.sec.gov/Archives/edgar/data/9990000001/999000000124000012/fxdv-20240928.htm",
+    "record_source": "submissions",
+    "raw_fact_count": 0
+   }
+  }
+ ],
+ "normalization_history": [],
+ "attribution": "Source: U.S. Securities and Exchange Commission, EDGAR"
+}

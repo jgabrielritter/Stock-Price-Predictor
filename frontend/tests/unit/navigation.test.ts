@@ -26,6 +26,7 @@ describe("navigation", () => {
     expect(MODULES.filter((module) => module.available).map((module) => module.id)).toEqual([
       "overview",
       "companies",
+      "comparisons",
       "data-sources",
       "settings",
     ]);

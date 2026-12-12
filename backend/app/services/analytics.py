@@ -37,7 +37,7 @@ from app.schemas.analytics import (
     ComparisonMetric,
     ComparisonResult,
     LineItemOut,
-    MetricInputOut,
+    MetricInputValueOut,
     MetricResultOut,
     MetricSeries,
     PeriodOut,
@@ -153,7 +153,7 @@ def result_out(result: MetricResult, period: PeriodKey) -> MetricResultOut:
         value_exact=_exact(result.value),
         reason=result.reason,
         inputs=[
-            MetricInputOut(
+            MetricInputValueOut(
                 line_item=item.line_item,
                 role=item.role,
                 status=item.status,
@@ -243,6 +243,7 @@ def _series(metric_id: str, results: list[MetricResultOut]) -> MetricSeries:
         display_name=definition.display_name,
         category=definition.category.value,
         unit=definition.unit.value,
+        display_format=definition.display_format.value,
         formula=definition.formula,
         results=results,
     )
@@ -405,6 +406,7 @@ def comparison(
                 display_name=METRIC_DEFINITIONS[metric_id].display_name,
                 category=METRIC_DEFINITIONS[metric_id].category.value,
                 unit=METRIC_DEFINITIONS[metric_id].unit.value,
+                display_format=METRIC_DEFINITIONS[metric_id].display_format.value,
                 results=[
                     ComparisonResult(
                         cik=company.cik,

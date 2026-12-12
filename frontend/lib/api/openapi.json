@@ -727,6 +727,15 @@
             "title": "Category",
             "type": "string"
           },
+          "display_format": {
+            "enum": [
+              "percent",
+              "multiple",
+              "currency"
+            ],
+            "title": "Display Format",
+            "type": "string"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -757,6 +766,7 @@
           "display_name",
           "category",
           "unit",
+          "display_format",
           "results"
         ],
         "title": "ComparisonMetric",
@@ -1354,6 +1364,16 @@
         ],
         "title": "DatabaseHealth",
         "type": "object"
+      },
+      "DisplayFormat": {
+        "description": "How the UI presents a value. Calculation is unaffected: values stay exact decimals.",
+        "enum": [
+          "percent",
+          "multiple",
+          "currency"
+        ],
+        "title": "DisplayFormat",
+        "type": "string"
       },
       "FactLineage": {
         "properties": {
@@ -2495,6 +2515,9 @@
             "title": "Description",
             "type": "string"
           },
+          "display_format": {
+            "$ref": "#/components/schemas/DisplayFormat"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -2520,7 +2543,7 @@
           },
           "required_inputs": {
             "items": {
-              "$ref": "#/components/schemas/app__schemas__metrics__MetricInputOut"
+              "$ref": "#/components/schemas/MetricInputOut"
             },
             "title": "Required Inputs",
             "type": "array"
@@ -2542,6 +2565,7 @@
           "required_inputs",
           "unit",
           "unit_description",
+          "display_format",
           "calculation_notes",
           "limitations",
           "methodology_reference"
@@ -2613,6 +2637,116 @@
         "title": "MetricDefinitionRef",
         "type": "object"
       },
+      "MetricInputOut": {
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/InputBasis"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "line_item": {
+            "title": "Line Item",
+            "type": "string"
+          },
+          "optional": {
+            "title": "Optional",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_item",
+          "display_name",
+          "basis",
+          "optional"
+        ],
+        "title": "MetricInputOut",
+        "type": "object"
+      },
+      "MetricInputValueOut": {
+        "properties": {
+          "fact_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Fact Ids",
+            "type": "array"
+          },
+          "fiscal_period": {
+            "title": "Fiscal Period",
+            "type": "string"
+          },
+          "fiscal_year": {
+            "title": "Fiscal Year",
+            "type": "integer"
+          },
+          "line_item": {
+            "title": "Line Item",
+            "type": "string"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "role": {
+            "enum": [
+              "period",
+              "period_end",
+              "opening_balance",
+              "prior_period"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "used",
+              "missing",
+              "invalid",
+              "other_currency",
+              "not_reported",
+              "not_additive"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "line_item",
+          "role",
+          "status",
+          "fiscal_year",
+          "fiscal_period",
+          "period_end",
+          "value",
+          "fact_ids"
+        ],
+        "title": "MetricInputValueOut",
+        "type": "object"
+      },
       "MetricResultOut": {
         "properties": {
           "fiscal_period": {
@@ -2625,7 +2759,7 @@
           },
           "inputs": {
             "items": {
-              "$ref": "#/components/schemas/app__schemas__analytics__MetricInputOut"
+              "$ref": "#/components/schemas/MetricInputValueOut"
             },
             "title": "Inputs",
             "type": "array"
@@ -2703,6 +2837,15 @@
             "title": "Category",
             "type": "string"
           },
+          "display_format": {
+            "enum": [
+              "percent",
+              "multiple",
+              "currency"
+            ],
+            "title": "Display Format",
+            "type": "string"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -2737,6 +2880,7 @@
           "display_name",
           "category",
           "unit",
+          "display_format",
           "formula",
           "results"
         ],
@@ -3906,116 +4050,6 @@
           "created_at"
         ],
         "title": "ValidationResultOut",
-        "type": "object"
-      },
-      "app__schemas__analytics__MetricInputOut": {
-        "properties": {
-          "fact_ids": {
-            "items": {
-              "type": "integer"
-            },
-            "title": "Fact Ids",
-            "type": "array"
-          },
-          "fiscal_period": {
-            "title": "Fiscal Period",
-            "type": "string"
-          },
-          "fiscal_year": {
-            "title": "Fiscal Year",
-            "type": "integer"
-          },
-          "line_item": {
-            "title": "Line Item",
-            "type": "string"
-          },
-          "period_end": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Period End"
-          },
-          "role": {
-            "enum": [
-              "period",
-              "period_end",
-              "opening_balance",
-              "prior_period"
-            ],
-            "title": "Role",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "used",
-              "missing",
-              "invalid",
-              "other_currency",
-              "not_reported",
-              "not_additive"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "value": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Value"
-          }
-        },
-        "required": [
-          "line_item",
-          "role",
-          "status",
-          "fiscal_year",
-          "fiscal_period",
-          "period_end",
-          "value",
-          "fact_ids"
-        ],
-        "title": "MetricInputOut",
-        "type": "object"
-      },
-      "app__schemas__metrics__MetricInputOut": {
-        "properties": {
-          "basis": {
-            "$ref": "#/components/schemas/InputBasis"
-          },
-          "display_name": {
-            "title": "Display Name",
-            "type": "string"
-          },
-          "line_item": {
-            "title": "Line Item",
-            "type": "string"
-          },
-          "optional": {
-            "title": "Optional",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "line_item",
-          "display_name",
-          "basis",
-          "optional"
-        ],
-        "title": "MetricInputOut",
         "type": "object"
       }
     }

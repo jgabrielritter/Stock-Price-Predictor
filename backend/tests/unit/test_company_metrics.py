@@ -122,6 +122,13 @@ def assert_value(result: MetricResult, exact: Fraction, six_decimals: str) -> No
 # --------------------------------------------------------------------------- registry
 
 
+def test_display_formats() -> None:
+    formats = {d.id: d.display_format.value for d in METRIC_DEFINITIONS.values()}
+    assert formats["gross_margin"] == "percent"
+    assert formats["current_ratio"] == formats["inventory_turnover"] == "multiple"
+    assert formats["free_cash_flow"] == "currency"
+
+
 def test_every_definition_has_a_calculator_and_known_inputs() -> None:
     assert set(CALCULATORS) == set(METRIC_DEFINITIONS)
     for definition in METRIC_DEFINITIONS.values():

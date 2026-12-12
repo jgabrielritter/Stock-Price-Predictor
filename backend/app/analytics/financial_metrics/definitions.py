@@ -29,6 +29,14 @@ class MetricUnit(StrEnum):
     CURRENCY = "currency"
 
 
+class DisplayFormat(StrEnum):
+    """How the UI presents a value. Calculation is unaffected: values stay exact decimals."""
+
+    PERCENT = "percent"
+    MULTIPLE = "multiple"
+    CURRENCY = "currency"
+
+
 class InputBasis(StrEnum):
     PERIOD = "period"
     PERIOD_END = "period_end"
@@ -57,6 +65,14 @@ class MetricDefinition:
     calculation_notes: tuple[str, ...]
     limitations: tuple[str, ...]
     methodology_section: str
+
+    @property
+    def display_format(self) -> DisplayFormat:
+        if self.unit is MetricUnit.CURRENCY:
+            return DisplayFormat.CURRENCY
+        if self.unit_description == _TIMES:
+            return DisplayFormat.MULTIPLE
+        return DisplayFormat.PERCENT
 
     @property
     def methodology_reference(self) -> str:

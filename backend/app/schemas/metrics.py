@@ -3,6 +3,7 @@ from __future__ import annotations
 from pydantic import BaseModel
 
 from app.analytics.financial_metrics.definitions import (
+    DisplayFormat,
     InputBasis,
     MetricCategory,
     MetricDefinition,
@@ -26,6 +27,7 @@ class MetricDefinitionOut(BaseModel):
     required_inputs: list[MetricInputOut]
     unit: MetricUnit
     unit_description: str
+    display_format: DisplayFormat
     calculation_notes: list[str]
     limitations: list[str]
     methodology_reference: str
@@ -49,6 +51,7 @@ class MetricDefinitionOut(BaseModel):
             ],
             unit=definition.unit,
             unit_description=definition.unit_description,
+            display_format=definition.display_format,
             calculation_notes=list(definition.calculation_notes),
             limitations=list(definition.limitations),
             methodology_reference=definition.methodology_reference,

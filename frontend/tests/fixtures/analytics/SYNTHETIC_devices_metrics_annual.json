@@ -1,0 +1,1478 @@
+{
+ "cik": "9990000001",
+ "view": "annual",
+ "currency": "USD",
+ "methodology_version": "0.2",
+ "periods": [
+  {
+   "fiscal_year": 2023,
+   "fiscal_period": "FY",
+   "label": "FY2023",
+   "period_end": "2023-09-30"
+  },
+  {
+   "fiscal_year": 2024,
+   "fiscal_period": "FY",
+   "label": "FY2024",
+   "period_end": "2024-09-28"
+  }
+ ],
+ "metrics": [
+  {
+   "metric_id": "revenue_growth",
+   "display_name": "Revenue growth",
+   "category": "growth",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "(Revenue_t \u2212 Revenue_t\u22121) / Revenue_t\u22121",
+   "results": [
+    {
+     "metric_id": "revenue_growth",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:revenue",
+     "inputs": [
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "prior_period",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "revenue_growth",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.05375,
+     "value_exact": "0.05375",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "prior_period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "gross_margin",
+   "display_name": "Gross margin",
+   "category": "profitability",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Gross profit / Revenue",
+   "results": [
+    {
+     "metric_id": "gross_margin",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.4,
+     "value_exact": "0.4",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "gross_profit",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 160000000,
+       "fact_ids": [
+        28
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "gross_margin",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.4033214709371293,
+     "value_exact": "0.4033214709371293001186239620",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "gross_profit",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 170000000,
+       "fact_ids": [
+        30
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "operating_margin",
+   "display_name": "Operating margin",
+   "category": "profitability",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Operating income / Revenue",
+   "results": [
+    {
+     "metric_id": "operating_margin",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:operating_income",
+     "inputs": [
+      {
+       "line_item": "operating_income",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "operating_margin",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:operating_income",
+     "inputs": [
+      {
+       "line_item": "operating_income",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "net_profit_margin",
+   "display_name": "Net profit margin",
+   "category": "profitability",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Net income attributable to parent / Revenue",
+   "results": [
+    {
+     "metric_id": "net_profit_margin",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": -0.0375,
+     "value_exact": "-0.0375",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": -15000000,
+       "fact_ids": [
+        35
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "net_profit_margin",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.0711743772241993,
+     "value_exact": "0.07117437722419928825622775801",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 30000000,
+       "fact_ids": [
+        37
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "current_ratio",
+   "display_name": "Current ratio",
+   "category": "liquidity",
+   "unit": "ratio",
+   "display_format": "multiple",
+   "formula": "Current assets / Current liabilities",
+   "results": [
+    {
+     "metric_id": "current_ratio",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:current_assets",
+     "inputs": [
+      {
+       "line_item": "current_assets",
+       "role": "period_end",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "current_liabilities",
+       "role": "period_end",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "current_ratio",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 1.5,
+     "value_exact": "1.5",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "current_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 300000000,
+       "fact_ids": [
+        14
+       ]
+      },
+      {
+       "line_item": "current_liabilities",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 200000000,
+       "fact_ids": [
+        15
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "quick_ratio",
+   "display_name": "Quick ratio",
+   "category": "liquidity",
+   "unit": "ratio",
+   "display_format": "multiple",
+   "formula": "(Cash and equivalents + Short-term investments + Accounts receivable, net) / Current liabilities",
+   "results": [
+    {
+     "metric_id": "quick_ratio",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:cash_and_equivalents",
+     "inputs": [
+      {
+       "line_item": "cash_and_equivalents",
+       "role": "period_end",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "short_term_investments",
+       "role": "period_end",
+       "status": "not_reported",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "receivables",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 55000000,
+       "fact_ids": [
+        45
+       ]
+      },
+      {
+       "line_item": "current_liabilities",
+       "role": "period_end",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "quick_ratio",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.7,
+     "value_exact": "0.7",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "cash_and_equivalents",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 80000000,
+       "fact_ids": [
+        9
+       ]
+      },
+      {
+       "line_item": "short_term_investments",
+       "role": "period_end",
+       "status": "not_reported",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "receivables",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 60000000,
+       "fact_ids": [
+        46
+       ]
+      },
+      {
+       "line_item": "current_liabilities",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 200000000,
+       "fact_ids": [
+        15
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "debt_to_equity",
+   "display_name": "Debt-to-equity",
+   "category": "leverage",
+   "unit": "ratio",
+   "display_format": "multiple",
+   "formula": "Total debt / Stockholders' equity, where Total debt = Short-term debt (debt due within one year, including current maturities) + Long-term debt (non-current)",
+   "results": [
+    {
+     "metric_id": "debt_to_equity",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:total_debt",
+     "inputs": [
+      {
+       "line_item": "short_term_debt",
+       "role": "period_end",
+       "status": "not_reported",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "long_term_debt",
+       "role": "period_end",
+       "status": "not_reported",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "stockholders_equity",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 330000000,
+       "fact_ids": [
+        56
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "debt_to_equity",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.35714285714285715,
+     "value_exact": "0.3571428571428571428571428571",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "short_term_debt",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 15000000,
+       "fact_ids": [
+        55
+       ]
+      },
+      {
+       "line_item": "long_term_debt",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 110000000,
+       "fact_ids": [
+        34
+       ]
+      },
+      {
+       "line_item": "stockholders_equity",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 350000000,
+       "fact_ids": [
+        57
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "return_on_assets",
+   "display_name": "Return on assets (ROA)",
+   "category": "profitability",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Net income attributable to parent / Average total assets",
+   "results": [
+    {
+     "metric_id": "return_on_assets",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:total_assets",
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": -15000000,
+       "fact_ids": [
+        35
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 900000000,
+       "fact_ids": [
+        58
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "opening_balance",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "return_on_assets",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.032432432432432434,
+     "value_exact": "0.03243243243243243243243243243",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 30000000,
+       "fact_ids": [
+        37
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 950000000,
+       "fact_ids": [
+        59
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "opening_balance",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 900000000,
+       "fact_ids": [
+        58
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "return_on_equity",
+   "display_name": "Return on equity (ROE)",
+   "category": "profitability",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Net income attributable to parent / Average equity attributable to parent",
+   "results": [
+    {
+     "metric_id": "return_on_equity",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:stockholders_equity",
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": -15000000,
+       "fact_ids": [
+        35
+       ]
+      },
+      {
+       "line_item": "stockholders_equity",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 330000000,
+       "fact_ids": [
+        56
+       ]
+      },
+      {
+       "line_item": "stockholders_equity",
+       "role": "opening_balance",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "return_on_equity",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.08823529411764706,
+     "value_exact": "0.08823529411764705882352941176",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 30000000,
+       "fact_ids": [
+        37
+       ]
+      },
+      {
+       "line_item": "stockholders_equity",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 350000000,
+       "fact_ids": [
+        57
+       ]
+      },
+      {
+       "line_item": "stockholders_equity",
+       "role": "opening_balance",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 330000000,
+       "fact_ids": [
+        56
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "free_cash_flow",
+   "display_name": "Free cash flow",
+   "category": "cash_flow",
+   "unit": "currency",
+   "display_format": "currency",
+   "formula": "Operating cash flow \u2212 Capital expenditures",
+   "results": [
+    {
+     "metric_id": "free_cash_flow",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:free_cash_flow",
+     "inputs": [
+      {
+       "line_item": "free_cash_flow",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "free_cash_flow",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 108000000,
+     "value_exact": "108000000",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "free_cash_flow",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 108000000,
+       "fact_ids": [
+        26
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "debt_ratio",
+   "display_name": "Debt ratio",
+   "category": "leverage",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Total liabilities / Total assets",
+   "results": [
+    {
+     "metric_id": "debt_ratio",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:total_liabilities",
+     "inputs": [
+      {
+       "line_item": "total_liabilities",
+       "role": "period_end",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "total_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 900000000,
+       "fact_ids": [
+        58
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "debt_ratio",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.631578947368421,
+     "value_exact": "0.6315789473684210526315789474",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "total_liabilities",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 600000000,
+       "fact_ids": [
+        60
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 950000000,
+       "fact_ids": [
+        59
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "asset_turnover",
+   "display_name": "Asset turnover",
+   "category": "efficiency",
+   "unit": "ratio",
+   "display_format": "multiple",
+   "formula": "Revenue / Average total assets",
+   "results": [
+    {
+     "metric_id": "asset_turnover",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:total_assets",
+     "inputs": [
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 900000000,
+       "fact_ids": [
+        58
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "opening_balance",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "asset_turnover",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.4556756756756757,
+     "value_exact": "0.4556756756756756756756756757",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 950000000,
+       "fact_ids": [
+        59
+       ]
+      },
+      {
+       "line_item": "total_assets",
+       "role": "opening_balance",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 900000000,
+       "fact_ids": [
+        58
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "inventory_turnover",
+   "display_name": "Inventory turnover",
+   "category": "efficiency",
+   "unit": "ratio",
+   "display_format": "multiple",
+   "formula": "Cost of revenue / Average inventory",
+   "results": [
+    {
+     "metric_id": "inventory_turnover",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:inventory",
+     "inputs": [
+      {
+       "line_item": "cost_of_revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 240000000,
+       "fact_ids": [
+        10
+       ]
+      },
+      {
+       "line_item": "inventory",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 35000000,
+       "fact_ids": [
+        32
+       ]
+      },
+      {
+       "line_item": "inventory",
+       "role": "opening_balance",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "inventory_turnover",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 6.25,
+     "value_exact": "6.25",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "cost_of_revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 250000000,
+       "fact_ids": [
+        12
+       ]
+      },
+      {
+       "line_item": "inventory",
+       "role": "period_end",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 45000000,
+       "fact_ids": [
+        33
+       ]
+      },
+      {
+       "line_item": "inventory",
+       "role": "opening_balance",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 35000000,
+       "fact_ids": [
+        32
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "operating_income_growth",
+   "display_name": "Operating income growth",
+   "category": "growth",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "(Operating income_t \u2212 Operating income_t\u22121) / Operating income_t\u22121",
+   "results": [
+    {
+     "metric_id": "operating_income_growth",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:operating_income",
+     "inputs": [
+      {
+       "line_item": "operating_income",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "operating_income",
+       "role": "prior_period",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "operating_income_growth",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:operating_income",
+     "inputs": [
+      {
+       "line_item": "operating_income",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "operating_income",
+       "role": "prior_period",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "net_income_growth",
+   "display_name": "Net income growth",
+   "category": "growth",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "(Net income_t \u2212 Net income_t\u22121) / Net income_t\u22121",
+   "results": [
+    {
+     "metric_id": "net_income_growth",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:net_income",
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": -15000000,
+       "fact_ids": [
+        35
+       ]
+      },
+      {
+       "line_item": "net_income",
+       "role": "prior_period",
+       "status": "missing",
+       "fiscal_year": 2022,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      }
+     ]
+    },
+    {
+     "metric_id": "net_income_growth",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "not_meaningful",
+     "value": null,
+     "value_exact": null,
+     "reason": "non_positive_prior_period",
+     "inputs": [
+      {
+       "line_item": "net_income",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 30000000,
+       "fact_ids": [
+        37
+       ]
+      },
+      {
+       "line_item": "net_income",
+       "role": "prior_period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": -15000000,
+       "fact_ids": [
+        35
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "operating_cash_flow_margin",
+   "display_name": "Operating cash flow margin",
+   "category": "cash_flow",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Operating cash flow / Revenue",
+   "results": [
+    {
+     "metric_id": "operating_cash_flow_margin",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:operating_cash_flow",
+     "inputs": [
+      {
+       "line_item": "operating_cash_flow",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "operating_cash_flow_margin",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.3084223013048636,
+     "value_exact": "0.3084223013048635824436536180",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "operating_cash_flow",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 130000000,
+       "fact_ids": [
+        43
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "metric_id": "free_cash_flow_margin",
+   "display_name": "Free cash flow margin",
+   "category": "cash_flow",
+   "unit": "ratio",
+   "display_format": "percent",
+   "formula": "Free cash flow / Revenue",
+   "results": [
+    {
+     "metric_id": "free_cash_flow_margin",
+     "fiscal_year": 2023,
+     "fiscal_period": "FY",
+     "status": "unavailable",
+     "value": null,
+     "value_exact": null,
+     "reason": "missing_input:free_cash_flow",
+     "inputs": [
+      {
+       "line_item": "free_cash_flow",
+       "role": "period",
+       "status": "missing",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": null,
+       "value": null,
+       "fact_ids": []
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2023,
+       "fiscal_period": "FY",
+       "period_end": "2023-09-30",
+       "value": 400000000,
+       "fact_ids": [
+        47
+       ]
+      }
+     ]
+    },
+    {
+     "metric_id": "free_cash_flow_margin",
+     "fiscal_year": 2024,
+     "fiscal_period": "FY",
+     "status": "ok",
+     "value": 0.25622775800711745,
+     "value_exact": "0.2562277580071174377224199288",
+     "reason": null,
+     "inputs": [
+      {
+       "line_item": "free_cash_flow",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 108000000,
+       "fact_ids": [
+        26
+       ]
+      },
+      {
+       "line_item": "revenue",
+       "role": "period",
+       "status": "used",
+       "fiscal_year": 2024,
+       "fiscal_period": "FY",
+       "period_end": "2024-09-28",
+       "value": 421500000,
+       "fact_ids": [
+        53
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

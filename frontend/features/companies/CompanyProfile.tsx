@@ -9,6 +9,8 @@ import { ApiError, type CompanyProfile as Profile } from "@/lib/api/client";
 import { useCompany } from "@/lib/api/queries";
 import { formatCount, formatDate, formatDateTime } from "@/lib/format";
 
+import { CompanyRatios } from "../analytics/CompanyRatios";
+import { FinancialStatements } from "../analytics/FinancialStatements";
 import { DataQualityPanel } from "./DataQualityPanel";
 import { FactsExplorer } from "./FactsExplorer";
 import { FilingsTable } from "./FilingsTable";
@@ -187,7 +189,15 @@ export function CompanyProfile({ cik }: { cik: string }) {
         <Link href="/companies" className="text-sm text-muted underline-offset-4 hover:underline">
           Companies
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">{company.name}</h1>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">{company.name}</h1>
+          <Link
+            href={`/comparisons?ciks=${company.cik}`}
+            className="rounded-sm border border-line-strong px-3 py-1.5 text-sm text-ink hover:bg-raised"
+          >
+            Compare with other companies
+          </Link>
+        </div>
         <p className="mt-2 text-muted">
           CIK {company.cik}
           {company.tickers.length > 0 ? ` · ${company.tickers.join(", ")}` : ""} · Source: U.S.
@@ -196,6 +206,8 @@ export function CompanyProfile({ cik }: { cik: string }) {
       </header>
       <Overview company={company} />
       <Availability company={company} />
+      <FinancialStatements cik={company.cik} />
+      <CompanyRatios cik={company.cik} />
       <FactsExplorer cik={company.cik} />
       <FilingsTable cik={company.cik} />
       <DataQualityPanel cik={company.cik} />

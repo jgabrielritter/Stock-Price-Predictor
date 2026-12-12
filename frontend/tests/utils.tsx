@@ -44,7 +44,7 @@ export const apiHealthy: ApiHealth = {
   status: "ok",
   service: "finsight-api",
   version: "0.1.0",
-  methodology_version: "0.1",
+  methodology_version: "0.2",
   environment: "test",
   build_sha: null,
   checked_at: "2026-12-09T12:00:00Z",

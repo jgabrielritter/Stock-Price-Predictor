@@ -65,7 +65,7 @@ class StatementTable(BaseModel):
     notes: list[str]
 
 
-class MetricInputOut(BaseModel):
+class MetricInputValueOut(BaseModel):
     line_item: str
     role: Literal["period", "period_end", "opening_balance", "prior_period"]
     status: Literal["used", "missing", "invalid", "other_currency", "not_reported", "not_additive"]
@@ -89,7 +89,7 @@ class MetricResultOut(BaseModel):
         description="Why there is no value, e.g. missing_input:revenue, zero_denominator, "
         "non_positive_average_equity, currency_mismatch, unclassified_balance_sheet"
     )
-    inputs: list[MetricInputOut]
+    inputs: list[MetricInputValueOut]
 
 
 class MetricSeries(BaseModel):
@@ -97,6 +97,7 @@ class MetricSeries(BaseModel):
     display_name: str
     category: str
     unit: Literal["ratio", "currency"]
+    display_format: Literal["percent", "multiple", "currency"]
     formula: str
     results: list[MetricResultOut] = Field(description="One result per period, in period order")
 
@@ -140,6 +141,7 @@ class ComparisonMetric(BaseModel):
     display_name: str
     category: str
     unit: Literal["ratio", "currency"]
+    display_format: Literal["percent", "multiple", "currency"]
     results: list[ComparisonResult] = Field(description="One per company, in request order")
 
 

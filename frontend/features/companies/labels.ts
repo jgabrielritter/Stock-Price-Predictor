@@ -27,6 +27,7 @@ const DERIVATION_LABELS: Record<string, string> = {
   q4_from_annual_minus_ytd: "Derived: annual minus nine months",
   gross_profit_from_revenue_minus_cost: "Derived: revenue minus cost of revenue",
   free_cash_flow_from_ocf_minus_capex: "Derived: operating cash flow minus capex",
+  ttm_sum_of_four_quarters: "Trailing twelve months: sum of four quarters",
 };
 
 export function derivationLabel(derivation: string): string {

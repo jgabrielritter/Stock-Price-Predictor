@@ -1,0 +1,358 @@
+{
+ "cik": "9990000001",
+ "statement": "income_statement",
+ "view": "annual",
+ "currency": "USD",
+ "periods": [
+  {
+   "fiscal_year": 2023,
+   "fiscal_period": "FY",
+   "label": "FY2023",
+   "period_end": "2023-09-30"
+  },
+  {
+   "fiscal_year": 2024,
+   "fiscal_period": "FY",
+   "label": "FY2024",
+   "period_end": "2024-09-28"
+  }
+ ],
+ "rows": [
+  {
+   "line_item": {
+    "metric": "revenue",
+    "display_name": "Revenue",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Total revenue recognized in the period."
+   },
+   "cells": [
+    {
+     "status": "ok",
+     "value": 400000000,
+     "period_start": "2022-10-02",
+     "period_end": "2023-09-30",
+     "derivation": "reported",
+     "fact_ids": [
+      47
+     ],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "ok",
+     "value": 421500000,
+     "period_start": "2023-10-01",
+     "period_end": "2024-09-28",
+     "derivation": "reported",
+     "fact_ids": [
+      53
+     ],
+     "is_restated": true,
+     "has_warning": true
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "cost_of_revenue",
+    "display_name": "Cost of revenue",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Cost of goods and services sold that relate to revenue of the period."
+   },
+   "cells": [
+    {
+     "status": "ok",
+     "value": 240000000,
+     "period_start": "2022-10-02",
+     "period_end": "2023-09-30",
+     "derivation": "reported",
+     "fact_ids": [
+      10
+     ],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "ok",
+     "value": 250000000,
+     "period_start": "2023-10-01",
+     "period_end": "2024-09-28",
+     "derivation": "reported",
+     "fact_ids": [
+      12
+     ],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "gross_profit",
+    "display_name": "Gross profit",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Revenue less cost of revenue."
+   },
+   "cells": [
+    {
+     "status": "ok",
+     "value": 160000000,
+     "period_start": "2022-10-02",
+     "period_end": "2023-09-30",
+     "derivation": "gross_profit_from_revenue_minus_cost",
+     "fact_ids": [
+      28
+     ],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "ok",
+     "value": 170000000,
+     "period_start": "2023-10-01",
+     "period_end": "2024-09-28",
+     "derivation": "reported",
+     "fact_ids": [
+      30
+     ],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "operating_expenses",
+    "display_name": "Operating expenses",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Operating expenses as reported in the OperatingExpenses element. Whether it includes cost of revenue depends on the filer's presentation."
+   },
+   "cells": [
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "operating_income",
+    "display_name": "Operating income",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Operating income or loss."
+   },
+   "cells": [
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "pretax_income",
+    "display_name": "Pretax income",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Income or loss from continuing operations before income taxes."
+   },
+   "cells": [
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "income_tax_expense",
+    "display_name": "Income tax expense",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Income tax expense (benefit) for the period."
+   },
+   "cells": [
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "net_income",
+    "display_name": "Net income",
+    "unit_kind": "currency",
+    "period_type": "duration",
+    "description": "Net income or loss attributable to the parent (excludes non-controlling interests)."
+   },
+   "cells": [
+    {
+     "status": "ok",
+     "value": -15000000,
+     "period_start": "2022-10-02",
+     "period_end": "2023-09-30",
+     "derivation": "reported",
+     "fact_ids": [
+      35
+     ],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "ok",
+     "value": 30000000,
+     "period_start": "2023-10-01",
+     "period_end": "2024-09-28",
+     "derivation": "reported",
+     "fact_ids": [
+      37
+     ],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "eps_basic",
+    "display_name": "Basic EPS",
+    "unit_kind": "currency_per_share",
+    "period_type": "duration",
+    "description": "Basic earnings per share as reported. Never computed or differenced by FinSight."
+   },
+   "cells": [
+    {
+     "status": "unavailable",
+     "value": null,
+     "period_start": null,
+     "period_end": null,
+     "derivation": null,
+     "fact_ids": [],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "ok",
+     "value": 1.52,
+     "period_start": "2023-10-01",
+     "period_end": "2024-09-28",
+     "derivation": "reported",
+     "fact_ids": [
+      16
+     ],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  },
+  {
+   "line_item": {
+    "metric": "eps_diluted",
+    "display_name": "Diluted EPS",
+    "unit_kind": "currency_per_share",
+    "period_type": "duration",
+    "description": "Diluted earnings per share as reported. Never computed or differenced by FinSight."
+   },
+   "cells": [
+    {
+     "status": "ok",
+     "value": -0.76,
+     "period_start": "2022-10-02",
+     "period_end": "2023-09-30",
+     "derivation": "reported",
+     "fact_ids": [
+      17
+     ],
+     "is_restated": false,
+     "has_warning": false
+    },
+    {
+     "status": "ok",
+     "value": 1.5,
+     "period_start": "2023-10-01",
+     "period_end": "2024-09-28",
+     "derivation": "reported",
+     "fact_ids": [
+      20
+     ],
+     "is_restated": false,
+     "has_warning": false
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "Values are normalized SEC XBRL facts; select a value to see the filings it came from.",
+  "Values are in the company's reporting currency (USD). Values reported only in another currency are shown as such and never converted."
+ ]
+}

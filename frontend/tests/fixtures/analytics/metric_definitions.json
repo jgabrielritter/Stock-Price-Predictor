@@ -1,0 +1,573 @@
+{
+ "methodology_version": "0.2",
+ "count": 17,
+ "note": "Definitions only; no values are returned by this endpoint. Values for an ingested company are at /api/v1/companies/{cik}/metrics and /api/v1/comparisons.",
+ "items": [
+  {
+   "id": "revenue_growth",
+   "display_name": "Revenue growth",
+   "category": "growth",
+   "description": "Change in revenue relative to the comparable prior period.",
+   "formula": "(Revenue_t \u2212 Revenue_t\u22121) / Revenue_t\u22121",
+   "required_inputs": [
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue, comparable prior period",
+     "basis": "prior_period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Annual view compares fiscal year over fiscal year.",
+    "Quarterly view compares with the same fiscal quarter of the prior year, not the preceding quarter, to avoid seasonality. The TTM view compares with the trailing twelve months one year earlier."
+   ],
+   "limitations": [
+    "Not meaningful when prior-period revenue is zero or negative.",
+    "Acquisitions, divestitures and accounting changes (e.g. ASC 606 adoption) can distort comparability."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#35-growth"
+  },
+  {
+   "id": "gross_margin",
+   "display_name": "Gross margin",
+   "category": "profitability",
+   "description": "Share of revenue remaining after the direct cost of producing it.",
+   "formula": "Gross profit / Revenue",
+   "required_inputs": [
+    {
+     "line_item": "gross_profit",
+     "display_name": "Gross profit",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "If gross profit is not reported, it is derived as revenue \u2212 cost of revenue, only when both are reported for the same period, and flagged as derived."
+   ],
+   "limitations": [
+    "Not meaningful when revenue is zero or negative.",
+    "Not applicable to companies that do not report cost of revenue (many banks, insurers and REITs).",
+    "Classification of costs between cost of revenue and operating expenses differs across companies."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#31-profitability"
+  },
+  {
+   "id": "operating_margin",
+   "display_name": "Operating margin",
+   "category": "profitability",
+   "description": "Share of revenue remaining after operating costs, before interest and tax.",
+   "formula": "Operating income / Revenue",
+   "required_inputs": [
+    {
+     "line_item": "operating_income",
+     "display_name": "Operating income",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Uses operating income as reported (GAAP), not adjusted figures."
+   ],
+   "limitations": [
+    "Not meaningful when revenue is zero or negative.",
+    "Some companies, notably financial institutions, do not report operating income."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#31-profitability"
+  },
+  {
+   "id": "net_profit_margin",
+   "display_name": "Net profit margin",
+   "category": "profitability",
+   "description": "Share of revenue that becomes net income attributable to the parent.",
+   "formula": "Net income attributable to parent / Revenue",
+   "required_inputs": [
+    {
+     "line_item": "net_income",
+     "display_name": "Net income attributable to parent",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Uses net income attributable to the parent company, excluding non-controlling interests."
+   ],
+   "limitations": [
+    "Not meaningful when revenue is zero or negative.",
+    "One-off items (impairments, tax changes, disposals) can dominate a single period."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#31-profitability"
+  },
+  {
+   "id": "current_ratio",
+   "display_name": "Current ratio",
+   "category": "liquidity",
+   "description": "Ability to cover obligations due within a year with current assets.",
+   "formula": "Current assets / Current liabilities",
+   "required_inputs": [
+    {
+     "line_item": "current_assets",
+     "display_name": "Current assets",
+     "basis": "period_end",
+     "optional": false
+    },
+    {
+     "line_item": "current_liabilities",
+     "display_name": "Current liabilities",
+     "basis": "period_end",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "display_format": "multiple",
+   "calculation_notes": [
+    "Both balances are taken at the same balance-sheet date."
+   ],
+   "limitations": [
+    "Not applicable to unclassified balance sheets (banks, insurers, many REITs and utilities), which do not report current assets or liabilities.",
+    "Not meaningful when current liabilities are zero."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#32-liquidity"
+  },
+  {
+   "id": "quick_ratio",
+   "display_name": "Quick ratio",
+   "category": "liquidity",
+   "description": "Ability to cover current liabilities with the most liquid assets only.",
+   "formula": "(Cash and equivalents + Short-term investments + Accounts receivable, net) / Current liabilities",
+   "required_inputs": [
+    {
+     "line_item": "cash_and_equivalents",
+     "display_name": "Cash and cash equivalents",
+     "basis": "period_end",
+     "optional": false
+    },
+    {
+     "line_item": "short_term_investments",
+     "display_name": "Short-term investments",
+     "basis": "period_end",
+     "optional": true
+    },
+    {
+     "line_item": "receivables",
+     "display_name": "Accounts receivable, net",
+     "basis": "period_end",
+     "optional": false
+    },
+    {
+     "line_item": "current_liabilities",
+     "display_name": "Current liabilities",
+     "basis": "period_end",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "display_format": "multiple",
+   "calculation_notes": [
+    "Short-term investments is the only optional input: when not reported it is left out of the numerator and listed as not reported in the result.",
+    "Missing cash or receivables makes the metric unavailable."
+   ],
+   "limitations": [
+    "Not applicable to unclassified balance sheets.",
+    "Not meaningful when current liabilities are zero."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#32-liquidity"
+  },
+  {
+   "id": "debt_to_equity",
+   "display_name": "Debt-to-equity",
+   "category": "leverage",
+   "description": "Interest-bearing debt relative to shareholders' equity.",
+   "formula": "Total debt / Stockholders' equity, where Total debt = Short-term debt (debt due within one year, including current maturities) + Long-term debt (non-current)",
+   "required_inputs": [
+    {
+     "line_item": "short_term_debt",
+     "display_name": "Short-term debt",
+     "basis": "period_end",
+     "optional": true
+    },
+    {
+     "line_item": "long_term_debt",
+     "display_name": "Long-term debt",
+     "basis": "period_end",
+     "optional": true
+    },
+    {
+     "line_item": "stockholders_equity",
+     "display_name": "Stockholders' equity attributable to parent",
+     "basis": "period_end",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "display_format": "multiple",
+   "calculation_notes": [
+    "Total debt sums the debt components that are reported; if none is reported, the metric is unavailable (debt is never assumed to be zero). A component that is not reported is listed as not reported in the result.",
+    "Equity is stockholders' equity attributable to the parent; non-controlling interests are excluded.",
+    "Operating lease liabilities are excluded."
+   ],
+   "limitations": [
+    "Not meaningful when equity is zero or negative.",
+    "Other sources define the ratio as total liabilities / equity; FinSight uses interest-bearing debt."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#33-leverage"
+  },
+  {
+   "id": "return_on_assets",
+   "display_name": "Return on assets (ROA)",
+   "category": "profitability",
+   "description": "Net income generated per unit of assets employed.",
+   "formula": "Net income attributable to parent / Average total assets",
+   "required_inputs": [
+    {
+     "line_item": "net_income",
+     "display_name": "Net income attributable to parent",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "total_assets",
+     "display_name": "Total assets",
+     "basis": "average_balance",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Average total assets = (opening balance + closing balance) / 2.",
+    "Quarterly and TTM views use the trailing-twelve-month flow and the average of the balance one year earlier (the start of the window) and at the period end."
+   ],
+   "limitations": [
+    "Not meaningful when average total assets are zero or negative.",
+    "Requires the prior period's balance sheet; the first available period has no ROA."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#31-profitability"
+  },
+  {
+   "id": "return_on_equity",
+   "display_name": "Return on equity (ROE)",
+   "category": "profitability",
+   "description": "Net income generated per unit of shareholders' equity.",
+   "formula": "Net income attributable to parent / Average equity attributable to parent",
+   "required_inputs": [
+    {
+     "line_item": "net_income",
+     "display_name": "Net income attributable to parent",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "stockholders_equity",
+     "display_name": "Equity attributable to parent",
+     "basis": "average_balance",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Average equity = (opening balance + closing balance) / 2.",
+    "Quarterly and TTM views use the trailing-twelve-month flow and the average of the balance one year earlier (the start of the window) and at the period end."
+   ],
+   "limitations": [
+    "Not meaningful when average equity is zero or negative; a negative-equity ROE is uninterpretable.",
+    "Share buybacks shrink equity and can inflate ROE without improved profitability."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#31-profitability"
+  },
+  {
+   "id": "free_cash_flow",
+   "display_name": "Free cash flow",
+   "category": "cash_flow",
+   "description": "Operating cash flow left after capital expenditure on property and equipment.",
+   "formula": "Operating cash flow \u2212 Capital expenditures",
+   "required_inputs": [
+    {
+     "line_item": "free_cash_flow",
+     "display_name": "Free cash flow (operating cash flow \u2212 capital expenditures)",
+     "basis": "period",
+     "optional": false
+    }
+   ],
+   "unit": "currency",
+   "unit_description": "Reporting currency (USD in v0.1).",
+   "display_format": "currency",
+   "calculation_notes": [
+    "Capital expenditures are stored as a positive outflow and subtracted. The subtraction happens in normalization, so the value links to both source facts.",
+    "Quarterly values for Q2 and Q3 are derived from year-to-date filings by differencing."
+   ],
+   "limitations": [
+    "Uses the narrow definition (PP&E only); capitalized software and acquisitions are not deducted, so values differ from some data vendors."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#36-cash-flow"
+  },
+  {
+   "id": "debt_ratio",
+   "display_name": "Debt ratio",
+   "category": "leverage",
+   "description": "Share of assets financed by liabilities of any kind.",
+   "formula": "Total liabilities / Total assets",
+   "required_inputs": [
+    {
+     "line_item": "total_liabilities",
+     "display_name": "Total liabilities",
+     "basis": "period_end",
+     "optional": false
+    },
+    {
+     "line_item": "total_assets",
+     "display_name": "Total assets",
+     "basis": "period_end",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Uses total liabilities as reported. It is not derived from liabilities-and-equity minus equity, so companies that do not report total liabilities have no value."
+   ],
+   "limitations": [
+    "Not meaningful when total assets are zero or negative.",
+    "Here 'debt ratio' means liabilities / assets (a common textbook definition), unlike debt-to-equity, which uses interest-bearing debt only."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#33-leverage"
+  },
+  {
+   "id": "asset_turnover",
+   "display_name": "Asset turnover",
+   "category": "efficiency",
+   "description": "Revenue generated per unit of assets employed.",
+   "formula": "Revenue / Average total assets",
+   "required_inputs": [
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "total_assets",
+     "display_name": "Total assets",
+     "basis": "average_balance",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "display_format": "multiple",
+   "calculation_notes": [
+    "Average total assets = (opening balance + closing balance) / 2.",
+    "Quarterly and TTM views use the trailing-twelve-month flow and the average of the balance one year earlier (the start of the window) and at the period end."
+   ],
+   "limitations": [
+    "Not meaningful when average total assets are zero or negative.",
+    "Asset-light and asset-heavy industries differ structurally; compare within an industry."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#34-efficiency"
+  },
+  {
+   "id": "inventory_turnover",
+   "display_name": "Inventory turnover",
+   "category": "efficiency",
+   "description": "How many times average inventory is sold through in a year.",
+   "formula": "Cost of revenue / Average inventory",
+   "required_inputs": [
+    {
+     "line_item": "cost_of_revenue",
+     "display_name": "Cost of revenue",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "inventory",
+     "display_name": "Inventory",
+     "basis": "average_balance",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "display_format": "multiple",
+   "calculation_notes": [
+    "Average inventory = (opening balance + closing balance) / 2.",
+    "Quarterly and TTM views use the trailing-twelve-month flow and the average of the balance one year earlier (the start of the window) and at the period end."
+   ],
+   "limitations": [
+    "Not applicable to companies that do not report inventory (most service companies).",
+    "Not meaningful when average inventory is zero or negative.",
+    "LIFO and FIFO inventories are not comparable without the LIFO reserve, which is not used."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#34-efficiency"
+  },
+  {
+   "id": "operating_income_growth",
+   "display_name": "Operating income growth",
+   "category": "growth",
+   "description": "Change in operating income relative to the comparable prior period.",
+   "formula": "(Operating income_t \u2212 Operating income_t\u22121) / Operating income_t\u22121",
+   "required_inputs": [
+    {
+     "line_item": "operating_income",
+     "display_name": "Operating income",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "operating_income",
+     "display_name": "Operating income, comparable prior period",
+     "basis": "prior_period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Annual view compares fiscal year over fiscal year.",
+    "Quarterly view compares with the same fiscal quarter of the prior year, not the preceding quarter, to avoid seasonality. The TTM view compares with the trailing twelve months one year earlier."
+   ],
+   "limitations": [
+    "Not meaningful when prior-period operating income is zero or negative: a move from a loss to a profit has no meaningful percentage."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#35-growth"
+  },
+  {
+   "id": "net_income_growth",
+   "display_name": "Net income growth",
+   "category": "growth",
+   "description": "Change in net income attributable to the parent relative to the comparable prior period.",
+   "formula": "(Net income_t \u2212 Net income_t\u22121) / Net income_t\u22121",
+   "required_inputs": [
+    {
+     "line_item": "net_income",
+     "display_name": "Net income attributable to parent",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "net_income",
+     "display_name": "Net income attributable to parent, comparable prior period",
+     "basis": "prior_period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Annual view compares fiscal year over fiscal year.",
+    "Quarterly view compares with the same fiscal quarter of the prior year, not the preceding quarter, to avoid seasonality. The TTM view compares with the trailing twelve months one year earlier."
+   ],
+   "limitations": [
+    "Not meaningful when prior-period net income is zero or negative.",
+    "One-off items can dominate a single period."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#35-growth"
+  },
+  {
+   "id": "operating_cash_flow_margin",
+   "display_name": "Operating cash flow margin",
+   "category": "cash_flow",
+   "description": "Share of revenue converted into operating cash flow.",
+   "formula": "Operating cash flow / Revenue",
+   "required_inputs": [
+    {
+     "line_item": "operating_cash_flow",
+     "display_name": "Net cash from operating activities",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Operating cash flow includes discontinued operations, as reported in the cash flow statement total."
+   ],
+   "limitations": [
+    "Not meaningful when revenue is zero or negative.",
+    "Working-capital swings make single quarters volatile."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#36-cash-flow"
+  },
+  {
+   "id": "free_cash_flow_margin",
+   "display_name": "Free cash flow margin",
+   "category": "cash_flow",
+   "description": "Share of revenue left as free cash flow.",
+   "formula": "Free cash flow / Revenue",
+   "required_inputs": [
+    {
+     "line_item": "free_cash_flow",
+     "display_name": "Free cash flow (operating cash flow \u2212 capital expenditures)",
+     "basis": "period",
+     "optional": false
+    },
+    {
+     "line_item": "revenue",
+     "display_name": "Revenue",
+     "basis": "period",
+     "optional": false
+    }
+   ],
+   "unit": "ratio",
+   "unit_description": "Decimal fraction (0.253 means 25.3%).",
+   "display_format": "percent",
+   "calculation_notes": [
+    "Uses the narrow free cash flow definition (PP&E capex only)."
+   ],
+   "limitations": [
+    "Not meaningful when revenue is zero or negative."
+   ],
+   "methodology_reference": "docs/FINANCIAL_METHODOLOGY.md#36-cash-flow"
+  }
+ ]
+}
