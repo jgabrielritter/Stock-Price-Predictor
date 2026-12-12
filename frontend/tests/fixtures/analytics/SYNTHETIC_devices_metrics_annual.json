@@ -24,7 +24,7 @@
    "category": "growth",
    "unit": "ratio",
    "display_format": "percent",
-   "formula": "(Revenue_t \u2212 Revenue_t\u22121) / Revenue_t\u22121",
+   "formula": "(Revenue_t − Revenue_t−1) / Revenue_t−1",
    "results": [
     {
      "metric_id": "revenue_growth",
@@ -838,7 +838,7 @@
    "category": "cash_flow",
    "unit": "currency",
    "display_format": "currency",
-   "formula": "Operating cash flow \u2212 Capital expenditures",
+   "formula": "Operating cash flow − Capital expenditures",
    "results": [
     {
      "metric_id": "free_cash_flow",
@@ -1174,7 +1174,7 @@
    "category": "growth",
    "unit": "ratio",
    "display_format": "percent",
-   "formula": "(Operating income_t \u2212 Operating income_t\u22121) / Operating income_t\u22121",
+   "formula": "(Operating income_t − Operating income_t−1) / Operating income_t−1",
    "results": [
     {
      "metric_id": "operating_income_growth",
@@ -1246,7 +1246,7 @@
    "category": "growth",
    "unit": "ratio",
    "display_format": "percent",
-   "formula": "(Net income_t \u2212 Net income_t\u22121) / Net income_t\u22121",
+   "formula": "(Net income_t − Net income_t−1) / Net income_t−1",
    "results": [
     {
      "metric_id": "net_income_growth",

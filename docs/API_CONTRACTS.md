@@ -96,11 +96,9 @@ The body always has `database: { configured, reachable, latency_ms, server_versi
 
 ### 2.2 Metric definitions
 
-Definitions only: no values are computed in Phase 1. Each item has `id`, `display_name`, `category`, `description`, `formula`, `unit` (`ratio` or `currency`) with `unit_description`, `required_inputs[]` (`line_item`, `display_name`, `basis` ∈ `period`·`period_end`·`average_balance`·`prior_period`, `optional`), `calculation_notes[]`, `limitations[]`, and `methodology_reference` (a path into [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)). The list response adds `methodology_version`, `count` and a `note` saying no values are computed yet.
+Definitions only: this endpoint returns no values (values for an ingested company are at the Phase 3 endpoints in section 4). Each item has `id`, `display_name`, `category`, `description`, `formula`, `unit` (`ratio` or `currency`) with `unit_description`, `display_format` (`percent`·`multiple`·`currency`, how the UI shows the value), `required_inputs[]` (`line_item`, `display_name`, `basis` ∈ `period`·`period_end`·`average_balance`·`prior_period`, `optional`), `calculation_notes[]`, `limitations[]`, and `methodology_reference` (a path into [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md)). The list response adds `methodology_version`, `count` and a `note` saying where values are served.
 
-The ten Phase 1 metrics: `revenue_growth`, `gross_margin`, `operating_margin`, `net_profit_margin`, `current_ratio`, `quick_ratio`, `debt_to_equity`, `return_on_assets`, `return_on_equity`, `free_cash_flow`.
-
-The `MetricResult` contract that calculators will return from Phase 3 already exists in `backend/app/analytics/results.py` (see 2.4).
+The seventeen metrics (methodology 0.2): `revenue_growth`, `gross_margin`, `operating_margin`, `net_profit_margin`, `current_ratio`, `quick_ratio`, `debt_to_equity`, `debt_ratio`, `return_on_assets`, `return_on_equity`, `asset_turnover`, `inventory_turnover`, `operating_income_growth`, `net_income_growth`, `free_cash_flow`, `operating_cash_flow_margin`, `free_cash_flow_margin`. Phase 1 defined the first ten.
 
 ### 2.3 Data sources and pipeline
 
@@ -124,41 +122,44 @@ The `MetricResult` contract that calculators will return from Phase 3 already ex
 
 `GET /pipeline/runs` returns `{ items, page, page_size, total }`. Only ingestion jobs (the SEC CLI) write runs; on a fresh database the response is `total: 0` with empty `items`. The API has no endpoint that creates runs, and none is seeded. Since Phase 2 each run also has `run_type`, `duration_seconds` (null while running) and the counters `companies_processed`, `companies_failed`, `filings_processed`, `raw_facts_retrieved`, `raw_facts_inserted`, `normalized_facts_created`, `records_skipped`, `validation_warnings`, `validation_failures` and `api_requests` (see [DATA_DICTIONARY.md](DATA_DICTIONARY.md#ingestion_runs--implemented-phase-1-written-by-the-sec-pipeline-since-phase-2)). `GET /pipeline/runs/{id}` adds `validation_results[]` (`validation_type`, `status` ∈ `passed`·`warning`·`failed`, `affected_records`, `message`, `details`, and since Phase 2 `cik` and `subject_type`).
 
-### 2.4 Shared value objects (Phase 3 onward)
+### 2.4 Shared value objects (implemented in Phase 3)
 
-
-**`FinancialValue`**: every statement cell.
+**`StatementCell`**: every statement value. A cell with no data is still present, with a status, and its value is `null`; it is never zero.
 ```json
 {
-  "line_item": "revenue",
+  "status": "ok",
   "value": 123456789,
-  "unit": "USD",
-  "currency": "USD",
-  "period": { "type": "FY", "fiscal_year": 2024, "fiscal_quarter": null,
-              "start": "2023-10-01", "end": "2024-09-30" },
-  "status": "reported",
-  "derivation": "direct",
+  "period_start": "2023-10-01",
+  "period_end": "2024-09-28",
+  "derivation": "reported",
+  "fact_ids": [101],
   "is_restated": false,
-  "source": { "data_source": "sec_edgar", "accession_number": "0000000000-24-000000",
-              "form": "10-K", "filed": "2024-11-15", "concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" }
+  "has_warning": false
 }
 ```
-*(Shape illustration only: every value above is a placeholder, not data for any company.)*
+`status` ∈ `ok` · `unavailable` (nothing reported) · `invalid` (conflicting values in one filing) · `other_currency` (reported only in a currency other than the reporting currency) · `not_additive` (per-share values have no TTM sum). `derivation` is `reported`, a derivation code, or `ttm_sum_of_four_quarters` (four `fact_ids`). Each fact id resolves to its SEC sources at `/companies/{cik}/facts/{fact_id}/source`.
 
-**`MetricResult`**
+**`MetricResult`** (`backend/app/analytics/results.py`; API model `MetricResultOut`)
 ```json
 {
-  "metric": "return_on_equity",
-  "value": null,
+  "metric_id": "return_on_equity",
+  "fiscal_year": 2024,
+  "fiscal_period": "FY",
   "status": "not_meaningful",
-  "reason": "average_equity_non_positive",
-  "period": { "type": "FY", "fiscal_year": 2024, "end": "2024-09-30" },
-  "inputs": [ { "line_item": "net_income", "value": "…", "status": "reported" },
-              { "line_item": "total_equity", "value": "…", "status": "reported", "basis": "average" } ],
-  "methodology_version": "0.1"
+  "value": null,
+  "value_exact": null,
+  "reason": "non_positive_average_equity",
+  "inputs": [
+    { "line_item": "net_income", "role": "period", "status": "used",
+      "fiscal_year": 2024, "fiscal_period": "FY", "period_end": "2024-09-28", "value": 123, "fact_ids": [7] },
+    { "line_item": "stockholders_equity", "role": "opening_balance", "status": "used",
+      "fiscal_year": 2023, "fiscal_period": "FY", "period_end": "2023-09-30", "value": -456, "fact_ids": [9] }
+  ]
 }
 ```
-`status` ∈ `ok` · `unavailable` · `not_meaningful` · `not_applicable` (see [FINANCIAL_METHODOLOGY.md §1](FINANCIAL_METHODOLOGY.md#1-general-rules)).
+*(Shape illustrations only: every value above is a placeholder, not data for any company.)*
+
+`status` ∈ `ok` · `unavailable` · `not_meaningful` · `not_applicable` (see [FINANCIAL_METHODOLOGY.md §1](FINANCIAL_METHODOLOGY.md#1-general-rules)). `value` is a JSON number; `value_exact` is the unrounded decimal as a string. Input `role` ∈ `period` · `period_end` · `opening_balance` · `prior_period`; input `status` ∈ `used` · `missing` · `invalid` · `other_currency` · `not_reported` (an optional input) · `not_additive`. Reasons are `missing_input:<line item>`, `invalid_input:<line item>`, `not_additive:<line item>`, `currency_mismatch`, `zero_denominator`, `non_positive_revenue`, `non_positive_assets`, `non_positive_average_assets`, `non_positive_equity`, `non_positive_average_equity`, `non_positive_average_inventory`, `non_positive_prior_period`, `cost_of_revenue_not_reported`, `unclassified_balance_sheet` and `inventory_not_reported`.
 
 **`Freshness`**: attached to any response built from ingested data.
 ```json
@@ -188,15 +189,17 @@ All read-only. They serve only what ingestion runs have stored; with no ingested
 
 Ingestion is triggered by the CLI (`python -m app.cli sec …`, see [SEC_INGESTION.md §3](SEC_INGESTION.md#3-command-line-interface)), not over HTTP. An authenticated admin endpoint may come later.
 
-## 4. Phase 3 endpoints (company analytics, planned)
+## 4. Phase 3 endpoints (company analytics, implemented)
 
-Company search, profiles, filings, facts and lineage were delivered in Phase 2 (section 3). Phase 3 adds statement views, ratios and comparisons built on `normalized_facts`.
+Built on `normalized_facts`; nothing is computed from data that was not ingested. `view` ∈ `annual` · `quarterly` · `ttm` (default `annual`; rules in [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics)). Invalid parameters answer 422 with a `validation-error` problem; an unknown company answers 404.
 
-| Method | Path | Query | Purpose |
+| Method | Path | Query | Response |
 |---|---|---|---|
-| GET | `/companies/{cik}/statements/{statement}` | `statement` ∈ `income`·`balance`·`cash_flow`; `period` ∈ `annual`·`quarterly`·`ttm`; `from_fy`, `to_fy` | `{ "line_items": [...definitions], "periods": [...], "values": FinancialValue[][] }`. Cells with no data are present, with `status: "unavailable"`. |
-| GET | `/companies/{cik}/metrics` | `metrics` (comma list or `all`), `period`, `from_fy`, `to_fy` | `MetricResult[]` per period |
-| GET | `/comparisons` | `ciks` (2–6), `metrics`, `period`, `fiscal_year` | Side-by-side `MetricResult`s with per-company period ends and an `alignment_warnings[]` list |
+| GET | `/companies/{cik}/statements/{statement}` | `statement` ∈ `income_statement` · `balance_sheet` · `cash_flow_statement`; `view`; `from_fy`, `to_fy` | `StatementTable`: `currency` (reporting currency), `periods[]` (`fiscal_year`, `fiscal_period`, `label`, `period_end`), `rows[]` (`line_item` definition + one `StatementCell` per period, every line item present even without data), `notes[]` |
+| GET | `/companies/{cik}/metrics` | `metrics` (comma list of ids, or `all`), `view`, `from_fy`, `to_fy` | `CompanyMetrics`: `currency`, `methodology_version`, `periods[]`, `metrics[]` (`metric_id`, `display_name`, `category`, `unit`, `display_format`, `formula`, one `MetricResult` per period) |
+| GET | `/comparisons` | `ciks` (2–6, comma separated, no duplicates), `view`, `metrics`, `fiscal_year` and `fiscal_period` (`FY` for annual, `Q1`–`Q4` otherwise; both or neither outside the annual view; default: the latest common period) | `Comparison`: `fiscal_year`, `fiscal_period`, `companies[]` (`name`, `fiscal_year_end`, `currency`, the compared `period` or `null`), `metrics[]` (one `MetricResult` per company, in request order), `alignment_warnings[]` (`code`, `message`, `ciks`) |
+
+Deviations from the Phase 0 plan: statement keys are the normalized statement names (`income_statement`, not `income`); the period selector is named `view` (it is not a single period); comparisons take `fiscal_period` alongside `fiscal_year`; values carry `value_exact`; and a statement cell links fact ids instead of embedding one source, because TTM values have four.
 
 ## 5. Later phases (shapes to be finalized in their phase)
 

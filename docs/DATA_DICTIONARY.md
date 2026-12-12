@@ -243,6 +243,11 @@ Lineage. Primary key (`normalized_fact_id`, `raw_fact_id`, `role`). `role` is `s
 ### Mapping registry (code, not tables)
 Metric definitions and concept mappings live in `backend/app/reference/sec_mappings.py`, versioned with `MAPPING_VERSION`, reviewed in pull requests, and served at `GET /api/v1/reference/sec-mappings`. The Phase 0 plan proposed `line_item_definition` and `concept_mapping` tables; code was chosen because mappings change only with a code release and must be reviewed with the logic that uses them. Each row of `normalized_facts` records the `mapping_version` it was produced with.
 
+Version `2026.12.2` has 27 metrics. Phase 3 added three balance-sheet instants, all currency, non-additive: `short_term_investments`, `receivables` (accounts receivable, net) and `inventory`.
+
+### Company analytics (computed, not stored) — Phase 3
+Statements, ratios and comparisons are calculated on request from `normalized_facts` (`backend/app/analytics/`); no table stores them. A trailing-twelve-months value is the sum of four discrete quarterly rows and keeps all four ids, so its lineage is the lineage of those rows. Each metric result keeps the ids of the facts behind every input. Results carry `METHODOLOGY_VERSION` (0.2); formulas are in [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics).
+
 ---
 
 ## Market data

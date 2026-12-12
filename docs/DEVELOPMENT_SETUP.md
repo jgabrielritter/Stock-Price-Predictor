@@ -1,6 +1,6 @@
 # Development Setup
 
-Status: **Phase 2 (SEC financial data pipeline)**. The commands on this page were run in the development environment on the `claude/finsight-phase-2-sec-pipeline` branch, except the SEC commands that contact the SEC, which are marked. The Compose stack was started with no `.env`: all services healthy, migration `0002` applied, Playwright passing, database-outage check passing.
+Status: **Phase 3 (company analytics)**. The commands on this page were run in the development environment, except the SEC commands that contact the SEC, which are marked. For Phase 3: backend and frontend checks, the seeded analytics flow against a local PostgreSQL, and the Compose stack started with no `.env` (all services healthy, migrations applied, default Playwright suite passing, database-outage check passing). The Docker images were built with the development environment's proxy certificate added in scratch copies of the Dockerfiles; the Dockerfiles in the repository are unchanged.
 
 What runs today:
 
@@ -221,6 +221,30 @@ npx playwright test --trace off
 
 Set `E2E_BASE_URL` to test a stack on another address. The `mobile` project emulates a Pixel 7 and checks that pages do not scroll sideways.
 
+#### Seeded analytics flow (SYNTHETIC fixtures)
+
+The Phase 3 flow (search → company → statements → metric popover → comparison) needs companies, so it runs against a separate, throwaway database seeded from the **synthetic** SEC fixtures. The seeder is test code (`backend/tests/e2e_seed.py`); it refuses any database whose name does not end in `_e2e`, and it makes no SEC request. With a local PostgreSQL (the URL below uses the `.env.example` credentials):
+
+```bash
+createdb -h localhost -U finsight finsight_e2e
+```
+
+```bash
+cd backend && uv run python -m tests.e2e_seed postgresql+psycopg://finsight:change-me-local-only@localhost:5432/finsight_e2e
+```
+
+```bash
+cd backend && DATABASE_URL=postgresql+psycopg://finsight:change-me-local-only@localhost:5432/finsight_e2e uv run uvicorn --factory app.main:create_app --port 8000
+```
+
+Then build and start the frontend against that API (`NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run build && npx next start`), and run:
+
+```bash
+E2E_SEEDED=1 npx playwright test --trace off
+```
+
+`E2E_SEEDED=1` selects only `e2e/seeded.spec.ts`; without it, the seeded spec is skipped and the default suite expects an empty database. The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
+
 ## 4. API contract and generated types
 
 `frontend/lib/api/openapi.json` and `frontend/lib/api/schema.d.ts` are generated from the FastAPI app. Do not edit them by hand. After changing any endpoint or schema, run this from the repository root (it needs `uv` and the frontend's `node_modules`):
@@ -241,6 +265,7 @@ Commit the result. CI regenerates both files and fails if they differ from what 
 | Frontend | `npm ci`, ESLint, `tsc`, Vitest, `next build` |
 | API contract | Regenerates the OpenAPI document and TypeScript types; fails on any diff |
 | Docker Compose + Playwright | `docker compose up --build --wait` with no `.env` (as in a fresh clone); checks that the migration job exited 0; smoke-tests the endpoints (including an empty `/companies` and the SEC mapping registry); runs Playwright (desktop and mobile); stops the database and checks that `/health/database` returns 503 `unavailable` while `/health` stays 200 |
+| Seeded analytics flow | PostgreSQL service with a `finsight_e2e` database seeded by `tests/e2e_seed.py` from the SYNTHETIC fixtures; API and production frontend started on it; checks that the captured Vitest fixtures still match the API; runs `e2e/seeded.spec.ts` with `E2E_SEEDED=1` |
 
 No job uses secrets or contacts SEC EDGAR, Yahoo Finance or any other data provider. CI passing therefore says nothing about live SEC access.
 

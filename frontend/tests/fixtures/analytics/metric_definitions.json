@@ -8,7 +8,7 @@
    "display_name": "Revenue growth",
    "category": "growth",
    "description": "Change in revenue relative to the comparable prior period.",
-   "formula": "(Revenue_t \u2212 Revenue_t\u22121) / Revenue_t\u22121",
+   "formula": "(Revenue_t − Revenue_t−1) / Revenue_t−1",
    "required_inputs": [
     {
      "line_item": "revenue",
@@ -60,7 +60,7 @@
    "unit_description": "Decimal fraction (0.253 means 25.3%).",
    "display_format": "percent",
    "calculation_notes": [
-    "If gross profit is not reported, it is derived as revenue \u2212 cost of revenue, only when both are reported for the same period, and flagged as derived."
+    "If gross profit is not reported, it is derived as revenue − cost of revenue, only when both are reported for the same period, and flagged as derived."
    ],
    "limitations": [
     "Not meaningful when revenue is zero or negative.",
@@ -154,7 +154,7 @@
     }
    ],
    "unit": "ratio",
-   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5×).",
    "display_format": "multiple",
    "calculation_notes": [
     "Both balances are taken at the same balance-sheet date."
@@ -198,7 +198,7 @@
     }
    ],
    "unit": "ratio",
-   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5×).",
    "display_format": "multiple",
    "calculation_notes": [
     "Short-term investments is the only optional input: when not reported it is left out of the numerator and listed as not reported in the result.",
@@ -237,7 +237,7 @@
     }
    ],
    "unit": "ratio",
-   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5×).",
    "display_format": "multiple",
    "calculation_notes": [
     "Total debt sums the debt components that are reported; if none is reported, the metric is unavailable (debt is never assumed to be zero). A component that is not reported is listed as not reported in the result.",
@@ -321,11 +321,11 @@
    "display_name": "Free cash flow",
    "category": "cash_flow",
    "description": "Operating cash flow left after capital expenditure on property and equipment.",
-   "formula": "Operating cash flow \u2212 Capital expenditures",
+   "formula": "Operating cash flow − Capital expenditures",
    "required_inputs": [
     {
      "line_item": "free_cash_flow",
-     "display_name": "Free cash flow (operating cash flow \u2212 capital expenditures)",
+     "display_name": "Free cash flow (operating cash flow − capital expenditures)",
      "basis": "period",
      "optional": false
     }
@@ -395,7 +395,7 @@
     }
    ],
    "unit": "ratio",
-   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5×).",
    "display_format": "multiple",
    "calculation_notes": [
     "Average total assets = (opening balance + closing balance) / 2.",
@@ -428,7 +428,7 @@
     }
    ],
    "unit": "ratio",
-   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5\u00d7).",
+   "unit_description": "Multiple, expressed as a decimal (1.5 means 1.5×).",
    "display_format": "multiple",
    "calculation_notes": [
     "Average inventory = (opening balance + closing balance) / 2.",
@@ -446,7 +446,7 @@
    "display_name": "Operating income growth",
    "category": "growth",
    "description": "Change in operating income relative to the comparable prior period.",
-   "formula": "(Operating income_t \u2212 Operating income_t\u22121) / Operating income_t\u22121",
+   "formula": "(Operating income_t − Operating income_t−1) / Operating income_t−1",
    "required_inputs": [
     {
      "line_item": "operating_income",
@@ -478,7 +478,7 @@
    "display_name": "Net income growth",
    "category": "growth",
    "description": "Change in net income attributable to the parent relative to the comparable prior period.",
-   "formula": "(Net income_t \u2212 Net income_t\u22121) / Net income_t\u22121",
+   "formula": "(Net income_t − Net income_t−1) / Net income_t−1",
    "required_inputs": [
     {
      "line_item": "net_income",
@@ -547,7 +547,7 @@
    "required_inputs": [
     {
      "line_item": "free_cash_flow",
-     "display_name": "Free cash flow (operating cash flow \u2212 capital expenditures)",
+     "display_name": "Free cash flow (operating cash flow − capital expenditures)",
      "basis": "period",
      "optional": false
     },

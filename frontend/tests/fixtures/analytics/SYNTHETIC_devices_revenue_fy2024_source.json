@@ -58,14 +58,14 @@
     "accession_number": "9990000001-25-000001",
     "frame": "CY2024",
     "extra": null,
-    "ingested_at": "2026-12-12T07:06:42.904614Z",
+    "ingested_at": "2026-01-01T00:00:00Z",
     "source_document": {
      "id": 3,
      "document_type": "companyfacts",
      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK9990000001.json",
      "sha256": "30947a0ffbc88d1f6e1ccb6f61d098d1b074d7669a6ada8819c08591695d24cb",
-     "first_retrieved_at": "2026-12-12T07:06:42.904287Z",
-     "last_retrieved_at": "2026-12-12T07:06:42.904287Z"
+     "first_retrieved_at": "2026-01-01T00:00:00Z",
+     "last_retrieved_at": "2026-01-01T00:00:00Z"
     }
    },
    "filing": {
@@ -103,14 +103,14 @@
     "accession_number": "9990000001-24-000012",
     "frame": null,
     "extra": null,
-    "ingested_at": "2026-12-12T07:06:42.904614Z",
+    "ingested_at": "2026-01-01T00:00:00Z",
     "source_document": {
      "id": 3,
      "document_type": "companyfacts",
      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK9990000001.json",
      "sha256": "30947a0ffbc88d1f6e1ccb6f61d098d1b074d7669a6ada8819c08591695d24cb",
-     "first_retrieved_at": "2026-12-12T07:06:42.904287Z",
-     "last_retrieved_at": "2026-12-12T07:06:42.904287Z"
+     "first_retrieved_at": "2026-01-01T00:00:00Z",
+     "last_retrieved_at": "2026-01-01T00:00:00Z"
     }
    },
    "filing": {

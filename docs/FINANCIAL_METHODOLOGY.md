@@ -1,6 +1,6 @@
 # Financial Methodology
 
-Status: **Proposed (Phase 0)**, `METHODOLOGY_VERSION = 0.1`. This document is the specification that the `backend/app/analytics/` implementations and their tests are written against. A formula change means a change here, a version bump, and a test change in the same PR.
+Status: **§2 and §3 implemented (Phases 2–3)**; §4–§7 proposed. `METHODOLOGY_VERSION = 0.2`. This document is the specification that the `backend/app/analytics/` implementations and their tests are written against. A formula change means a change here, a version bump, and a test change in the same PR.
 
 FinSight is an analytical and educational tool. Nothing it computes is investment advice, and historical metrics do not predict future results.
 
@@ -12,14 +12,15 @@ FinSight is an analytical and educational tool. Nothing it computes is investmen
 | Missing values | Never treated as zero. If a required input is missing, the metric is `unavailable` and names the missing input. |
 | Zero denominators | `not_meaningful`, `reason="zero_denominator"`. |
 | Ratios | Returned as decimal fractions (0.253 = 25.3%). |
-| Currency | Inputs must share one currency and unit; otherwise `unavailable`, `reason="currency_mismatch"`. No FX conversion in v0.1. |
-| Periods | Flow/flow ratios use the same period. Flow/stock ratios use the **average** of opening and closing balances (§3.3). |
+| Currency | A company's **reporting currency** is the currency of most of its normalized observations. Metrics use only values in that currency; an input reported only in another currency makes the metric `unavailable`, `reason="currency_mismatch"`. No FX conversion. |
+| Periods | Flow/flow ratios use the same period. Flow/stock ratios use the **average** of opening and closing balances (§3, notation). |
+| Applicability | `not_applicable` is decided per company: an input the company **never** reports in any period (e.g. cost of revenue for a bank). A gap in one period is `unavailable`, never `not_applicable`. |
 | Rounding | None in calculations. Display rounding happens only in the UI and reports. |
 | Signs | Expenses and capex are stored as positive magnitudes; the formulas below state signs explicitly. |
 
 ## 2. From SEC facts to statements
 
-Implemented in Phase 2 by `backend/app/transforms/periods.py` and `backend/app/transforms/sec_normalization.py` (normalization version `sec-norm-1.0.0`), with metric definitions and concept mappings in `backend/app/reference/sec_mappings.py` (mapping version `2026.12.1`). Operational details are in [SEC_INGESTION.md](SEC_INGESTION.md).
+Implemented in Phase 2 by `backend/app/transforms/periods.py` and `backend/app/transforms/sec_normalization.py` (normalization version `sec-norm-1.1.0`), with metric definitions and concept mappings in `backend/app/reference/sec_mappings.py` (mapping version `2026.12.2`). Operational details are in [SEC_INGESTION.md](SEC_INGESTION.md).
 
 ### 2.1 Fact selection
 For each company, metric, period (exact start and end dates) and unit:
@@ -47,7 +48,8 @@ For each company, metric, period (exact start and end dates) and unit:
 
   A derivation requires both inputs to use the same concept and start date, and the difference to span a valid quarter. Otherwise nothing is derived and a validation result explains why. A reported discrete quarter always wins over a derived one. Inputs use their latest-filed values. If either input was restated, the derived quarter is flagged `derived_from_restated_input`. Lineage records both inputs (`minuend`, `subtrahend`), and `derivation_details` records the formula.
 * Balance-sheet items are instants and need no derivation.
-* *(Not built.)* **TTM** (sum of the latest four contiguous discrete quarters) arrives with the statement views in Phase 3.
+* **Trailing twelve months (TTM)** (Phase 3, `backend/app/analytics/financial_data.py`). For an additive flow metric, TTM at fiscal quarter *q* is the sum of the four discrete quarters ending at *q* (reported or derived as above). All four must exist in the reporting currency and be valid; otherwise the TTM value is unavailable. The value links all four facts (`derivation = ttm_sum_of_four_quarters`), so its lineage lists each quarter's SEC source. Per-share values (EPS) are not additive and have no TTM value (`not_additive`). Balance-sheet items in the TTM view are the balance at the quarter end.
+* **Q4 balances** are the fiscal-year-end instant.
 
 ### 2.3 Metric derivations
 | Metric | Rule |
@@ -55,7 +57,7 @@ For each company, metric, period (exact start and end dates) and unit:
 | Gross profit | Reported `GrossProfit` when present. Otherwise revenue − cost of revenue (`gross_profit_from_revenue_minus_cost`), only when both exist for the same period and unit. A reported value that differs from revenue − cost by more than 0.5% of revenue is flagged (`gross_profit_inconsistent`) and not changed. |
 | Free cash flow | Always derived: operating cash flow − capital expenditures (`free_cash_flow_from_ocf_minus_capex`). Capex is the reported outflow `PaymentsToAcquirePropertyPlantAndEquipment`. |
 | Total liabilities | Reported `Liabilities` only. *(Not built.)* Deriving it as liabilities-and-equity − equity is deferred. Until then it is `unavailable` when not reported. |
-| Total debt | Not a Phase 2 metric. Short-term debt (`DebtCurrent`) and long-term debt (`LongTermDebtNoncurrent`) are normalized separately. `LongTermDebt` is **excluded** because it includes the current portion and would double-count. |
+| Total debt | Short-term debt (`DebtCurrent`) + long-term debt (`LongTermDebtNoncurrent`), normalized separately. `LongTermDebt` is **excluded** because it includes the current portion and would double-count. Total debt is computed only inside debt-to-equity (§3.3): each part is optional, but at least one must be reported for the period; a part that is not reported is listed in `inputs[]` as `not_reported`, so the assumption is visible. Neither reported → `unavailable`, `reason="missing_input:total_debt"`. |
 | EPS | Reported basic and diluted EPS only (`BasicAndDiluted` maps to both). **Never computed** by FinSight. |
 
 Values are never converted between currencies. A metric reported in several currencies keeps one observation per currency, and a `mixed_currency` warning is recorded. Subset checks flag current assets above total assets and current liabilities above total liabilities (`subset_exceeds_total`). The values are not altered.
@@ -65,7 +67,17 @@ Every metric definition states its statement, period type, unit kind, whether it
 
 ## 3. Company metrics
 
-Notation: *avg(X)* = (X at the end of the prior period + X at the end of the current period) / 2. For quarterly views, return metrics use **TTM** numerators and the average of the balance at the start and end of the TTM window.
+Notation: *avg(X)* = (X at the opening balance + X at the period end) / 2, where the **opening balance is the balance one year earlier** (the prior fiscal year end in the annual view; the same fiscal quarter end one year earlier in the quarterly and TTM views). Both balances are required.
+
+Each metric is calculated for three views:
+
+| View | Flow inputs of margins and cash-flow ratios | Flow inputs of return and turnover ratios (ROA, ROE, asset and inventory turnover) | Growth compares with |
+|---|---|---|---|
+| Annual | The fiscal year | The fiscal year | The prior fiscal year |
+| Quarterly | The discrete quarter | The TTM ending at the quarter | The same quarter one year earlier (not sequential, to avoid seasonality) |
+| TTM | The TTM ending at the quarter | The TTM ending at the quarter | The TTM ending one year earlier |
+
+Equity is **equity attributable to the parent** (`StockholdersEquity`). Each result lists its inputs (`inputs[]`: line item, role, period, value and the normalized fact ids behind it) so every number can be traced to its SEC filings. Values are exact decimals (28 significant digits); the API returns them as `value` (a JSON number) and `value_exact` (a string). The hand-computed test tables are in `backend/tests/unit/test_company_metrics.py` and, end to end through the API, `backend/tests/api/test_analytics.py`.
 
 ### 3.1 Profitability
 | Metric | Formula | Not meaningful when |
@@ -104,8 +116,8 @@ Gross margin is `not_applicable` for companies that do not report cost of revenu
 | Revenue / net income / operating income growth | (Xₜ − Xₜ₋₁) / Xₜ₋₁ |
 
 * Annual view: year over year. Quarterly view: **same quarter of the prior year** (not sequential, to avoid seasonality). Sequential growth is a separate, explicitly labelled metric.
-* `not_meaningful` when Xₜ₋₁ ≤ 0. A move from a loss to a profit has no meaningful percentage; the UI shows the absolute change instead.
-* A multi-year CAGR = (X_end / X_start)^(1/years) − 1 requires both endpoints > 0.
+* `not_meaningful` when Xₜ₋₁ ≤ 0 (`non_positive_prior_period`). A move from a loss to a profit has no meaningful percentage. *(Not built.)* Showing the absolute change instead.
+* *(Not built.)* Sequential growth, and a multi-year CAGR = (X_end / X_start)^(1/years) − 1, which requires both endpoints > 0.
 
 ### 3.6 Cash flow
 | Metric | Formula |
@@ -121,9 +133,20 @@ FCF definitions vary (some deduct capitalized software or acquisitions). FinSigh
 * P/E (TTM) = price / TTM diluted EPS; `not_meaningful` when EPS ≤ 0.
 
 ### 3.8 Comparisons
-* Companies are compared by **fiscal period**, and the UI shows each company's period end dates. When fiscal year ends differ by more than 31 days, a "periods not aligned" notice is displayed.
-* Calendar alignment (optional view) maps each fiscal period to the calendar quarter containing its end date.
-* Currencies must match (USD in v0.1).
+Implemented in Phase 3 (`GET /api/v1/comparisons`, 2–6 companies).
+
+* Companies are compared by **fiscal period** (the same fiscal year, or fiscal quarter in the quarterly and TTM views). Each company's period label and end date are shown. With no period requested, the latest period **all** companies have is used; if they have none in common, the most recent period of any of them is used and `no_common_period` is raised.
+* Alignment warnings (each shown with an icon and a label, never colour alone):
+
+  | Code | When |
+  |---|---|
+  | `fiscal_year_ends_differ` | Two companies' fiscal-year-end dates (MMDD) are more than 31 days apart, measured around the calendar (Feb 29 counts as Feb 28) |
+  | `period_ends_differ` | The compared period's end dates are more than 31 days apart |
+  | `currencies_differ` | Reporting currencies differ; values are never converted |
+  | `period_missing` | Some companies have no data for the compared period; their metrics are `unavailable` |
+  | `no_common_period` | The companies share no period (see above) |
+
+* *(Not built.)* Calendar alignment (an optional view mapping each fiscal period to the calendar quarter containing its end date).
 
 ## 4. Portfolio accounting
 

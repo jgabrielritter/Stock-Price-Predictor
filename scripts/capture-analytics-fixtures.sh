@@ -8,7 +8,19 @@ OUT="$(cd "$(dirname "$0")/.." && pwd)/frontend/tests/fixtures/analytics"
 DEVICES=9990000001
 INDUSTRIAL=9990000002
 mkdir -p "$OUT"
-get() { curl -sf "$API$1" | python3 -m json.tool --indent 1 > "$OUT/$2"; }
+# Ingestion timestamps (*_at) differ on every seed; they are pinned so the files are stable.
+NORMALIZE='
+import json, sys
+def pin(node):
+    if isinstance(node, dict):
+        return {k: ("2026-01-01T00:00:00Z" if k.endswith("_at") and isinstance(v, str) else pin(v)) for k, v in node.items()}
+    if isinstance(node, list):
+        return [pin(item) for item in node]
+    return node
+json.dump(pin(json.load(sys.stdin)), sys.stdout, indent=1, ensure_ascii=False)
+print()
+'
+get() { curl -sf "$API$1" | python3 -c "$NORMALIZE" > "$OUT/$2"; }
 get "/companies/$DEVICES/statements/income_statement?view=annual" SYNTHETIC_devices_income_annual.json
 get "/companies/$DEVICES/statements/income_statement?view=ttm" SYNTHETIC_devices_income_ttm.json
 get "/companies/$DEVICES/metrics?view=annual" SYNTHETIC_devices_metrics_annual.json
