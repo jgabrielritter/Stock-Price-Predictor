@@ -1,11 +1,19 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import {
+  type CompanyQuery,
+  type FactFilters,
   fetchApiHealth,
+  fetchCompanies,
+  fetchCompany,
+  fetchDataQuality,
   fetchDataSources,
   fetchDatabaseHealth,
+  fetchFactLineage,
+  fetchFacts,
+  fetchFilings,
   fetchMetricDefinitions,
   fetchPipelineRuns,
 } from "./client";
@@ -18,6 +26,13 @@ export const queryKeys = {
   metricDefinitions: ["metrics", "definitions"] as const,
   dataSources: ["data-sources"] as const,
   pipelineRuns: (page: number, pageSize: number) => ["pipeline", "runs", page, pageSize] as const,
+  companies: (query: CompanyQuery) => ["companies", query] as const,
+  company: (cik: string) => ["company", cik] as const,
+  filings: (cik: string, page: number, pageSize: number, form?: string) =>
+    ["company", cik, "filings", page, pageSize, form ?? ""] as const,
+  facts: (cik: string, filters: FactFilters) => ["company", cik, "facts", filters] as const,
+  factLineage: (cik: string, factId: number) => ["company", cik, "lineage", factId] as const,
+  dataQuality: (cik: string) => ["company", cik, "data-quality"] as const,
 };
 
 export const useApiHealth = () =>
@@ -53,3 +68,37 @@ export const usePipelineRuns = (page = 1, pageSize = 20) =>
     queryKey: queryKeys.pipelineRuns(page, pageSize),
     queryFn: () => fetchPipelineRuns(page, pageSize),
   });
+
+export const useCompanies = (query: CompanyQuery) =>
+  useQuery({
+    queryKey: queryKeys.companies(query),
+    queryFn: () => fetchCompanies(query),
+    placeholderData: keepPreviousData,
+  });
+
+export const useCompany = (cik: string) =>
+  useQuery({ queryKey: queryKeys.company(cik), queryFn: () => fetchCompany(cik) });
+
+export const useFilings = (cik: string, page: number, pageSize: number, form?: string) =>
+  useQuery({
+    queryKey: queryKeys.filings(cik, page, pageSize, form),
+    queryFn: () => fetchFilings(cik, page, pageSize, form),
+    placeholderData: keepPreviousData,
+  });
+
+export const useFacts = (cik: string, filters: FactFilters) =>
+  useQuery({
+    queryKey: queryKeys.facts(cik, filters),
+    queryFn: () => fetchFacts(cik, filters),
+    placeholderData: keepPreviousData,
+  });
+
+export const useFactLineage = (cik: string, factId: number | null) =>
+  useQuery({
+    queryKey: queryKeys.factLineage(cik, factId ?? 0),
+    queryFn: () => fetchFactLineage(cik, factId ?? 0),
+    enabled: factId !== null,
+  });
+
+export const useDataQuality = (cik: string) =>
+  useQuery({ queryKey: queryKeys.dataQuality(cik), queryFn: () => fetchDataQuality(cik) });

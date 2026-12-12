@@ -63,6 +63,508 @@
         "title": "ApiHealth",
         "type": "object"
       },
+      "CompanyPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CompanySummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "items"
+        ],
+        "title": "CompanyPage",
+        "type": "object"
+      },
+      "CompanyProfile": {
+        "properties": {
+          "cik": {
+            "description": "10-digit zero-padded SEC Central Index Key",
+            "title": "Cik",
+            "type": "string"
+          },
+          "entity_metadata": {
+            "additionalProperties": true,
+            "title": "Entity Metadata",
+            "type": "object"
+          },
+          "entity_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Type"
+          },
+          "exchanges": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Exchanges",
+            "type": "array"
+          },
+          "facts_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts Retrieved At"
+          },
+          "filing_count": {
+            "title": "Filing Count",
+            "type": "integer"
+          },
+          "fiscal_year_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MMDD",
+            "title": "Fiscal Year End"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "identifiers": {
+            "items": {
+              "$ref": "#/components/schemas/IdentifierOut"
+            },
+            "title": "Identifiers",
+            "type": "array"
+          },
+          "last_ingestion_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "succeeded",
+                  "partial",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ingestion Status"
+          },
+          "last_successful_ingestion_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Successful Ingestion At"
+          },
+          "latest_filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Filing Date"
+          },
+          "latest_filings": {
+            "items": {
+              "$ref": "#/components/schemas/FilingOut"
+            },
+            "title": "Latest Filings",
+            "type": "array"
+          },
+          "latest_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Period End"
+          },
+          "metadata_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata Retrieved At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "normalization_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalization Version"
+          },
+          "normalized_fact_count": {
+            "title": "Normalized Fact Count",
+            "type": "integer"
+          },
+          "reporting_taxonomies": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporting Taxonomies"
+          },
+          "sec_company_url": {
+            "title": "Sec Company Url",
+            "type": "string"
+          },
+          "sic_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic Code"
+          },
+          "sic_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic Description"
+          },
+          "state_of_incorporation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Of Incorporation"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/StatementAvailability"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tickers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cik",
+          "name",
+          "tickers",
+          "exchanges",
+          "sic_code",
+          "sic_description",
+          "fiscal_year_end",
+          "filing_count",
+          "normalized_fact_count",
+          "latest_filing_date",
+          "latest_period_end",
+          "last_ingestion_status",
+          "last_successful_ingestion_at",
+          "facts_retrieved_at",
+          "entity_type",
+          "state_of_incorporation",
+          "entity_metadata",
+          "reporting_taxonomies",
+          "normalization_version",
+          "metadata_retrieved_at",
+          "identifiers",
+          "latest_filings",
+          "statements",
+          "freshness",
+          "sec_company_url"
+        ],
+        "title": "CompanyProfile",
+        "type": "object"
+      },
+      "CompanySummary": {
+        "properties": {
+          "cik": {
+            "description": "10-digit zero-padded SEC Central Index Key",
+            "title": "Cik",
+            "type": "string"
+          },
+          "exchanges": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Exchanges",
+            "type": "array"
+          },
+          "facts_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts Retrieved At"
+          },
+          "filing_count": {
+            "title": "Filing Count",
+            "type": "integer"
+          },
+          "fiscal_year_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MMDD",
+            "title": "Fiscal Year End"
+          },
+          "last_ingestion_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "succeeded",
+                  "partial",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ingestion Status"
+          },
+          "last_successful_ingestion_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Successful Ingestion At"
+          },
+          "latest_filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Filing Date"
+          },
+          "latest_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Period End"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "normalized_fact_count": {
+            "title": "Normalized Fact Count",
+            "type": "integer"
+          },
+          "sic_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic Code"
+          },
+          "sic_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic Description"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tickers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cik",
+          "name",
+          "tickers",
+          "exchanges",
+          "sic_code",
+          "sic_description",
+          "fiscal_year_end",
+          "filing_count",
+          "normalized_fact_count",
+          "latest_filing_date",
+          "latest_period_end",
+          "last_ingestion_status",
+          "last_successful_ingestion_at",
+          "facts_retrieved_at"
+        ],
+        "title": "CompanySummary",
+        "type": "object"
+      },
+      "ConceptMappingOut": {
+        "properties": {
+          "accounting_meaning": {
+            "title": "Accounting Meaning",
+            "type": "string"
+          },
+          "applicability_notes": {
+            "title": "Applicability Notes",
+            "type": "string"
+          },
+          "concept": {
+            "title": "Concept",
+            "type": "string"
+          },
+          "mapping_version": {
+            "title": "Mapping Version",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "excluded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "taxonomy": {
+            "title": "Taxonomy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "taxonomy",
+          "concept",
+          "priority",
+          "status",
+          "accounting_meaning",
+          "applicability_notes",
+          "mapping_version"
+        ],
+        "title": "ConceptMappingOut",
+        "type": "object"
+      },
       "ConfigurationIssueOut": {
         "properties": {
           "message": {
@@ -119,6 +621,140 @@
           "issues"
         ],
         "title": "ConfigurationStatus",
+        "type": "object"
+      },
+      "DataQualityReport": {
+        "properties": {
+          "cik": {
+            "title": "Cik",
+            "type": "string"
+          },
+          "completeness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of standardized metrics with at least one observation (0-1); null when no facts were ingested.",
+            "title": "Completeness"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "latest_run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Run Id"
+          },
+          "mapped_raw_fact_count": {
+            "title": "Mapped Raw Fact Count",
+            "type": "integer"
+          },
+          "mapping_version": {
+            "title": "Mapping Version",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricAvailability"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "missing_metrics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Metrics",
+            "type": "array"
+          },
+          "normalization_version": {
+            "title": "Normalization Version",
+            "type": "string"
+          },
+          "normalized_fact_count": {
+            "title": "Normalized Fact Count",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "observation_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "valid / warning / invalid counts",
+            "title": "Observation Status",
+            "type": "object"
+          },
+          "raw_fact_count": {
+            "title": "Raw Fact Count",
+            "type": "integer"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/StatementAvailability"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "unmapped_concept_total": {
+            "title": "Unmapped Concept Total",
+            "type": "integer"
+          },
+          "unmapped_concepts": {
+            "items": {
+              "$ref": "#/components/schemas/UnmappedConcept"
+            },
+            "title": "Unmapped Concepts",
+            "type": "array"
+          },
+          "unmapped_raw_fact_count": {
+            "title": "Unmapped Raw Fact Count",
+            "type": "integer"
+          },
+          "validation_results": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationResultOut"
+            },
+            "title": "Validation Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cik",
+          "normalization_version",
+          "mapping_version",
+          "raw_fact_count",
+          "mapped_raw_fact_count",
+          "unmapped_raw_fact_count",
+          "normalized_fact_count",
+          "observation_status",
+          "completeness",
+          "metrics",
+          "missing_metrics",
+          "statements",
+          "unmapped_concepts",
+          "unmapped_concept_total",
+          "latest_run_id",
+          "validation_results",
+          "freshness",
+          "notes"
+        ],
+        "title": "DataQualityReport",
         "type": "object"
       },
       "DataSourceList": {
@@ -216,9 +852,19 @@
             "type": "array"
           },
           "data_available": {
-            "description": "True only if at least one run has succeeded.",
+            "description": "True if at least one run has succeeded or stored records exist for the source.",
             "title": "Data Available",
             "type": "boolean"
+          },
+          "freshness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceFreshness"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "ingestion": {
             "description": "not_implemented: no ingestion job exists yet in this build. disabled: a job exists but the source is switched off. ready: a job exists and the source is enabled.",
@@ -230,6 +876,19 @@
             "title": "Ingestion",
             "type": "string"
           },
+          "last_attempted_retrieval_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Start of the latest run that contacted the provider",
+            "title": "Last Attempted Retrieval At"
+          },
           "last_run": {
             "anyOf": [
               {
@@ -239,6 +898,19 @@
                 "type": "null"
               }
             ]
+          },
+          "last_successful_retrieval_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest time a provider document was retrieved successfully",
+            "title": "Last Successful Retrieval At"
           },
           "last_successful_run_at": {
             "anyOf": [
@@ -251,6 +923,49 @@
               }
             ],
             "title": "Last Successful Run At"
+          },
+          "open_validation_issues": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpenValidationIssues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent_errors": {
+            "items": {
+              "$ref": "#/components/schemas/RunError"
+            },
+            "title": "Recent Errors",
+            "type": "array"
+          },
+          "record_counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored records; null for sources without stored data tables"
+          },
+          "retrieval_health": {
+            "description": "From the latest completed run only: unknown (no completed run), ok (succeeded), degraded (partial), failing (failed). Reaching the FinSight API says nothing about the provider.",
+            "enum": [
+              "unknown",
+              "ok",
+              "degraded",
+              "failing"
+            ],
+            "title": "Retrieval Health",
+            "type": "string"
+          },
+          "retrieval_health_reason": {
+            "title": "Retrieval Health Reason",
+            "type": "string"
           }
         },
         "required": [
@@ -259,7 +974,15 @@
           "configuration_messages",
           "data_available",
           "last_run",
-          "last_successful_run_at"
+          "last_successful_run_at",
+          "retrieval_health",
+          "retrieval_health_reason",
+          "last_attempted_retrieval_at",
+          "last_successful_retrieval_at",
+          "record_counts",
+          "open_validation_issues",
+          "freshness",
+          "recent_errors"
         ],
         "title": "DataSourceStatus",
         "type": "object"
@@ -366,8 +1089,497 @@
         "title": "DatabaseHealth",
         "type": "object"
       },
+      "FactLineage": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "derivation_details": {
+            "additionalProperties": true,
+            "title": "Derivation Details",
+            "type": "object"
+          },
+          "fact": {
+            "$ref": "#/components/schemas/NormalizedFactOut"
+          },
+          "first_reported_accession": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Reported Accession"
+          },
+          "first_reported_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Reported Value"
+          },
+          "lineage": {
+            "items": {
+              "$ref": "#/components/schemas/LineageEntry"
+            },
+            "title": "Lineage",
+            "type": "array"
+          },
+          "normalization_history": {
+            "items": {
+              "$ref": "#/components/schemas/NormalizationHistoryEntry"
+            },
+            "title": "Normalization History",
+            "type": "array"
+          },
+          "selection_policy": {
+            "title": "Selection Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact",
+          "selection_policy",
+          "derivation_details",
+          "first_reported_value",
+          "first_reported_accession",
+          "lineage",
+          "normalization_history",
+          "attribution"
+        ],
+        "title": "FactLineage",
+        "type": "object"
+      },
+      "FactPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NormalizedFactOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "normalization_version": {
+            "title": "Normalization Version",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "normalization_version",
+          "items"
+        ],
+        "title": "FactPage",
+        "type": "object"
+      },
+      "FactSourceRef": {
+        "properties": {
+          "accession_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession Number"
+          },
+          "filed_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed Date"
+          },
+          "filing_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Url"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          }
+        },
+        "required": [
+          "accession_number",
+          "form",
+          "filed_date",
+          "filing_url"
+        ],
+        "title": "FactSourceRef",
+        "type": "object"
+      },
+      "FilingOut": {
+        "properties": {
+          "acceptance_datetime": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Datetime"
+          },
+          "accession_number": {
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "archive_url": {
+            "title": "Archive Url",
+            "type": "string"
+          },
+          "filing_date": {
+            "format": "date",
+            "title": "Filing Date",
+            "type": "string"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_amendment": {
+            "title": "Is Amendment",
+            "type": "boolean"
+          },
+          "is_inline_xbrl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Inline Xbrl"
+          },
+          "is_xbrl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Xbrl"
+          },
+          "primary_document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Document"
+          },
+          "primary_document_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Document Description"
+          },
+          "raw_fact_count": {
+            "title": "Raw Fact Count",
+            "type": "integer"
+          },
+          "record_source": {
+            "description": "submissions: listed in the company's submissions. companyfacts: an older filing known only from facts that cite it (form and filing date only).",
+            "enum": [
+              "submissions",
+              "companyfacts"
+            ],
+            "title": "Record Source",
+            "type": "string"
+          },
+          "report_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Date"
+          }
+        },
+        "required": [
+          "id",
+          "accession_number",
+          "form",
+          "filing_date",
+          "report_date",
+          "acceptance_datetime",
+          "primary_document",
+          "primary_document_description",
+          "is_amendment",
+          "is_xbrl",
+          "is_inline_xbrl",
+          "archive_url",
+          "record_source",
+          "raw_fact_count"
+        ],
+        "title": "FilingOut",
+        "type": "object"
+      },
+      "FilingPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FilingOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "page_size",
+          "total",
+          "items"
+        ],
+        "title": "FilingPage",
+        "type": "object"
+      },
+      "Freshness": {
+        "properties": {
+          "data_source": {
+            "const": "sec_edgar",
+            "default": "sec_edgar",
+            "title": "Data Source",
+            "type": "string"
+          },
+          "facts_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts Retrieved At"
+          },
+          "is_stale": {
+            "description": "True when facts were retrieved more than SEC_FACTS_MAX_AGE_DAYS ago. False when no facts were ever retrieved: see facts_retrieved_at.",
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "latest_filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Filing Date"
+          },
+          "latest_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Period End"
+          },
+          "metadata_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata Retrieved At"
+          }
+        },
+        "required": [
+          "metadata_retrieved_at",
+          "facts_retrieved_at",
+          "latest_filing_date",
+          "latest_period_end",
+          "is_stale"
+        ],
+        "title": "Freshness",
+        "type": "object"
+      },
+      "IdentifierOut": {
+        "properties": {
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "identifier_type": {
+            "enum": [
+              "ticker",
+              "name"
+            ],
+            "title": "Identifier Type",
+            "type": "string"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier_type",
+          "value",
+          "exchange",
+          "source",
+          "is_current",
+          "valid_from",
+          "valid_to",
+          "first_seen_at",
+          "last_seen_at"
+        ],
+        "title": "IdentifierOut",
+        "type": "object"
+      },
       "IngestionRunDetail": {
         "properties": {
+          "api_requests": {
+            "title": "Api Requests",
+            "type": "integer"
+          },
+          "companies_failed": {
+            "title": "Companies Failed",
+            "type": "integer"
+          },
+          "companies_processed": {
+            "title": "Companies Processed",
+            "type": "integer"
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -388,6 +1600,18 @@
             "title": "Data Source Id",
             "type": "integer"
           },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null while the run is in progress",
+            "title": "Duration Seconds"
+          },
           "error_summary": {
             "anyOf": [
               {
@@ -404,8 +1628,26 @@
             "title": "Execution Metadata",
             "type": "object"
           },
+          "filings_processed": {
+            "title": "Filings Processed",
+            "type": "integer"
+          },
           "id": {
             "title": "Id",
+            "type": "integer"
+          },
+          "normalized_facts_created": {
+            "title": "Normalized Facts Created",
+            "type": "integer"
+          },
+          "raw_facts_inserted": {
+            "description": "Facts stored for the first time",
+            "title": "Raw Facts Inserted",
+            "type": "integer"
+          },
+          "raw_facts_retrieved": {
+            "description": "Facts read from SEC, including duplicates",
+            "title": "Raw Facts Retrieved",
             "type": "integer"
           },
           "records_failed": {
@@ -415,6 +1657,29 @@
           "records_processed": {
             "title": "Records Processed",
             "type": "integer"
+          },
+          "records_skipped": {
+            "description": "Exact duplicates and facts already stored by an earlier run",
+            "title": "Records Skipped",
+            "type": "integer"
+          },
+          "run_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "company_ingest",
+                  "metadata_refresh",
+                  "facts_refresh",
+                  "reprocess",
+                  "ticker_map_refresh"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Type"
           },
           "started_at": {
             "format": "date-time",
@@ -431,12 +1696,20 @@
             "title": "Status",
             "type": "string"
           },
+          "validation_failures": {
+            "title": "Validation Failures",
+            "type": "integer"
+          },
           "validation_results": {
             "items": {
               "$ref": "#/components/schemas/ValidationResultOut"
             },
             "title": "Validation Results",
             "type": "array"
+          },
+          "validation_warnings": {
+            "title": "Validation Warnings",
+            "type": "integer"
           }
         },
         "required": [
@@ -450,6 +1723,18 @@
           "records_failed",
           "error_summary",
           "execution_metadata",
+          "run_type",
+          "duration_seconds",
+          "companies_processed",
+          "companies_failed",
+          "filings_processed",
+          "raw_facts_retrieved",
+          "raw_facts_inserted",
+          "normalized_facts_created",
+          "records_skipped",
+          "validation_warnings",
+          "validation_failures",
+          "api_requests",
           "validation_results"
         ],
         "title": "IngestionRunDetail",
@@ -457,6 +1742,18 @@
       },
       "IngestionRunOut": {
         "properties": {
+          "api_requests": {
+            "title": "Api Requests",
+            "type": "integer"
+          },
+          "companies_failed": {
+            "title": "Companies Failed",
+            "type": "integer"
+          },
+          "companies_processed": {
+            "title": "Companies Processed",
+            "type": "integer"
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -477,6 +1774,18 @@
             "title": "Data Source Id",
             "type": "integer"
           },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null while the run is in progress",
+            "title": "Duration Seconds"
+          },
           "error_summary": {
             "anyOf": [
               {
@@ -493,8 +1802,26 @@
             "title": "Execution Metadata",
             "type": "object"
           },
+          "filings_processed": {
+            "title": "Filings Processed",
+            "type": "integer"
+          },
           "id": {
             "title": "Id",
+            "type": "integer"
+          },
+          "normalized_facts_created": {
+            "title": "Normalized Facts Created",
+            "type": "integer"
+          },
+          "raw_facts_inserted": {
+            "description": "Facts stored for the first time",
+            "title": "Raw Facts Inserted",
+            "type": "integer"
+          },
+          "raw_facts_retrieved": {
+            "description": "Facts read from SEC, including duplicates",
+            "title": "Raw Facts Retrieved",
             "type": "integer"
           },
           "records_failed": {
@@ -504,6 +1831,29 @@
           "records_processed": {
             "title": "Records Processed",
             "type": "integer"
+          },
+          "records_skipped": {
+            "description": "Exact duplicates and facts already stored by an earlier run",
+            "title": "Records Skipped",
+            "type": "integer"
+          },
+          "run_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "company_ingest",
+                  "metadata_refresh",
+                  "facts_refresh",
+                  "reprocess",
+                  "ticker_map_refresh"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Type"
           },
           "started_at": {
             "format": "date-time",
@@ -519,6 +1869,14 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "validation_failures": {
+            "title": "Validation Failures",
+            "type": "integer"
+          },
+          "validation_warnings": {
+            "title": "Validation Warnings",
+            "type": "integer"
           }
         },
         "required": [
@@ -531,7 +1889,19 @@
           "records_processed",
           "records_failed",
           "error_summary",
-          "execution_metadata"
+          "execution_metadata",
+          "run_type",
+          "duration_seconds",
+          "companies_processed",
+          "companies_failed",
+          "filings_processed",
+          "raw_facts_retrieved",
+          "raw_facts_inserted",
+          "normalized_facts_created",
+          "records_skipped",
+          "validation_warnings",
+          "validation_failures",
+          "api_requests"
         ],
         "title": "IngestionRunOut",
         "type": "object"
@@ -618,6 +1988,143 @@
           "completed_at"
         ],
         "title": "LastRun",
+        "type": "object"
+      },
+      "LineageEntry": {
+        "properties": {
+          "filing": {
+            "$ref": "#/components/schemas/FilingOut"
+          },
+          "raw_fact": {
+            "$ref": "#/components/schemas/RawFactOut"
+          },
+          "role": {
+            "enum": [
+              "selected",
+              "alternative",
+              "minuend",
+              "subtrahend",
+              "component"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "raw_fact",
+          "filing"
+        ],
+        "title": "LineageEntry",
+        "type": "object"
+      },
+      "MappingRegistry": {
+        "properties": {
+          "mapping_version": {
+            "title": "Mapping Version",
+            "type": "string"
+          },
+          "mappings": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptMappingOut"
+            },
+            "title": "Mappings",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricDefinitionRef"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "normalization_version": {
+            "title": "Normalization Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mapping_version",
+          "normalization_version",
+          "metrics",
+          "mappings"
+        ],
+        "title": "MappingRegistry",
+        "type": "object"
+      },
+      "MetricAvailability": {
+        "properties": {
+          "annual_count": {
+            "title": "Annual Count",
+            "type": "integer"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "invalid_count": {
+            "title": "Invalid Count",
+            "type": "integer"
+          },
+          "latest_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Period End"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "observation_count": {
+            "title": "Observation Count",
+            "type": "integer"
+          },
+          "quarterly_count": {
+            "title": "Quarterly Count",
+            "type": "integer"
+          },
+          "statement": {
+            "enum": [
+              "income_statement",
+              "balance_sheet",
+              "cash_flow_statement"
+            ],
+            "title": "Statement",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "warning_count": {
+            "title": "Warning Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "metric",
+          "display_name",
+          "statement",
+          "status",
+          "observation_count",
+          "annual_count",
+          "quarterly_count",
+          "latest_period_end",
+          "warning_count",
+          "invalid_count"
+        ],
+        "title": "MetricAvailability",
         "type": "object"
       },
       "MetricCategory": {
@@ -732,6 +2239,70 @@
         "title": "MetricDefinitionOut",
         "type": "object"
       },
+      "MetricDefinitionRef": {
+        "properties": {
+          "additive": {
+            "title": "Additive",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "derivation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivation"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "period_type": {
+            "enum": [
+              "duration",
+              "instant"
+            ],
+            "title": "Period Type",
+            "type": "string"
+          },
+          "statement": {
+            "enum": [
+              "income_statement",
+              "balance_sheet",
+              "cash_flow_statement"
+            ],
+            "title": "Statement",
+            "type": "string"
+          },
+          "unit_kind": {
+            "title": "Unit Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "display_name",
+          "statement",
+          "period_type",
+          "unit_kind",
+          "additive",
+          "description",
+          "derivation"
+        ],
+        "title": "MetricDefinitionRef",
+        "type": "object"
+      },
       "MetricInputOut": {
         "properties": {
           "basis": {
@@ -812,6 +2383,268 @@
         "title": "MigrationStatus",
         "type": "object"
       },
+      "NormalizationHistoryEntry": {
+        "properties": {
+          "derivation": {
+            "title": "Derivation",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "normalization_version": {
+            "title": "Normalization Version",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "validation_status": {
+            "enum": [
+              "valid",
+              "warning",
+              "invalid"
+            ],
+            "title": "Validation Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "normalization_version",
+          "value",
+          "derivation",
+          "validation_status",
+          "updated_at"
+        ],
+        "title": "NormalizationHistoryEntry",
+        "type": "object"
+      },
+      "NormalizedFactOut": {
+        "properties": {
+          "concept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "taxonomy:concept for reported values",
+            "title": "Concept"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "derivation": {
+            "title": "Derivation",
+            "type": "string"
+          },
+          "fiscal_period": {
+            "enum": [
+              "FY",
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "title": "Fiscal Period",
+            "type": "string"
+          },
+          "fiscal_year": {
+            "title": "Fiscal Year",
+            "type": "integer"
+          },
+          "frequency": {
+            "enum": [
+              "annual",
+              "quarterly",
+              "year_to_date",
+              "point_in_time"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_restated": {
+            "title": "Is Restated",
+            "type": "boolean"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "metric_display_name": {
+            "title": "Metric Display Name",
+            "type": "string"
+          },
+          "normalization_version": {
+            "title": "Normalization Version",
+            "type": "string"
+          },
+          "observation_count": {
+            "title": "Observation Count",
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_type": {
+            "enum": [
+              "duration",
+              "instant"
+            ],
+            "title": "Period Type",
+            "type": "string"
+          },
+          "restatement_type": {
+            "title": "Restatement Type",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/FactSourceRef"
+          },
+          "statement": {
+            "enum": [
+              "income_statement",
+              "balance_sheet",
+              "cash_flow_statement"
+            ],
+            "title": "Statement",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "validation_messages": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Validation Messages",
+            "type": "array"
+          },
+          "validation_status": {
+            "enum": [
+              "valid",
+              "warning",
+              "invalid"
+            ],
+            "title": "Validation Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unrounded. null only when validation is invalid.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "metric",
+          "metric_display_name",
+          "statement",
+          "period_type",
+          "frequency",
+          "fiscal_year",
+          "fiscal_period",
+          "period_start",
+          "period_end",
+          "unit",
+          "currency",
+          "value",
+          "derivation",
+          "concept",
+          "is_restated",
+          "restatement_type",
+          "observation_count",
+          "validation_status",
+          "validation_messages",
+          "normalization_version",
+          "source"
+        ],
+        "title": "NormalizedFactOut",
+        "type": "object"
+      },
+      "OpenValidationIssues": {
+        "properties": {
+          "companies_affected": {
+            "title": "Companies Affected",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "warning": {
+            "title": "Warning",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "warning",
+          "failed",
+          "companies_affected"
+        ],
+        "title": "OpenValidationIssues",
+        "type": "object"
+      },
       "Problem": {
         "description": "RFC 9457 problem details. Served with media type application/problem+json.",
         "properties": {
@@ -886,6 +2719,447 @@
         "title": "Problem",
         "type": "object"
       },
+      "RawFactOut": {
+        "properties": {
+          "accession_number": {
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "concept": {
+            "title": "Concept",
+            "type": "string"
+          },
+          "concept_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept Label"
+          },
+          "extra": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra"
+          },
+          "filed_date": {
+            "format": "date",
+            "title": "Filed Date",
+            "type": "string"
+          },
+          "filing_fiscal_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SEC fp: the filing's period label",
+            "title": "Filing Fiscal Period"
+          },
+          "filing_fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SEC fy: the filing's fiscal year label",
+            "title": "Filing Fiscal Year"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ingested_at": {
+            "format": "date-time",
+            "title": "Ingested At",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "source_document": {
+            "$ref": "#/components/schemas/SourceDocumentRef"
+          },
+          "taxonomy": {
+            "title": "Taxonomy",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "description": "Exactly as published by SEC",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "taxonomy",
+          "concept",
+          "concept_label",
+          "unit",
+          "value",
+          "period_start",
+          "period_end",
+          "filing_fiscal_year",
+          "filing_fiscal_period",
+          "form",
+          "filed_date",
+          "accession_number",
+          "frame",
+          "extra",
+          "ingested_at",
+          "source_document"
+        ],
+        "title": "RawFactOut",
+        "type": "object"
+      },
+      "RecordCounts": {
+        "properties": {
+          "companies": {
+            "title": "Companies",
+            "type": "integer"
+          },
+          "filings": {
+            "title": "Filings",
+            "type": "integer"
+          },
+          "normalized_facts": {
+            "title": "Normalized Facts",
+            "type": "integer"
+          },
+          "raw_facts": {
+            "title": "Raw Facts",
+            "type": "integer"
+          },
+          "ticker_map_entries": {
+            "title": "Ticker Map Entries",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "companies",
+          "filings",
+          "raw_facts",
+          "normalized_facts",
+          "ticker_map_entries"
+        ],
+        "title": "RecordCounts",
+        "type": "object"
+      },
+      "RunError": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "error_summary": {
+            "title": "Error Summary",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "completed_at",
+          "error_summary"
+        ],
+        "title": "RunError",
+        "type": "object"
+      },
+      "SourceDocumentRef": {
+        "properties": {
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "first_retrieved_at": {
+            "format": "date-time",
+            "title": "First Retrieved At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_retrieved_at": {
+            "format": "date-time",
+            "title": "Last Retrieved At",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "document_type",
+          "url",
+          "sha256",
+          "first_retrieved_at",
+          "last_retrieved_at"
+        ],
+        "title": "SourceDocumentRef",
+        "type": "object"
+      },
+      "SourceFreshness": {
+        "properties": {
+          "companies_without_facts": {
+            "description": "Registered companies with no retrieved financial facts (SEC has no companyfacts for them, or facts were never requested). Not counted as stale.",
+            "title": "Companies Without Facts",
+            "type": "integer"
+          },
+          "latest_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Period End"
+          },
+          "max_age_days": {
+            "title": "Max Age Days",
+            "type": "integer"
+          },
+          "newest_facts_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newest Facts Retrieved At"
+          },
+          "oldest_facts_retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Facts Retrieved At"
+          },
+          "stale_companies": {
+            "description": "Registered companies whose financial facts were retrieved more than SEC_FACTS_MAX_AGE_DAYS ago",
+            "title": "Stale Companies",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "latest_period_end",
+          "oldest_facts_retrieved_at",
+          "newest_facts_retrieved_at",
+          "stale_companies",
+          "companies_without_facts",
+          "max_age_days"
+        ],
+        "title": "SourceFreshness",
+        "type": "object"
+      },
+      "StatementAvailability": {
+        "properties": {
+          "latest_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Period End"
+          },
+          "metrics_available": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Metrics Available",
+            "type": "array"
+          },
+          "metrics_missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Metrics Missing",
+            "type": "array"
+          },
+          "metrics_total": {
+            "title": "Metrics Total",
+            "type": "integer"
+          },
+          "observation_count": {
+            "title": "Observation Count",
+            "type": "integer"
+          },
+          "statement": {
+            "enum": [
+              "income_statement",
+              "balance_sheet",
+              "cash_flow_statement"
+            ],
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "metrics_total",
+          "metrics_available",
+          "metrics_missing",
+          "observation_count",
+          "latest_period_end"
+        ],
+        "title": "StatementAvailability",
+        "type": "object"
+      },
+      "UnmappedConcept": {
+        "properties": {
+          "concept": {
+            "title": "Concept",
+            "type": "string"
+          },
+          "fact_count": {
+            "title": "Fact Count",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "unmapped",
+              "excluded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "taxonomy": {
+            "title": "Taxonomy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taxonomy",
+          "concept",
+          "label",
+          "fact_count",
+          "status",
+          "reason"
+        ],
+        "title": "UnmappedConcept",
+        "type": "object"
+      },
       "ValidationIssue": {
         "properties": {
           "loc": {
@@ -925,6 +3199,17 @@
             "title": "Affected Records",
             "type": "integer"
           },
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -952,6 +3237,17 @@
             "title": "Status",
             "type": "string"
           },
+          "subject_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Type"
+          },
           "validation_type": {
             "title": "Validation Type",
             "type": "string"
@@ -972,7 +3268,7 @@
     }
   },
   "info": {
-    "description": "\nFinSight API: Phase 1 foundation.\n\nImplemented: health checks, financial metric **definitions**, data-source registry and\ningestion run history. No financial data is ingested or computed yet; endpoints that would\nneed it do not exist. Errors use `application/problem+json` (RFC 9457).\n",
+    "description": "\nFinSight API: Phase 2 SEC financial data pipeline.\n\nImplemented: health checks, financial metric **definitions**, the data-source registry with\ncomputed provider health and freshness, ingestion run history, and the SEC company registry:\ncompanies, filings, normalized financial observations with full lineage to the original SEC\nfacts, and per-company data quality. Ingestion runs from the CLI, never over HTTP. No ratio\nor metric **values** are computed yet (Phase 3). Errors use `application/problem+json`\n(RFC 9457).\n",
     "license": {
       "identifier": "GPL-3.0-only",
       "name": "GPL-3.0"
@@ -982,6 +3278,744 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/companies": {
+      "get": {
+        "operationId": "list_companies_api_v1_companies_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "name",
+              "enum": [
+                "name",
+                "cik",
+                "latest_filing_date",
+                "last_ingested"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Search registered companies by name, ticker (current or historical) or CIK",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/v1/companies/{cik}": {
+      "get": {
+        "operationId": "get_company_api_v1_companies__cik__get",
+        "parameters": [
+          {
+            "description": "SEC CIK; unpadded input such as 320193 is accepted",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK; unpadded input such as 320193 is accepted",
+              "pattern": "^(?:CIK|cik)?[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Company profile, identifiers, latest filings and data availability",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/v1/companies/{cik}/data-quality": {
+      "get": {
+        "operationId": "get_data_quality_api_v1_companies__cik__data_quality_get",
+        "parameters": [
+          {
+            "description": "SEC CIK; unpadded input such as 320193 is accepted",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK; unpadded input such as 320193 is accepted",
+              "pattern": "^(?:CIK|cik)?[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataQualityReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Validation results, unmapped concepts, missing metrics and completeness",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/v1/companies/{cik}/facts": {
+      "get": {
+        "operationId": "list_facts_api_v1_companies__cik__facts_get",
+        "parameters": [
+          {
+            "description": "SEC CIK; unpadded input such as 320193 is accepted",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK; unpadded input such as 320193 is accepted",
+              "pattern": "^(?:CIK|cik)?[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{1,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Metric"
+            }
+          },
+          {
+            "in": "query",
+            "name": "statement",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "income_statement",
+                    "balance_sheet",
+                    "cash_flow_statement"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statement"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fiscal_year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2200,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fiscal Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fiscal_period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "FY",
+                    "Q1",
+                    "Q2",
+                    "Q3",
+                    "Q4"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fiscal Period"
+            }
+          },
+          {
+            "in": "query",
+            "name": "frequency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "annual",
+                    "quarterly",
+                    "year_to_date",
+                    "point_in_time"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Frequency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filed_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filed From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filed_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filed To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period_end_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period End From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period_end_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period End To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Normalized financial observations (current normalization version)",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/v1/companies/{cik}/facts/{fact_id}/source": {
+      "get": {
+        "operationId": "get_fact_source_api_v1_companies__cik__facts__fact_id__source_get",
+        "parameters": [
+          {
+            "description": "SEC CIK; unpadded input such as 320193 is accepted",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK; unpadded input such as 320193 is accepted",
+              "pattern": "^(?:CIK|cik)?[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fact_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Fact Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactLineage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Original SEC facts, filings and derivation behind one normalized value",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
+    "/api/v1/companies/{cik}/filings": {
+      "get": {
+        "operationId": "list_filings_api_v1_companies__cik__filings_get",
+        "parameters": [
+          {
+            "description": "SEC CIK; unpadded input such as 320193 is accepted",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK; unpadded input such as 320193 is accepted",
+              "pattern": "^(?:CIK|cik)?[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "form",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9 /\\-]{1,20}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Form"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filed_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filed From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filed_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filed To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "report_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Report From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "report_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Report To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilingPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Filings of a company, newest first",
+        "tags": [
+          "companies"
+        ]
+      }
+    },
     "/api/v1/data-sources": {
       "get": {
         "operationId": "get_data_sources_api_v1_data_sources_get",
@@ -1353,6 +4387,27 @@
         "summary": "One ingestion run with its validation results",
         "tags": [
           "pipeline"
+        ]
+      }
+    },
+    "/api/v1/reference/sec-mappings": {
+      "get": {
+        "operationId": "get_sec_mappings_api_v1_reference_sec_mappings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingRegistry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each",
+        "tags": [
+          "reference"
         ]
       }
     }

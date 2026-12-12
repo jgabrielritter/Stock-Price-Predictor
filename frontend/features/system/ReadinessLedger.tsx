@@ -129,7 +129,7 @@ export function ReadinessLedger() {
       >
         <LedgerRow label="Available data" tone={data.tone} status={data.label} />
         {sourcesQuery.data?.items.map((source) => {
-          const ingestion = ingestionLabel(source.status.ingestion);
+          const ingestion = ingestionLabel(source.status);
           return (
             <LedgerRow
               key={source.code}
@@ -169,7 +169,7 @@ export function ReadinessLedger() {
           label="Company financials"
           tone="planned"
           status="Not available yet"
-          detail="Statements and ratios arrive in phase 3, after SEC ingestion in phase 2."
+          detail="Normalized SEC facts are listed per company under Companies. Statement views and ratios arrive in phase 3."
         />
       </Column>
     </div>

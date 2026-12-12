@@ -17,6 +17,27 @@ export type DataSource = Schemas["DataSourceOut"];
 export type IngestionRun = Schemas["IngestionRunOut"];
 export type IngestionRunPage = Schemas["IngestionRunPage"];
 export type Problem = Schemas["Problem"];
+export type CompanySummary = Schemas["CompanySummary"];
+export type CompanyPage = Schemas["CompanyPage"];
+export type CompanyProfile = Schemas["CompanyProfile"];
+export type Filing = Schemas["FilingOut"];
+export type FilingPage = Schemas["FilingPage"];
+export type NormalizedFact = Schemas["NormalizedFactOut"];
+export type FactPage = Schemas["FactPage"];
+export type FactLineage = Schemas["FactLineage"];
+export type DataQualityReport = Schemas["DataQualityReport"];
+export type StatementAvailability = Schemas["StatementAvailability"];
+
+export type CompanySort = "name" | "cik" | "latest_filing_date" | "last_ingested";
+export type CompanyQuery = { q?: string; sort: CompanySort; page: number; pageSize: number };
+export type FactFilters = {
+  metric?: string;
+  statement?: NormalizedFact["statement"];
+  frequency?: NormalizedFact["frequency"];
+  fiscalYear?: number;
+  page: number;
+  pageSize: number;
+};
 
 export const api = createClient<paths>({
   baseUrl: API_BASE_URL,
@@ -87,3 +108,47 @@ export const fetchPipelineRuns = (page: number, pageSize: number) =>
   request(() =>
     api.GET("/api/v1/pipeline/runs", { params: { query: { page, page_size: pageSize } } }),
   );
+
+export const fetchCompanies = ({ q, sort, page, pageSize }: CompanyQuery) =>
+  request(() =>
+    api.GET("/api/v1/companies", {
+      params: { query: { q: q || undefined, sort, page, page_size: pageSize } },
+    }),
+  );
+
+export const fetchCompany = (cik: string) =>
+  request(() => api.GET("/api/v1/companies/{cik}", { params: { path: { cik } } }));
+
+export const fetchFilings = (cik: string, page: number, pageSize: number, form?: string) =>
+  request(() =>
+    api.GET("/api/v1/companies/{cik}/filings", {
+      params: { path: { cik }, query: { page, page_size: pageSize, form: form || undefined } },
+    }),
+  );
+
+export const fetchFacts = (cik: string, filters: FactFilters) =>
+  request(() =>
+    api.GET("/api/v1/companies/{cik}/facts", {
+      params: {
+        path: { cik },
+        query: {
+          metric: filters.metric || undefined,
+          statement: filters.statement,
+          frequency: filters.frequency,
+          fiscal_year: filters.fiscalYear,
+          page: filters.page,
+          page_size: filters.pageSize,
+        },
+      },
+    }),
+  );
+
+export const fetchFactLineage = (cik: string, factId: number) =>
+  request(() =>
+    api.GET("/api/v1/companies/{cik}/facts/{fact_id}/source", {
+      params: { path: { cik, fact_id: factId } },
+    }),
+  );
+
+export const fetchDataQuality = (cik: string) =>
+  request(() => api.GET("/api/v1/companies/{cik}/data-quality", { params: { path: { cik } } }));

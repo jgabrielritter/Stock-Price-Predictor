@@ -57,3 +57,45 @@ export function formatDateTime(iso: Maybe<string>): string {
   if (Number.isNaN(date.getTime())) return MISSING;
   return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
+
+/** Calendar date as published (YYYY-MM-DD); never shifted by time zone. */
+export function formatDate(iso: Maybe<string>): string {
+  if (!iso) return MISSING;
+  return /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : MISSING;
+}
+
+/** Duration in seconds: 0.42 → "0.4 s", 75 → "1 min 15 s". */
+export function formatSeconds(value: Maybe<number>): string {
+  if (isMissing(value)) return MISSING;
+  if (value < 60) return `${value < 10 ? value.toFixed(1) : Math.round(value)} s`;
+  const minutes = Math.floor(value / 60);
+  return `${minutes} min ${Math.round(value - minutes * 60)} s`;
+}
+
+/** Exact value with grouping and no rounding beyond what the number carries. */
+export function formatExact(value: Maybe<number>): string {
+  if (isMissing(value)) return MISSING;
+  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 10 }).format(value);
+}
+
+/**
+ * A reported value in its own unit. Currency amounts are compact ("$421.5M"), per-share amounts
+ * keep two decimals ("$1.24/share"), share counts are whole numbers. Unknown units are shown
+ * exactly, followed by the unit. Missing values are never shown as zero.
+ */
+export function formatFactValue(value: Maybe<number>, unit: string): string {
+  if (isMissing(value)) return MISSING;
+  if (/^[A-Z]{3}$/.test(unit)) return formatCurrencyCompact(value, unit);
+  const perShare = /^([A-Z]{3})\/shares$/.exec(unit);
+  if (perShare) {
+    const amount = new Intl.NumberFormat(LOCALE, {
+      style: "currency",
+      currency: perShare[1],
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 4,
+    }).format(value);
+    return `${amount}/share`;
+  }
+  if (unit === "shares") return `${formatCount(value)} shares`;
+  return `${formatExact(value)} ${unit}`;
+}

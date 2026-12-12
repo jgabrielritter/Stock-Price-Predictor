@@ -45,10 +45,10 @@ export const MODULES: readonly ModuleEntry[] = [
     label: "Companies",
     title: "Companies",
     description:
-      "Company profiles, income statements, balance sheets, cash flows and financial ratios from SEC filings.",
+      "Companies ingested from SEC EDGAR: profiles, filings, normalized financial facts with their source filings, and data quality.",
     group: "Analysis",
-    phase: 3,
-    available: false,
+    phase: 2,
+    available: true,
   },
   {
     id: "comparisons",

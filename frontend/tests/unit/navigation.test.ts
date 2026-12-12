@@ -22,9 +22,10 @@ describe("navigation", () => {
     }
   });
 
-  it("marks only foundation pages as available", () => {
+  it("marks only built pages as available", () => {
     expect(MODULES.filter((module) => module.available).map((module) => module.id)).toEqual([
       "overview",
+      "companies",
       "data-sources",
       "settings",
     ]);
