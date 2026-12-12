@@ -2,8 +2,8 @@ def test_lists_all_definitions_without_values(client_without_db) -> None:
     response = client_without_db.get("/api/v1/metrics/definitions")
     assert response.status_code == 200
     body = response.json()
-    assert body["count"] == 10 == len(body["items"])
-    assert body["methodology_version"] == "0.1"
+    assert body["count"] == 17 == len(body["items"])
+    assert body["methodology_version"] == "0.2"
     assert "no values" in body["note"]
     for item in body["items"]:
         assert "value" not in item

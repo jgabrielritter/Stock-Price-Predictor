@@ -1,8 +1,9 @@
 """Central registry of financial metric definitions.
 
-Definitions only: no values are computed here, and none are computed anywhere until Phase 3
-has real SEC data to compute from. Each definition mirrors docs/FINANCIAL_METHODOLOGY.md;
-tests/unit/test_metric_definitions.py checks that the referenced sections exist.
+Definitions only: the calculators are in ``calculators.py``. Each definition mirrors
+docs/FINANCIAL_METHODOLOGY.md §3; tests check that the referenced sections exist, that every
+input names a normalized metric (app/reference/sec_mappings.py), and that every definition
+has a calculator.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ class MetricCategory(StrEnum):
     PROFITABILITY = "profitability"
     LIQUIDITY = "liquidity"
     LEVERAGE = "leverage"
+    EFFICIENCY = "efficiency"
     GROWTH = "growth"
     CASH_FLOW = "cash_flow"
 
@@ -69,6 +71,20 @@ _NEG_REVENUE = "Not meaningful when revenue is zero or negative."
 _REVENUE = MetricInput("revenue", "Revenue", InputBasis.PERIOD)
 _NET_INCOME = MetricInput("net_income", "Net income attributable to parent", InputBasis.PERIOD)
 
+_GROWTH_NOTES = (
+    "Annual view compares fiscal year over fiscal year.",
+    "Quarterly view compares with the same fiscal quarter of the prior year, not the "
+    "preceding quarter, to avoid seasonality. The TTM view compares with the trailing twelve "
+    "months one year earlier.",
+)
+_RETURN_NOTES_QUARTERLY = (
+    "Quarterly and TTM views use the trailing-twelve-month flow and the average of the balance "
+    "one year earlier (the start of the window) and at the period end."
+)
+_EQUITY = MetricInput(
+    "stockholders_equity", "Stockholders' equity attributable to parent", InputBasis.PERIOD_END
+)
+
 _DEFINITIONS: tuple[MetricDefinition, ...] = (
     MetricDefinition(
         id="revenue_growth",
@@ -82,11 +98,7 @@ _DEFINITIONS: tuple[MetricDefinition, ...] = (
         ),
         unit=MetricUnit.RATIO,
         unit_description=_FRACTION,
-        calculation_notes=(
-            "Annual view compares fiscal year over fiscal year.",
-            "Quarterly view compares with the same fiscal quarter of the prior year, not the "
-            "preceding quarter, to avoid seasonality.",
-        ),
+        calculation_notes=_GROWTH_NOTES,
         limitations=(
             "Not meaningful when prior-period revenue is zero or negative.",
             "Acquisitions, divestitures and accounting changes (e.g. ASC 606 adoption) can "
@@ -216,18 +228,22 @@ _DEFINITIONS: tuple[MetricDefinition, ...] = (
         category=MetricCategory.LEVERAGE,
         description="Interest-bearing debt relative to shareholders' equity.",
         formula=(
-            "Total debt / Total equity, where Total debt = Short-term borrowings + Current "
-            "portion of long-term debt + Long-term debt"
+            "Total debt / Stockholders' equity, where Total debt = Short-term debt (debt due "
+            "within one year, including current maturities) + Long-term debt (non-current)"
         ),
         required_inputs=(
-            MetricInput("total_debt", "Total debt", InputBasis.PERIOD_END),
-            MetricInput("total_equity", "Total equity", InputBasis.PERIOD_END),
+            MetricInput("short_term_debt", "Short-term debt", InputBasis.PERIOD_END, True),
+            MetricInput("long_term_debt", "Long-term debt", InputBasis.PERIOD_END, True),
+            _EQUITY,
         ),
         unit=MetricUnit.RATIO,
         unit_description=_TIMES,
         calculation_notes=(
             "Total debt sums the debt components that are reported; if none is reported, the "
-            "metric is unavailable (debt is never assumed to be zero).",
+            "metric is unavailable (debt is never assumed to be zero). A component that is not "
+            "reported is listed as not reported in the result.",
+            "Equity is stockholders' equity attributable to the parent; non-controlling "
+            "interests are excluded.",
             "Operating lease liabilities are excluded.",
         ),
         limitations=(
@@ -251,7 +267,7 @@ _DEFINITIONS: tuple[MetricDefinition, ...] = (
         unit_description=_FRACTION,
         calculation_notes=(
             "Average total assets = (opening balance + closing balance) / 2.",
-            "Quarterly views use trailing-twelve-month net income.",
+            _RETURN_NOTES_QUARTERLY,
         ),
         limitations=(
             "Not meaningful when average total assets are zero or negative.",
@@ -268,14 +284,14 @@ _DEFINITIONS: tuple[MetricDefinition, ...] = (
         required_inputs=(
             _NET_INCOME,
             MetricInput(
-                "total_equity", "Equity attributable to parent", InputBasis.AVERAGE_BALANCE
+                "stockholders_equity", "Equity attributable to parent", InputBasis.AVERAGE_BALANCE
             ),
         ),
         unit=MetricUnit.RATIO,
         unit_description=_FRACTION,
         calculation_notes=(
             "Average equity = (opening balance + closing balance) / 2.",
-            "Quarterly views use trailing-twelve-month net income.",
+            _RETURN_NOTES_QUARTERLY,
         ),
         limitations=(
             "Not meaningful when average equity is zero or negative; a negative-equity ROE is "
@@ -292,22 +308,180 @@ _DEFINITIONS: tuple[MetricDefinition, ...] = (
         formula="Operating cash flow − Capital expenditures",
         required_inputs=(
             MetricInput(
-                "operating_cash_flow", "Net cash from operating activities", InputBasis.PERIOD
-            ),
-            MetricInput(
-                "capex", "Payments to acquire property, plant and equipment", InputBasis.PERIOD
+                "free_cash_flow",
+                "Free cash flow (operating cash flow − capital expenditures)",
+                InputBasis.PERIOD,
             ),
         ),
         unit=MetricUnit.CURRENCY,
         unit_description=_USD,
         calculation_notes=(
-            "Capital expenditures are stored as a positive outflow and subtracted.",
+            "Capital expenditures are stored as a positive outflow and subtracted. The "
+            "subtraction happens in normalization, so the value links to both source facts.",
             "Quarterly values for Q2 and Q3 are derived from year-to-date filings by differencing.",
         ),
         limitations=(
             "Uses the narrow definition (PP&E only); capitalized software and acquisitions are "
             "not deducted, so values differ from some data vendors.",
         ),
+        methodology_section="36-cash-flow",
+    ),
+    MetricDefinition(
+        id="debt_ratio",
+        display_name="Debt ratio",
+        category=MetricCategory.LEVERAGE,
+        description="Share of assets financed by liabilities of any kind.",
+        formula="Total liabilities / Total assets",
+        required_inputs=(
+            MetricInput("total_liabilities", "Total liabilities", InputBasis.PERIOD_END),
+            MetricInput("total_assets", "Total assets", InputBasis.PERIOD_END),
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_FRACTION,
+        calculation_notes=(
+            "Uses total liabilities as reported. It is not derived from liabilities-and-equity "
+            "minus equity, so companies that do not report total liabilities have no value.",
+        ),
+        limitations=(
+            "Not meaningful when total assets are zero or negative.",
+            "Here 'debt ratio' means liabilities / assets (a common textbook definition), "
+            "unlike debt-to-equity, which uses interest-bearing debt only.",
+        ),
+        methodology_section="33-leverage",
+    ),
+    MetricDefinition(
+        id="asset_turnover",
+        display_name="Asset turnover",
+        category=MetricCategory.EFFICIENCY,
+        description="Revenue generated per unit of assets employed.",
+        formula="Revenue / Average total assets",
+        required_inputs=(
+            _REVENUE,
+            MetricInput("total_assets", "Total assets", InputBasis.AVERAGE_BALANCE),
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_TIMES,
+        calculation_notes=(
+            "Average total assets = (opening balance + closing balance) / 2.",
+            _RETURN_NOTES_QUARTERLY,
+        ),
+        limitations=(
+            "Not meaningful when average total assets are zero or negative.",
+            "Asset-light and asset-heavy industries differ structurally; compare within an "
+            "industry.",
+        ),
+        methodology_section="34-efficiency",
+    ),
+    MetricDefinition(
+        id="inventory_turnover",
+        display_name="Inventory turnover",
+        category=MetricCategory.EFFICIENCY,
+        description="How many times average inventory is sold through in a year.",
+        formula="Cost of revenue / Average inventory",
+        required_inputs=(
+            MetricInput("cost_of_revenue", "Cost of revenue", InputBasis.PERIOD),
+            MetricInput("inventory", "Inventory", InputBasis.AVERAGE_BALANCE),
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_TIMES,
+        calculation_notes=(
+            "Average inventory = (opening balance + closing balance) / 2.",
+            _RETURN_NOTES_QUARTERLY,
+        ),
+        limitations=(
+            "Not applicable to companies that do not report inventory (most service companies).",
+            "Not meaningful when average inventory is zero or negative.",
+            "LIFO and FIFO inventories are not comparable without the LIFO reserve, which is "
+            "not used.",
+        ),
+        methodology_section="34-efficiency",
+    ),
+    MetricDefinition(
+        id="operating_income_growth",
+        display_name="Operating income growth",
+        category=MetricCategory.GROWTH,
+        description="Change in operating income relative to the comparable prior period.",
+        formula="(Operating income_t − Operating income_t−1) / Operating income_t−1",
+        required_inputs=(
+            MetricInput("operating_income", "Operating income", InputBasis.PERIOD),
+            MetricInput(
+                "operating_income",
+                "Operating income, comparable prior period",
+                InputBasis.PRIOR_PERIOD,
+            ),
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_FRACTION,
+        calculation_notes=_GROWTH_NOTES,
+        limitations=(
+            "Not meaningful when prior-period operating income is zero or negative: a move "
+            "from a loss to a profit has no meaningful percentage.",
+        ),
+        methodology_section="35-growth",
+    ),
+    MetricDefinition(
+        id="net_income_growth",
+        display_name="Net income growth",
+        category=MetricCategory.GROWTH,
+        description="Change in net income attributable to the parent relative to the "
+        "comparable prior period.",
+        formula="(Net income_t − Net income_t−1) / Net income_t−1",
+        required_inputs=(
+            _NET_INCOME,
+            MetricInput(
+                "net_income",
+                "Net income attributable to parent, comparable prior period",
+                InputBasis.PRIOR_PERIOD,
+            ),
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_FRACTION,
+        calculation_notes=_GROWTH_NOTES,
+        limitations=(
+            "Not meaningful when prior-period net income is zero or negative.",
+            "One-off items can dominate a single period.",
+        ),
+        methodology_section="35-growth",
+    ),
+    MetricDefinition(
+        id="operating_cash_flow_margin",
+        display_name="Operating cash flow margin",
+        category=MetricCategory.CASH_FLOW,
+        description="Share of revenue converted into operating cash flow.",
+        formula="Operating cash flow / Revenue",
+        required_inputs=(
+            MetricInput(
+                "operating_cash_flow", "Net cash from operating activities", InputBasis.PERIOD
+            ),
+            _REVENUE,
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_FRACTION,
+        calculation_notes=(
+            "Operating cash flow includes discontinued operations, as reported in the cash flow "
+            "statement total.",
+        ),
+        limitations=(_NEG_REVENUE, "Working-capital swings make single quarters volatile."),
+        methodology_section="36-cash-flow",
+    ),
+    MetricDefinition(
+        id="free_cash_flow_margin",
+        display_name="Free cash flow margin",
+        category=MetricCategory.CASH_FLOW,
+        description="Share of revenue left as free cash flow.",
+        formula="Free cash flow / Revenue",
+        required_inputs=(
+            MetricInput(
+                "free_cash_flow",
+                "Free cash flow (operating cash flow − capital expenditures)",
+                InputBasis.PERIOD,
+            ),
+            _REVENUE,
+        ),
+        unit=MetricUnit.RATIO,
+        unit_description=_FRACTION,
+        calculation_notes=("Uses the narrow free cash flow definition (PP&E capex only).",),
+        limitations=(_NEG_REVENUE,),
         methodology_section="36-cash-flow",
     ),
 )

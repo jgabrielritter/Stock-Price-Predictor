@@ -106,6 +106,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/companies/{cik}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Financial ratios by period, each with its status, reason and inputs */
+        get: operations["get_company_metrics_api_v1_companies__cik__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}/statements/{statement}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Income statement, balance sheet or cash flow statement by period */
+        get: operations["get_statement_api_v1_companies__cik__statements__statement__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare 2–6 companies by fiscal period, with alignment warnings */
+        get: operations["compare_api_v1_comparisons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/data-sources": {
         parameters: {
             query?: never;
@@ -246,6 +297,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlignmentWarning */
+        AlignmentWarning: {
+            /** Ciks */
+            ciks: string[];
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "fiscal_year_ends_differ" | "period_ends_differ" | "currencies_differ" | "period_missing" | "no_common_period";
+            /** Message */
+            message: string;
+        };
         /**
          * ApiHealth
          * @description Liveness of the API process only. It says nothing about the database or data.
@@ -274,6 +337,24 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** CompanyMetrics */
+        CompanyMetrics: {
+            /** Cik */
+            cik: string;
+            /** Currency */
+            currency: string | null;
+            /** Methodology Version */
+            methodology_version: string;
+            /** Metrics */
+            metrics: components["schemas"]["MetricSeries"][];
+            /** Periods */
+            periods: components["schemas"]["PeriodOut"][];
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "annual" | "quarterly" | "ttm";
         };
         /** CompanyPage */
         CompanyPage: {
@@ -382,6 +463,70 @@ export interface components {
             sic_description: string | null;
             /** Tickers */
             tickers: string[];
+        };
+        /** ComparedCompany */
+        ComparedCompany: {
+            /** Cik */
+            cik: string;
+            /** Currency */
+            currency: string | null;
+            /**
+             * Fiscal Year End
+             * @description MMDD
+             */
+            fiscal_year_end: string | null;
+            /** Name */
+            name: string;
+            /** @description The compared period; null if not available */
+            period: components["schemas"]["PeriodOut"] | null;
+        };
+        /** Comparison */
+        Comparison: {
+            /** Alignment Warnings */
+            alignment_warnings: components["schemas"]["AlignmentWarning"][];
+            /** Companies */
+            companies: components["schemas"]["ComparedCompany"][];
+            /**
+             * Fiscal Period
+             * @enum {string}
+             */
+            fiscal_period: "FY" | "Q1" | "Q2" | "Q3" | "Q4";
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Methodology Version */
+            methodology_version: string;
+            /** Metrics */
+            metrics: components["schemas"]["ComparisonMetric"][];
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "annual" | "quarterly" | "ttm";
+        };
+        /** ComparisonMetric */
+        ComparisonMetric: {
+            /** Category */
+            category: string;
+            /** Display Name */
+            display_name: string;
+            /** Metric Id */
+            metric_id: string;
+            /**
+             * Results
+             * @description One per company, in request order
+             */
+            results: components["schemas"]["ComparisonResult"][];
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "ratio" | "currency";
+        };
+        /** ComparisonResult */
+        ComparisonResult: {
+            /** Cik */
+            cik: string;
+            result: components["schemas"]["MetricResultOut"];
         };
         /** ConceptMappingOut */
         ConceptMappingOut: {
@@ -914,6 +1059,25 @@ export interface components {
              */
             status: "running" | "succeeded" | "partial" | "failed";
         };
+        /** LineItemOut */
+        LineItemOut: {
+            /** Description */
+            description: string;
+            /** Display Name */
+            display_name: string;
+            /** Metric */
+            metric: string;
+            /**
+             * Period Type
+             * @enum {string}
+             */
+            period_type: "duration" | "instant";
+            /**
+             * Unit Kind
+             * @enum {string}
+             */
+            unit_kind: "currency" | "currency_per_share" | "shares" | "pure";
+        };
         /** LineageEntry */
         LineageEntry: {
             filing: components["schemas"]["FilingOut"];
@@ -968,7 +1132,7 @@ export interface components {
          * MetricCategory
          * @enum {string}
          */
-        MetricCategory: "profitability" | "liquidity" | "leverage" | "growth" | "cash_flow";
+        MetricCategory: "profitability" | "liquidity" | "leverage" | "efficiency" | "growth" | "cash_flow";
         /** MetricDefinitionList */
         MetricDefinitionList: {
             /** Count */
@@ -998,7 +1162,7 @@ export interface components {
             /** Methodology Reference */
             methodology_reference: string;
             /** Required Inputs */
-            required_inputs: components["schemas"]["MetricInputOut"][];
+            required_inputs: components["schemas"]["app__schemas__metrics__MetricInputOut"][];
             unit: components["schemas"]["MetricUnit"];
             /** Unit Description */
             unit_description: string;
@@ -1028,15 +1192,57 @@ export interface components {
             /** Unit Kind */
             unit_kind: string;
         };
-        /** MetricInputOut */
-        MetricInputOut: {
-            basis: components["schemas"]["InputBasis"];
+        /** MetricResultOut */
+        MetricResultOut: {
+            /** Fiscal Period */
+            fiscal_period: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Inputs */
+            inputs: components["schemas"]["app__schemas__analytics__MetricInputOut"][];
+            /** Metric Id */
+            metric_id: string;
+            /**
+             * Reason
+             * @description Why there is no value, e.g. missing_input:revenue, zero_denominator, non_positive_average_equity, currency_mismatch, unclassified_balance_sheet
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "not_meaningful" | "not_applicable";
+            /**
+             * Value
+             * @description JSON number; see value_exact for every digit
+             */
+            value: number | null;
+            /**
+             * Value Exact
+             * @description The unrounded decimal result as a string (28 significant digits)
+             */
+            value_exact: string | null;
+        };
+        /** MetricSeries */
+        MetricSeries: {
+            /** Category */
+            category: string;
             /** Display Name */
             display_name: string;
-            /** Line Item */
-            line_item: string;
-            /** Optional */
-            optional: boolean;
+            /** Formula */
+            formula: string;
+            /** Metric Id */
+            metric_id: string;
+            /**
+             * Results
+             * @description One result per period, in period order
+             */
+            results: components["schemas"]["MetricResultOut"][];
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "ratio" | "currency";
         };
         /**
          * MetricUnit
@@ -1156,6 +1362,26 @@ export interface components {
             failed: number;
             /** Warning */
             warning: number;
+        };
+        /** PeriodOut */
+        PeriodOut: {
+            /**
+             * Fiscal Period
+             * @enum {string}
+             */
+            fiscal_period: "FY" | "Q1" | "Q2" | "Q3" | "Q4";
+            /** Fiscal Year */
+            fiscal_year: number;
+            /**
+             * Label
+             * @description e.g. FY2024 or Q2 FY2024
+             */
+            label: string;
+            /**
+             * Period End
+             * @description Latest period end among the values shown for this period
+             */
+            period_end: string | null;
         };
         /**
          * Problem
@@ -1323,6 +1549,70 @@ export interface components {
              */
             statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
         };
+        /** StatementCell */
+        StatementCell: {
+            /**
+             * Derivation
+             * @description reported, a derivation code, or ttm_sum_of_four_quarters
+             */
+            derivation: string | null;
+            /**
+             * Fact Ids
+             * @description Normalized facts behind the value; each has a source view
+             */
+            fact_ids: number[];
+            /** Has Warning */
+            has_warning: boolean;
+            /** Is Restated */
+            is_restated: boolean;
+            /** Period End */
+            period_end: string | null;
+            /** Period Start */
+            period_start: string | null;
+            /**
+             * Status
+             * @description ok; unavailable (nothing reported); invalid (conflicting values in one filing); other_currency (reported only in a currency other than the company's reporting currency); not_additive (per-share values have no TTM sum)
+             * @enum {string}
+             */
+            status: "ok" | "unavailable" | "invalid" | "other_currency" | "not_additive";
+            /** Value */
+            value: number | null;
+        };
+        /** StatementRow */
+        StatementRow: {
+            /**
+             * Cells
+             * @description One cell per period, in period order
+             */
+            cells: components["schemas"]["StatementCell"][];
+            line_item: components["schemas"]["LineItemOut"];
+        };
+        /** StatementTable */
+        StatementTable: {
+            /** Cik */
+            cik: string;
+            /**
+             * Currency
+             * @description Reporting currency of the values
+             */
+            currency: string | null;
+            /** Notes */
+            notes: string[];
+            /** Periods */
+            periods: components["schemas"]["PeriodOut"][];
+            /** Rows */
+            rows: components["schemas"]["StatementRow"][];
+            /**
+             * Statement
+             * @enum {string}
+             */
+            statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "annual" | "quarterly" | "ttm";
+        };
         /** UnmappedConcept */
         UnmappedConcept: {
             /** Concept */
@@ -1378,6 +1668,41 @@ export interface components {
             subject_type?: string | null;
             /** Validation Type */
             validation_type: string;
+        };
+        /** MetricInputOut */
+        app__schemas__analytics__MetricInputOut: {
+            /** Fact Ids */
+            fact_ids: number[];
+            /** Fiscal Period */
+            fiscal_period: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Line Item */
+            line_item: string;
+            /** Period End */
+            period_end: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "period" | "period_end" | "opening_balance" | "prior_period";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "used" | "missing" | "invalid" | "other_currency" | "not_reported" | "not_additive";
+            /** Value */
+            value: number | null;
+        };
+        /** MetricInputOut */
+        app__schemas__metrics__MetricInputOut: {
+            basis: components["schemas"]["InputBasis"];
+            /** Display Name */
+            display_name: string;
+            /** Line Item */
+            line_item: string;
+            /** Optional */
+            optional: boolean;
         };
     };
     responses: never;
@@ -1671,6 +1996,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FilingPage"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_company_metrics_api_v1_companies__cik__metrics_get: {
+        parameters: {
+            query?: {
+                view?: "annual" | "quarterly" | "ttm";
+                /** @description Comma-separated metric ids, or 'all' (default) */
+                metrics?: string | null;
+                from_fy?: number | null;
+                to_fy?: number | null;
+            };
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyMetrics"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_statement_api_v1_companies__cik__statements__statement__get: {
+        parameters: {
+            query?: {
+                view?: "annual" | "quarterly" | "ttm";
+                from_fy?: number | null;
+                to_fy?: number | null;
+            };
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+                statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementTable"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    compare_api_v1_comparisons_get: {
+        parameters: {
+            query: {
+                /** @description Comma-separated CIKs, 2 to 6 companies */
+                ciks: string;
+                view?: "annual" | "quarterly" | "ttm";
+                /** @description Metric ids, or 'all' (default) */
+                metrics?: string | null;
+                fiscal_year?: number | null;
+                fiscal_period?: ("FY" | "Q1" | "Q2" | "Q3" | "Q4") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
                 };
             };
             /** @description Resource not found */

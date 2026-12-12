@@ -15,8 +15,8 @@ from app.schemas.metrics import MetricDefinitionList, MetricDefinitionOut
 router = APIRouter(prefix="/metrics", tags=["metrics"])
 
 DEFINITIONS_NOTE = (
-    "Definitions only. FinSight computes metric values once real SEC data is ingested "
-    "(Phase 3); no values are returned by this endpoint."
+    "Definitions only; no values are returned by this endpoint. Values for an ingested "
+    "company are at /api/v1/companies/{cik}/metrics and /api/v1/comparisons."
 )
 
 

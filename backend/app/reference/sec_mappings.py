@@ -23,10 +23,10 @@ from types import MappingProxyType
 from typing import Literal
 
 # Version of the concept-mapping table below.
-MAPPING_VERSION = "2026.12.1"
+MAPPING_VERSION = "2026.12.2"
 # Version of the whole normalization procedure (mappings + period rules + selection policy).
 # Recorded on every normalized fact; re-processing with a new version creates new rows.
-NORMALIZATION_VERSION = "sec-norm-1.0.0"
+NORMALIZATION_VERSION = "sec-norm-1.1.0"
 
 Statement = Literal["income_statement", "balance_sheet", "cash_flow_statement"]
 PeriodType = Literal["duration", "instant"]
@@ -191,6 +191,34 @@ _METRICS: tuple[MetricDefinition, ...] = (
         "currency",
         False,
         "Cash and cash equivalents at carrying value, excluding restricted cash.",
+    ),
+    MetricDefinition(
+        "short_term_investments",
+        "Short-term investments",
+        "balance_sheet",
+        "instant",
+        "currency",
+        False,
+        "Investments classified as current (marketable securities expected to be sold or to "
+        "mature within one year). Used as an optional input of the quick ratio.",
+    ),
+    MetricDefinition(
+        "receivables",
+        "Accounts receivable, net",
+        "balance_sheet",
+        "instant",
+        "currency",
+        False,
+        "Trade accounts receivable due within one year, net of the allowance for credit losses.",
+    ),
+    MetricDefinition(
+        "inventory",
+        "Inventory",
+        "balance_sheet",
+        "instant",
+        "currency",
+        False,
+        "Inventory net of valuation reserves (LIFO reserve and obsolescence).",
     ),
     MetricDefinition(
         "current_assets",
@@ -567,6 +595,61 @@ _MAPPINGS: tuple[ConceptMapping, ...] = (
         "excluded",
         "Cash only, without cash equivalents (common for banks).",
         "Narrower scope; not mapped.",
+    ),
+    # --- short-term investments ---
+    ConceptMapping(
+        "short_term_investments",
+        _GAAP,
+        "ShortTermInvestments",
+        1,
+        "active",
+        "Investments, including marketable securities, classified as current assets.",
+    ),
+    ConceptMapping(
+        "short_term_investments",
+        _GAAP,
+        "MarketableSecuritiesCurrent",
+        2,
+        "active",
+        "Debt and equity securities classified as current assets.",
+        "Used when ShortTermInvestments is not reported for the period.",
+    ),
+    # --- receivables ---
+    ConceptMapping(
+        "receivables",
+        _GAAP,
+        "AccountsReceivableNetCurrent",
+        1,
+        "active",
+        "Amounts due from customers within one year, net of the allowance for credit losses.",
+    ),
+    ConceptMapping(
+        "receivables",
+        _GAAP,
+        "ReceivablesNetCurrent",
+        0,
+        "excluded",
+        "All current receivables, including non-trade receivables, net of allowances.",
+        "Broader than trade receivables; mapping it would overstate the quick ratio "
+        "numerator relative to filers that report trade receivables only.",
+    ),
+    # --- inventory ---
+    ConceptMapping(
+        "inventory",
+        _GAAP,
+        "InventoryNet",
+        1,
+        "active",
+        "Inventory at the lower of cost and net realizable value, net of reserves.",
+    ),
+    ConceptMapping(
+        "inventory",
+        _GAAP,
+        "InventoryGross",
+        0,
+        "excluded",
+        "Inventory before valuation reserves.",
+        "Gross of reserves; not comparable with the carrying amount; not mapped.",
     ),
     # --- assets / liabilities / equity ---
     ConceptMapping(

@@ -12,6 +12,7 @@ const CATEGORY_LABELS: Record<MetricDefinition["category"], string> = {
   profitability: "Profitability",
   liquidity: "Liquidity",
   leverage: "Leverage",
+  efficiency: "Efficiency",
   growth: "Growth",
   cash_flow: "Cash flow",
 };

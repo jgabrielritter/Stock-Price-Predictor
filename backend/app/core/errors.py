@@ -35,6 +35,15 @@ class NotFoundError(FinSightError):
     title = "Resource not found"
 
 
+class InvalidRequestError(FinSightError):
+    """A request that passed schema validation but names something that does not exist,
+    such as an unknown metric id in a comma-separated list."""
+
+    status_code = 422
+    slug = "validation-error"
+    title = "Request validation failed"
+
+
 class DatabaseNotConfiguredError(FinSightError):
     status_code = 503
     slug = "database-not-configured"
