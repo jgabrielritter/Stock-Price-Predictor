@@ -56,7 +56,9 @@ class DataSourceStatus(BaseModel):
     )
     configuration: Literal["complete", "incomplete"]
     configuration_messages: list[str]
-    data_available: bool = Field(description="True only if at least one run has succeeded.")
+    data_available: bool = Field(
+        description="True if at least one run has succeeded or stored records exist for the source."
+    )
     last_run: LastRun | None
     last_successful_run_at: datetime | None
     retrieval_health: Literal["unknown", "ok", "degraded", "failing"] = Field(

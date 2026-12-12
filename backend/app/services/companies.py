@@ -156,9 +156,7 @@ def list_companies(
     }
     order = orders[sort]
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
-    rows = session.execute(
-        query.order_by(*order).offset((page - 1) * page_size).limit(page_size)
-    )
+    rows = session.execute(query.order_by(*order).offset((page - 1) * page_size).limit(page_size))
     return CompanyPage(
         page=page,
         page_size=page_size,
