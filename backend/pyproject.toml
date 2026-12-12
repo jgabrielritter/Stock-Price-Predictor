@@ -1,13 +1,14 @@
 [project]
 name = "finsight-backend"
 version = "0.1.0"
-description = "FinSight API: financial analytics backend (Phase 1 foundation)"
+description = "FinSight API: financial analytics backend (Phase 2 SEC data pipeline)"
 readme = "README.md"
 license = "GPL-3.0-only"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.166.0",
+    "httpx2>=2.18.1",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2",
@@ -16,7 +17,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.6",

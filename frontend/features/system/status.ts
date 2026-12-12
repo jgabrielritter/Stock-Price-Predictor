@@ -44,13 +44,27 @@ export function financialDataStatus(query: QueryLike<{ items: DataSource[] }>): 
   return { tone: "ok", label: `${withData.length} source${withData.length === 1 ? "" : "s"} with data` };
 }
 
-export function ingestionLabel(status: DataSource["status"]["ingestion"]): DisplayStatus {
-  switch (status) {
+/** Ingestion state of a source. A built, enabled source is only "ready" once configured. */
+export function ingestionLabel(status: DataSource["status"]): DisplayStatus {
+  switch (status.ingestion) {
     case "ready":
-      return { tone: "ok", label: "Ingestion ready" };
+      return status.configuration === "complete"
+        ? { tone: "ok", label: "Ingestion ready" }
+        : { tone: "warn", label: "Ingestion needs configuration" };
     case "disabled":
       return { tone: "warn", label: "Ingestion disabled" };
     case "not_implemented":
       return { tone: "planned", label: "Ingestion not built yet" };
   }
+}
+
+const HEALTH: Record<DataSource["status"]["retrieval_health"], DisplayStatus> = {
+  unknown: { tone: "planned", label: "No completed run" },
+  ok: { tone: "ok", label: "Healthy" },
+  degraded: { tone: "warn", label: "Degraded" },
+  failing: { tone: "fail", label: "Failing" },
+};
+
+export function retrievalHealthLabel(health: DataSource["status"]["retrieval_health"]): DisplayStatus {
+  return HEALTH[health];
 }

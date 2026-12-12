@@ -27,7 +27,7 @@ describe("ReadinessLedger", () => {
 
     const data = column("Financial data");
     expect(await within(data).findByText("None ingested yet")).toBeInTheDocument();
-    expect(within(data).getByText("Ingestion not built yet")).toBeInTheDocument();
+    expect(within(data).getByText("Ingestion needs configuration")).toBeInTheDocument();
     expect(await within(data).findByText("None recorded")).toBeInTheDocument();
     expect(within(data).getByText("Not available yet")).toBeInTheDocument();
   });

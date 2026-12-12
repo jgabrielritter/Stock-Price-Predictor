@@ -76,8 +76,24 @@ jobs:
           uv run alembic upgrade head
       - name: Create test database
         run: PGPASSWORD=ci-only-password psql -h localhost -U finsight -d finsight -c "CREATE DATABASE finsight_test"
-      - name: Pytest
+      - name: Pytest (SEC tests use SYNTHETIC fixtures; no SEC request is made)
         run: uv run pytest
+      - name: SEC fixtures match their generator
+        run: |
+          uv run python tests/fixtures/sec/generate_fixtures.py
+          git diff --exit-code -- tests/fixtures/sec
+      - name: SEC CLI refuses to run without a contact address
+        env:
+          SEC_USER_AGENT: ""
+        run: |
+          set +e
+          uv run python -m app.cli sec ingest --cik 320193
+          code=$?
+          set -e
+          echo "exit code: ${code}"
+          test "${code}" = "3"
+      - name: SEC CLI status reads the database
+        run: uv run python -m app.cli sec status --json
 
   frontend:
     name: Frontend (lint, types, unit tests, build)
@@ -161,6 +177,8 @@ jobs:
           echo
           curl -fsS http://localhost:8000/api/v1/health/database | grep -q '"status":"healthy"'
           curl -fsS http://localhost:8000/api/v1/pipeline/runs | grep -q '"total":0'
+          curl -fsS http://localhost:8000/api/v1/companies | grep -q '"total":0'
+          curl -fsS http://localhost:8000/api/v1/reference/sec-mappings | grep -q '"mapping_version"'
           curl -fsS http://localhost:3000/ > /dev/null
       - name: Install Playwright browser
         working-directory: frontend

@@ -3,7 +3,13 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { vi } from "vitest";
 
-import type { ApiHealth, DatabaseHealth, DataSource, IngestionRunPage } from "@/lib/api/client";
+import type {
+  ApiHealth,
+  DatabaseHealth,
+  DataSource,
+  IngestionRun,
+  IngestionRunPage,
+} from "@/lib/api/client";
 
 export function renderWithClient(ui: ReactElement) {
   const client = new QueryClient({
@@ -94,14 +100,104 @@ export const secSource: DataSource = {
   created_at: "2026-12-09T12:00:00Z",
   updated_at: "2026-12-09T12:00:00Z",
   status: {
-    ingestion: "not_implemented",
+    ingestion: "ready",
     configuration: "incomplete",
     configuration_messages: ["SEC_USER_AGENT: Not set."],
     data_available: false,
     last_run: null,
     last_successful_run_at: null,
+    retrieval_health: "unknown",
+    retrieval_health_reason: "No ingestion run has completed yet.",
+    last_attempted_retrieval_at: null,
+    last_successful_retrieval_at: null,
+    record_counts: {
+      companies: 0,
+      filings: 0,
+      raw_facts: 0,
+      normalized_facts: 0,
+      ticker_map_entries: 0,
+    },
+    open_validation_issues: { failed: 0, warning: 0, companies_affected: 0 },
+    freshness: null,
+    recent_errors: [],
   },
 };
+
+/** After a partial run over SYNTHETIC fixtures: counts are test values, not SEC data. */
+export const secSourceIngested: DataSource = {
+  ...secSource,
+  enabled: true,
+  status: {
+    ...secSource.status,
+    configuration: "complete",
+    configuration_messages: [],
+    data_available: true,
+    last_run: {
+      id: 7,
+      status: "partial",
+      started_at: "2026-12-01T10:00:00Z",
+      completed_at: "2026-12-01T10:05:00Z",
+    },
+    last_successful_run_at: null,
+    retrieval_health: "degraded",
+    retrieval_health_reason: "The latest completed run was partial.",
+    last_attempted_retrieval_at: "2026-12-01T10:04:00Z",
+    last_successful_retrieval_at: "2026-12-01T10:04:00Z",
+    record_counts: {
+      companies: 3,
+      filings: 12,
+      raw_facts: 52,
+      normalized_facts: 61,
+      ticker_map_entries: 4,
+    },
+    open_validation_issues: { failed: 2, warning: 5, companies_affected: 2 },
+    freshness: {
+      max_age_days: 7,
+      stale_companies: 0,
+      companies_without_facts: 1,
+      newest_facts_retrieved_at: "2026-12-01T10:04:00Z",
+      oldest_facts_retrieved_at: "2026-12-01T10:03:00Z",
+      latest_period_end: "2024-09-28",
+    },
+    recent_errors: [
+      {
+        run_id: 7,
+        status: "partial",
+        completed_at: "2026-12-01T10:05:00Z",
+        error_summary: "9990000003: SEC has no companyfacts (XBRL financial data) for this CIK (HTTP 404).",
+      },
+    ],
+  },
+};
+
+/** An ingestion run with every Phase 2 counter; override fields per test. */
+export function makeRun(overrides: Partial<IngestionRun> = {}): IngestionRun {
+  return {
+    id: 7,
+    data_source_id: 1,
+    data_source_code: "sec_edgar",
+    run_type: "company_ingest",
+    status: "partial",
+    started_at: "2026-12-01T10:00:00Z",
+    completed_at: "2026-12-01T10:05:00Z",
+    duration_seconds: 300,
+    records_processed: 1200,
+    records_failed: 3,
+    error_summary: null,
+    execution_metadata: {},
+    companies_processed: 3,
+    companies_failed: 0,
+    filings_processed: 12,
+    raw_facts_retrieved: 53,
+    raw_facts_inserted: 52,
+    normalized_facts_created: 61,
+    records_skipped: 1,
+    validation_warnings: 5,
+    validation_failures: 2,
+    api_requests: 6,
+    ...overrides,
+  };
+}
 
 export const emptyRuns: IngestionRunPage = { page: 1, page_size: 20, total: 0, items: [] };
 

@@ -2,5 +2,29 @@
 
 from app.models.data_source import DataSource
 from app.models.ingestion import IngestionRun, ValidationResult
+from app.models.sec import (
+    Company,
+    CompanyIdentifier,
+    NormalizedFact,
+    NormalizedFactSource,
+    SecFiling,
+    SecRawFact,
+    SecSourceDocument,
+    SecTickerMapEntry,
+    XbrlConcept,
+)
 
-__all__ = ["DataSource", "IngestionRun", "ValidationResult"]
+__all__ = [
+    "Company",
+    "CompanyIdentifier",
+    "DataSource",
+    "IngestionRun",
+    "NormalizedFact",
+    "NormalizedFactSource",
+    "SecFiling",
+    "SecRawFact",
+    "SecSourceDocument",
+    "SecTickerMapEntry",
+    "ValidationResult",
+    "XbrlConcept",
+]

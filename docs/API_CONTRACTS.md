@@ -104,18 +104,25 @@ The `MetricResult` contract that calculators will return from Phase 3 already ex
 
 ### 2.3 Data sources and pipeline
 
-`GET /data-sources` returns rows from the `data_sources` table. The migration registers one: `sec_edgar`, with `enabled: false`. Each item has `status`, which the API computes and never stores:
+`GET /data-sources` returns rows from the `data_sources` table. The migrations register one: `sec_edgar` (enabled since Phase 2). Each item has `status`, which the API computes on every request and never stores:
 
 | Field | Values | Meaning |
 |---|---|---|
-| `ingestion` | `not_implemented` · `disabled` · `ready` | Whether ingestion code exists for this source and the source is enabled. In Phase 1 every source is `not_implemented`. |
+| `ingestion` | `not_implemented` · `disabled` · `ready` | Whether ingestion code exists for this source and the source is enabled. Since Phase 2, `sec_edgar` is `ready`. The web app shows **Ingestion needs configuration** while `configuration` is `incomplete`. |
 | `configuration` | `complete` · `incomplete` | Whether the settings this source needs are present and valid. `configuration_messages[]` says what is missing. |
-| `data_available` | boolean | `true` only after at least one `succeeded` run |
+| `data_available` | boolean | `true` once a run has succeeded or stored records (raw facts) exist |
+| `retrieval_health`, `retrieval_health_reason` | `unknown` · `ok` · `degraded` · `failing`, text | From the latest **completed** run only: `succeeded` → `ok`, `partial` → `degraded`, `failed` → `failing`, none → `unknown` |
+| `last_attempted_retrieval_at` | timestamp or `null` | Start of the latest run that made SEC requests |
+| `last_successful_retrieval_at` | timestamp or `null` | Latest time an SEC document was stored |
+| `record_counts` | `{companies, filings, raw_facts, normalized_facts, ticker_map_entries}` or `null` | Stored rows. SEC only; `null` for sources without tables |
+| `open_validation_issues` | `{failed, warning, companies_affected}` or `null` | Non-passing results from each company's latest run |
+| `freshness` | `{latest_period_end, oldest_facts_retrieved_at, newest_facts_retrieved_at, stale_companies, companies_without_facts, max_age_days}` or `null` | `stale_companies` counts facts older than `SEC_FACTS_MAX_AGE_DAYS`; companies with no facts at all are counted separately |
+| `recent_errors` | `[{run_id, status, completed_at, error_summary}]` | Up to five recent runs with an error summary |
 | `last_run`, `last_successful_run_at` | object / timestamp, or `null` | From `ingestion_runs` |
 
 `configuration` is reference metadata: endpoints, documentation and policy URLs, the provider's rate limit, licence summary, attribution and `redistribution_allowed`. Keys that look like credentials (containing `secret`, `password`, `token`, `api_key`, `credential` or `private_key`, at any depth) are rejected by the model; secrets belong in the environment only.
 
-`GET /pipeline/runs` returns `{ items, page, page_size, total }`. In Phase 1 nothing writes runs, so on a fresh database the response is `total: 0` with empty `items`. The API has no endpoint that creates runs, and none is seeded. `GET /pipeline/runs/{id}` adds `validation_results[]` (`validation_type`, `status` ∈ `passed`·`warning`·`failed`, `affected_records`, `message`, `details`).
+`GET /pipeline/runs` returns `{ items, page, page_size, total }`. Only ingestion jobs (the SEC CLI) write runs; on a fresh database the response is `total: 0` with empty `items`. The API has no endpoint that creates runs, and none is seeded. Since Phase 2 each run also has `run_type`, `duration_seconds` (null while running) and the counters `companies_processed`, `companies_failed`, `filings_processed`, `raw_facts_retrieved`, `raw_facts_inserted`, `normalized_facts_created`, `records_skipped`, `validation_warnings`, `validation_failures` and `api_requests` (see [DATA_DICTIONARY.md](DATA_DICTIONARY.md#ingestion_runs--implemented-phase-1-written-by-the-sec-pipeline-since-phase-2)). `GET /pipeline/runs/{id}` adds `validation_results[]` (`validation_type`, `status` ∈ `passed`·`warning`·`failed`, `affected_records`, `message`, `details`, and since Phase 2 `cik` and `subject_type`).
 
 ### 2.4 Shared value objects (Phase 3 onward)
 
@@ -158,22 +165,37 @@ The `MetricResult` contract that calculators will return from Phase 3 already ex
 { "data_source": "sec_edgar", "retrieved_at": "2026-12-08T06:00:12Z", "latest_period_end": "2025-09-27", "is_stale": false }
 ```
 
-## 3. Phase 2 additions (data pipeline)
+## 3. Phase 2 endpoints (implemented)
 
-`/data-sources` and `/pipeline/runs` already exist (section 2). Phase 2 fills them with real runs and validation results and adds per-source freshness and open validation issues by severity to each source's `status`.
+All read-only. They serve only what ingestion runs have stored; with no ingested company the lists are empty. Path parameter `cik` accepts 1–10 digits with an optional `CIK` prefix and is zero-padded (`320193` → `0000320193`). Other input gives `422`, and an unregistered CIK gives `404`, both as problem documents. Page sizes are capped at 200.
 
-Ingestion is triggered by the CLI (`finsight ingest sec --cik …`), not over HTTP, in Phases 2–3. An authenticated admin endpoint may come later.
+| Method | Path | Query | Returns |
+|---|---|---|---|
+| GET | `/companies` | `q` (name, current or former ticker or name, or CIK; 1–100 chars), `sort` ∈ `name`·`cik`·`latest_filing_date`·`last_ingested`, `page`, `page_size` (default 50) | `CompanyPage`: `{page, page_size, total, items: CompanySummary[]}` with tickers, SIC, fiscal year end, filing and normalized-fact counts, latest filing and period end, last ingestion status |
+| GET | `/companies/{cik}` | — | `CompanyProfile`: summary plus entity type, state of incorporation, taxonomies, identifier history, latest filings, per-statement availability (`metrics_available`, `metrics_missing`, observation count, latest period end), `freshness` and the EDGAR company URL |
+| GET | `/companies/{cik}/filings` | `form`, `filed_from`, `filed_to`, `report_from`, `report_to`, `page`, `page_size` | `FilingPage`, newest first. Each filing has its archive URL, amendment flag, `record_source` and the number of raw facts it supplied |
+| GET | `/companies/{cik}/facts` | `metric`, `statement`, `fiscal_year`, `fiscal_period`, `frequency`, `filed_from`, `filed_to`, `period_end_from`, `period_end_to`, `page`, `page_size` (default 100) | `FactPage` of `NormalizedFactOut`, current normalization version only. `value` is unrounded, and null only when `validation_status` is `invalid`. Each fact carries derivation, concept, restatement flags, validation messages and its source filing |
+| GET | `/companies/{cik}/facts/{fact_id}/source` | — | `FactLineage`: the normalized fact, the selection policy, derivation details, the first reported value, and `lineage[]` of `{role, raw_fact, filing}`. Each raw fact is exactly as published, with its source document (URL, SHA-256, retrieval times). Also returns earlier normalization versions and the attribution. `404` if the fact belongs to another company |
+| GET | `/companies/{cik}/data-quality` | — | `DataQualityReport`: raw (mapped and unmapped), normalized and valid/warning/invalid counts, `completeness`, per-metric availability, `missing_metrics`, unmapped and excluded concepts with reasons, validation results of the latest run, freshness and explanatory notes |
+| GET | `/reference/sec-mappings` | — | `MappingRegistry`: mapping and normalization versions, metric definitions, and every concept mapping with priority, status and accounting meaning. Needs no database |
 
-## 4. Phase 3 endpoints (company analytics)
+`Freshness` (on profiles and data-quality reports):
+```json
+{ "data_source": "sec_edgar", "metadata_retrieved_at": "…", "facts_retrieved_at": "…",
+  "latest_filing_date": "…", "latest_period_end": "…", "is_stale": false }
+```
+`is_stale` is true only when facts were retrieved more than `SEC_FACTS_MAX_AGE_DAYS` ago. A company with no facts has `facts_retrieved_at: null` and `is_stale: false`.
+
+Ingestion is triggered by the CLI (`python -m app.cli sec …`, see [SEC_INGESTION.md §3](SEC_INGESTION.md#3-command-line-interface)), not over HTTP. An authenticated admin endpoint may come later.
+
+## 4. Phase 3 endpoints (company analytics, planned)
+
+Company search, profiles, filings, facts and lineage were delivered in Phase 2 (section 3). Phase 3 adds statement views, ratios and comparisons built on `normalized_facts`.
 
 | Method | Path | Query | Purpose |
 |---|---|---|---|
-| GET | `/companies` | `q` (name, ticker or CIK; min 1 char), `sic`, `page`, `page_size` | Search |
-| GET | `/companies/{cik}` | — | Profile: name, tickers, SIC, fiscal year end, taxonomy, latest filings, freshness |
-| GET | `/companies/{cik}/filings` | `form`, `page` | Filing index |
 | GET | `/companies/{cik}/statements/{statement}` | `statement` ∈ `income`·`balance`·`cash_flow`; `period` ∈ `annual`·`quarterly`·`ttm`; `from_fy`, `to_fy` | `{ "line_items": [...definitions], "periods": [...], "values": FinancialValue[][] }`. Cells with no data are present, with `status: "unavailable"`. |
 | GET | `/companies/{cik}/metrics` | `metrics` (comma list or `all`), `period`, `from_fy`, `to_fy` | `MetricResult[]` per period |
-| GET | `/companies/{cik}/values/{line_item}/lineage` | `period_end`, `period_type` | Raw facts and filings behind one value, including restatement history |
 | GET | `/comparisons` | `ciks` (2–6), `metrics`, `period`, `fiscal_year` | Side-by-side `MetricResult`s with per-company period ends and an `alignment_warnings[]` list |
 
 ## 5. Later phases (shapes to be finalized in their phase)

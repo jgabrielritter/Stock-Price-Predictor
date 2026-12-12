@@ -19,7 +19,8 @@ REPO_ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
 _PLACEHOLDER_DOMAINS = re.compile(
-    r"@([A-Za-z0-9-]+\.)*(example\.(com|org|net)|[A-Za-z0-9-]+\.example|your-domain\.[A-Za-z.]+)$",
+    r"@([A-Za-z0-9-]+\.)*(example\.(com|org|net)|[A-Za-z0-9-]+\.example"
+    r"|your-(own-)?domain\.[A-Za-z.]+)$",
     re.IGNORECASE,
 )
 
@@ -54,6 +55,11 @@ class Settings(BaseSettings):
 
     sec_user_agent: str | None = None
     sec_max_requests_per_second: float = Field(default=5, gt=0, le=10)
+    sec_request_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    sec_max_retries: int = Field(default=4, ge=0, le=10)
+    # Days after which a company's companyfacts are re-fetched even when its submissions show
+    # no new filings (SEC can republish companyfacts without a new filing).
+    sec_facts_max_age_days: int = Field(default=7, ge=1, le=365)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -82,7 +88,7 @@ class Settings(BaseSettings):
         The SEC fair-access policy requires a User-Agent that identifies the requester with a
         real contact. FinSight never invents one, so placeholders are rejected.
         """
-        required_for = "SEC EDGAR ingestion (Phase 2)"
+        required_for = "SEC EDGAR ingestion"
         value = self.sec_user_agent
         if value is None:
             return ConfigurationIssue(

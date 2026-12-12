@@ -17,6 +17,14 @@ EXPECTED_PATHS = {
     "/api/v1/data-sources",
     "/api/v1/pipeline/runs",
     "/api/v1/pipeline/runs/{run_id}",
+    # Phase 2
+    "/api/v1/companies",
+    "/api/v1/companies/{cik}",
+    "/api/v1/companies/{cik}/filings",
+    "/api/v1/companies/{cik}/facts",
+    "/api/v1/companies/{cik}/facts/{fact_id}/source",
+    "/api/v1/companies/{cik}/data-quality",
+    "/api/v1/reference/sec-mappings",
 }
 
 
@@ -25,7 +33,7 @@ def test_app_starts_without_any_database() -> None:
         assert client.get("/api/v1/health").status_code == 200
 
 
-def test_openapi_documents_exactly_the_phase_1_endpoints() -> None:
+def test_openapi_documents_exactly_the_implemented_endpoints() -> None:
     with TestClient(create_app(make_settings())) as client:
         document = client.get("/api/v1/openapi.json").json()
         assert client.get("/api/v1/docs").status_code == 200

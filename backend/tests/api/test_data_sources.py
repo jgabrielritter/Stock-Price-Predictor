@@ -8,16 +8,53 @@ def _sec(client) -> dict[str, Any]:
     return next(item for item in items if item["code"] == "sec_edgar")
 
 
-def test_sec_edgar_is_registered_but_not_implemented(client) -> None:
+def test_sec_edgar_is_implemented_and_reports_no_data_before_any_run(client) -> None:
     response = client.get("/api/v1/data-sources")
     assert response.status_code == 200
     sec = _sec(client)
     assert sec["source_type"] == "regulatory_filings"
-    assert sec["enabled"] is False
-    assert sec["status"]["ingestion"] == "not_implemented"
+    assert sec["enabled"] is True
+    assert sec["status"]["ingestion"] == "ready"
     assert sec["status"]["data_available"] is False
     assert sec["status"]["last_run"] is None
+    # Health is not inferred from the API being reachable.
+    assert sec["status"]["retrieval_health"] == "unknown"
+    assert sec["status"]["last_successful_retrieval_at"] is None
+    assert sec["status"]["record_counts"] == {
+        "companies": 0,
+        "filings": 0,
+        "raw_facts": 0,
+        "normalized_facts": 0,
+        "ticker_map_entries": 0,
+    }
+    assert sec["status"]["recent_errors"] == []
     assert sec["configuration"]["required_settings"] == ["SEC_USER_AGENT"]
+
+
+def test_disabled_source_reports_disabled(client, db) -> None:
+    from sqlalchemy import text
+
+    with db.begin() as connection:
+        connection.execute(text("UPDATE data_sources SET enabled = false"))
+    assert _sec(client)["status"]["ingestion"] == "disabled"
+
+
+def test_failed_and_partial_runs_drive_health_and_recent_errors(client, db) -> None:
+    insert_run(db, status="failed", error_summary="boom", api_requests=3)
+    status = _sec(client)["status"]
+    assert status["retrieval_health"] == "failing"
+    assert status["recent_errors"][0]["error_summary"] == "boom"
+    assert status["last_attempted_retrieval_at"] is not None
+    insert_run(
+        db,
+        status="partial",
+        error_summary="one company failed",
+        started_at="2026-03-01T00:00:00Z",
+        completed_at="2026-03-01T00:01:00Z",
+    )
+    status = _sec(client)["status"]
+    assert status["retrieval_health"] == "degraded"
+    assert [e["status"] for e in status["recent_errors"]] == ["partial", "failed"]
 
 
 def test_sec_configuration_incomplete_without_contact(client) -> None:

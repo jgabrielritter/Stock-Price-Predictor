@@ -1,4 +1,4 @@
-"""Ingestion run history. Read-only in Phase 1: runs are only ever written by ingestion jobs."""
+"""Ingestion run history. Read-only: runs are only ever written by ingestion jobs (the CLI)."""
 
 from __future__ import annotations
 
@@ -28,6 +28,22 @@ def _run_out(run: IngestionRun) -> IngestionRunOut:
         records_failed=run.records_failed,
         error_summary=run.error_summary,
         execution_metadata=run.execution_metadata,
+        run_type=run.run_type,
+        duration_seconds=(
+            round((run.completed_at - run.started_at).total_seconds(), 3)
+            if run.completed_at
+            else None
+        ),
+        companies_processed=run.companies_processed,
+        companies_failed=run.companies_failed,
+        filings_processed=run.filings_processed,
+        raw_facts_retrieved=run.raw_facts_retrieved,
+        raw_facts_inserted=run.raw_facts_inserted,
+        normalized_facts_created=run.normalized_facts_created,
+        records_skipped=run.records_skipped,
+        validation_warnings=run.validation_warnings,
+        validation_failures=run.validation_failures,
+        api_requests=run.api_requests,
     )
 
 
@@ -81,6 +97,8 @@ def get_run(session: Session, run_id: int) -> IngestionRunDetail:
                 message=result.message,
                 details=result.details,
                 created_at=result.created_at,
+                cik=result.cik,
+                subject_type=result.subject_type,
             )
             for result in run.validation_results
         ],

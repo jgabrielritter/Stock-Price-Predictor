@@ -68,14 +68,26 @@ def engine(migrated_database: str) -> Iterator[Engine]:
     eng.dispose()
 
 
+# Every table written by ingestion. data_sources reference rows are kept.
+INGESTION_TABLES = (
+    "normalized_fact_sources, normalized_facts, sec_raw_facts, xbrl_concepts, sec_filings, "
+    "company_identifiers, sec_ticker_map, sec_source_documents, companies, "
+    "validation_results, ingestion_runs"
+)
+
+
+def reset_ingestion_tables(engine: Engine) -> None:
+    with engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE {INGESTION_TABLES} RESTART IDENTITY"))
+        connection.execute(text("UPDATE data_sources SET enabled = true WHERE code = 'sec_edgar'"))
+
+
 @pytest.fixture
 def db(engine: Engine) -> Iterator[Engine]:
     """A migrated database with no ingestion history (data_sources reference rows are kept)."""
-    with engine.begin() as connection:
-        connection.execute(text("TRUNCATE ingestion_runs, validation_results RESTART IDENTITY"))
+    reset_ingestion_tables(engine)
     yield engine
-    with engine.begin() as connection:
-        connection.execute(text("TRUNCATE ingestion_runs, validation_results RESTART IDENTITY"))
+    reset_ingestion_tables(engine)
 
 
 ClientFactory = Callable[..., TestClient]
@@ -123,6 +135,7 @@ def insert_run(engine: Engine, **values: Any) -> int:
         "records_failed": 0,
         "error_summary": None,
         "execution_metadata": "{}",
+        "api_requests": 0,
     }
     row.update(values)
     with engine.begin() as connection:
@@ -133,10 +146,11 @@ def insert_run(engine: Engine, **values: Any) -> int:
             connection.execute(
                 text(
                     "INSERT INTO ingestion_runs (data_source_id, status, started_at, completed_at,"
-                    " records_processed, records_failed, error_summary, execution_metadata)"
+                    " records_processed, records_failed, error_summary, execution_metadata,"
+                    " api_requests)"
                     " VALUES (:source_id, :status, :started_at, :completed_at,"
                     " :records_processed, :records_failed, :error_summary,"
-                    " CAST(:execution_metadata AS jsonb)) RETURNING id"
+                    " CAST(:execution_metadata AS jsonb), :api_requests) RETURNING id"
                 ),
                 {"source_id": source_id, **row},
             ).scalar_one()

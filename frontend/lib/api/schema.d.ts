@@ -4,6 +4,108 @@
  */
 
 export interface paths {
+    "/api/v1/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search registered companies by name, ticker (current or historical) or CIK */
+        get: operations["list_companies_api_v1_companies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company profile, identifiers, latest filings and data availability */
+        get: operations["get_company_api_v1_companies__cik__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}/data-quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Validation results, unmapped concepts, missing metrics and completeness */
+        get: operations["get_data_quality_api_v1_companies__cik__data_quality_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Normalized financial observations (current normalization version) */
+        get: operations["list_facts_api_v1_companies__cik__facts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}/facts/{fact_id}/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Original SEC facts, filings and derivation behind one normalized value */
+        get: operations["get_fact_source_api_v1_companies__cik__facts__fact_id__source_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{cik}/filings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filings of a company, newest first */
+        get: operations["list_filings_api_v1_companies__cik__filings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/data-sources": {
         parameters: {
             query?: never;
@@ -123,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reference/sec-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each */
+        get: operations["get_sec_mappings_api_v1_reference_sec_mappings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -156,6 +275,136 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** CompanyPage */
+        CompanyPage: {
+            /** Items */
+            items: components["schemas"]["CompanySummary"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** CompanyProfile */
+        CompanyProfile: {
+            /**
+             * Cik
+             * @description 10-digit zero-padded SEC Central Index Key
+             */
+            cik: string;
+            /** Entity Metadata */
+            entity_metadata: {
+                [key: string]: unknown;
+            };
+            /** Entity Type */
+            entity_type: string | null;
+            /** Exchanges */
+            exchanges: (string | null)[];
+            /** Facts Retrieved At */
+            facts_retrieved_at: string | null;
+            /** Filing Count */
+            filing_count: number;
+            /**
+             * Fiscal Year End
+             * @description MMDD
+             */
+            fiscal_year_end: string | null;
+            freshness: components["schemas"]["Freshness"];
+            /** Identifiers */
+            identifiers: components["schemas"]["IdentifierOut"][];
+            /** Last Ingestion Status */
+            last_ingestion_status: ("succeeded" | "partial" | "failed") | null;
+            /** Last Successful Ingestion At */
+            last_successful_ingestion_at: string | null;
+            /** Latest Filing Date */
+            latest_filing_date: string | null;
+            /** Latest Filings */
+            latest_filings: components["schemas"]["FilingOut"][];
+            /** Latest Period End */
+            latest_period_end: string | null;
+            /** Metadata Retrieved At */
+            metadata_retrieved_at: string | null;
+            /** Name */
+            name: string;
+            /** Normalization Version */
+            normalization_version: string | null;
+            /** Normalized Fact Count */
+            normalized_fact_count: number;
+            /** Reporting Taxonomies */
+            reporting_taxonomies: string[] | null;
+            /** Sec Company Url */
+            sec_company_url: string;
+            /** Sic Code */
+            sic_code: string | null;
+            /** Sic Description */
+            sic_description: string | null;
+            /** State Of Incorporation */
+            state_of_incorporation: string | null;
+            /** Statements */
+            statements: components["schemas"]["StatementAvailability"][];
+            /** Tickers */
+            tickers: string[];
+        };
+        /** CompanySummary */
+        CompanySummary: {
+            /**
+             * Cik
+             * @description 10-digit zero-padded SEC Central Index Key
+             */
+            cik: string;
+            /** Exchanges */
+            exchanges: (string | null)[];
+            /** Facts Retrieved At */
+            facts_retrieved_at: string | null;
+            /** Filing Count */
+            filing_count: number;
+            /**
+             * Fiscal Year End
+             * @description MMDD
+             */
+            fiscal_year_end: string | null;
+            /** Last Ingestion Status */
+            last_ingestion_status: ("succeeded" | "partial" | "failed") | null;
+            /** Last Successful Ingestion At */
+            last_successful_ingestion_at: string | null;
+            /** Latest Filing Date */
+            latest_filing_date: string | null;
+            /** Latest Period End */
+            latest_period_end: string | null;
+            /** Name */
+            name: string;
+            /** Normalized Fact Count */
+            normalized_fact_count: number;
+            /** Sic Code */
+            sic_code: string | null;
+            /** Sic Description */
+            sic_description: string | null;
+            /** Tickers */
+            tickers: string[];
+        };
+        /** ConceptMappingOut */
+        ConceptMappingOut: {
+            /** Accounting Meaning */
+            accounting_meaning: string;
+            /** Applicability Notes */
+            applicability_notes: string;
+            /** Concept */
+            concept: string;
+            /** Mapping Version */
+            mapping_version: string;
+            /** Metric */
+            metric: string;
+            /** Priority */
+            priority: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "excluded";
+            /** Taxonomy */
+            taxonomy: string;
+        };
         /** ConfigurationIssueOut */
         ConfigurationIssueOut: {
             /** Message */
@@ -182,6 +431,52 @@ export interface components {
              * @enum {string}
              */
             status: "complete" | "incomplete";
+        };
+        /** DataQualityReport */
+        DataQualityReport: {
+            /** Cik */
+            cik: string;
+            /**
+             * Completeness
+             * @description Share of standardized metrics with at least one observation (0-1); null when no facts were ingested.
+             */
+            completeness: number | null;
+            freshness: components["schemas"]["Freshness"];
+            /** Latest Run Id */
+            latest_run_id: number | null;
+            /** Mapped Raw Fact Count */
+            mapped_raw_fact_count: number;
+            /** Mapping Version */
+            mapping_version: string;
+            /** Metrics */
+            metrics: components["schemas"]["MetricAvailability"][];
+            /** Missing Metrics */
+            missing_metrics: string[];
+            /** Normalization Version */
+            normalization_version: string;
+            /** Normalized Fact Count */
+            normalized_fact_count: number;
+            /** Notes */
+            notes: string[];
+            /**
+             * Observation Status
+             * @description valid / warning / invalid counts
+             */
+            observation_status: {
+                [key: string]: number;
+            };
+            /** Raw Fact Count */
+            raw_fact_count: number;
+            /** Statements */
+            statements: components["schemas"]["StatementAvailability"][];
+            /** Unmapped Concept Total */
+            unmapped_concept_total: number;
+            /** Unmapped Concepts */
+            unmapped_concepts: components["schemas"]["UnmappedConcept"][];
+            /** Unmapped Raw Fact Count */
+            unmapped_raw_fact_count: number;
+            /** Validation Results */
+            validation_results: components["schemas"]["ValidationResultOut"][];
         };
         /** DataSourceList */
         DataSourceList: {
@@ -232,18 +527,42 @@ export interface components {
             configuration_messages: string[];
             /**
              * Data Available
-             * @description True only if at least one run has succeeded.
+             * @description True if at least one run has succeeded or stored records exist for the source.
              */
             data_available: boolean;
+            freshness: components["schemas"]["SourceFreshness"] | null;
             /**
              * Ingestion
              * @description not_implemented: no ingestion job exists yet in this build. disabled: a job exists but the source is switched off. ready: a job exists and the source is enabled.
              * @enum {string}
              */
             ingestion: "not_implemented" | "disabled" | "ready";
+            /**
+             * Last Attempted Retrieval At
+             * @description Start of the latest run that contacted the provider
+             */
+            last_attempted_retrieval_at: string | null;
             last_run: components["schemas"]["LastRun"] | null;
+            /**
+             * Last Successful Retrieval At
+             * @description Latest time a provider document was retrieved successfully
+             */
+            last_successful_retrieval_at: string | null;
             /** Last Successful Run At */
             last_successful_run_at: string | null;
+            open_validation_issues: components["schemas"]["OpenValidationIssues"] | null;
+            /** Recent Errors */
+            recent_errors: components["schemas"]["RunError"][];
+            /** @description Stored records; null for sources without stored data tables */
+            record_counts: components["schemas"]["RecordCounts"] | null;
+            /**
+             * Retrieval Health
+             * @description From the latest completed run only: unknown (no completed run), ok (succeeded), degraded (partial), failing (failed). Reaching the FinSight API says nothing about the provider.
+             * @enum {string}
+             */
+            retrieval_health: "unknown" | "ok" | "degraded" | "failing";
+            /** Retrieval Health Reason */
+            retrieval_health_reason: string;
         };
         /** DatabaseConnectivity */
         DatabaseConnectivity: {
@@ -281,26 +600,203 @@ export interface components {
              */
             status: "healthy" | "not_configured" | "unavailable" | "migrations_pending" | "schema_mismatch";
         };
+        /** FactLineage */
+        FactLineage: {
+            /** Attribution */
+            attribution: string;
+            /** Derivation Details */
+            derivation_details: {
+                [key: string]: unknown;
+            };
+            fact: components["schemas"]["NormalizedFactOut"];
+            /** First Reported Accession */
+            first_reported_accession: string | null;
+            /** First Reported Value */
+            first_reported_value: number | null;
+            /** Lineage */
+            lineage: components["schemas"]["LineageEntry"][];
+            /** Normalization History */
+            normalization_history: components["schemas"]["NormalizationHistoryEntry"][];
+            /** Selection Policy */
+            selection_policy: string;
+        };
+        /** FactPage */
+        FactPage: {
+            /** Items */
+            items: components["schemas"]["NormalizedFactOut"][];
+            /** Normalization Version */
+            normalization_version: string;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** FactSourceRef */
+        FactSourceRef: {
+            /** Accession Number */
+            accession_number: string | null;
+            /** Filed Date */
+            filed_date: string | null;
+            /** Filing Url */
+            filing_url: string | null;
+            /** Form */
+            form: string | null;
+        };
+        /** FilingOut */
+        FilingOut: {
+            /** Acceptance Datetime */
+            acceptance_datetime: string | null;
+            /** Accession Number */
+            accession_number: string;
+            /** Archive Url */
+            archive_url: string;
+            /**
+             * Filing Date
+             * Format: date
+             */
+            filing_date: string;
+            /** Form */
+            form: string;
+            /** Id */
+            id: number;
+            /** Is Amendment */
+            is_amendment: boolean;
+            /** Is Inline Xbrl */
+            is_inline_xbrl: boolean | null;
+            /** Is Xbrl */
+            is_xbrl: boolean | null;
+            /** Primary Document */
+            primary_document: string | null;
+            /** Primary Document Description */
+            primary_document_description: string | null;
+            /** Raw Fact Count */
+            raw_fact_count: number;
+            /**
+             * Record Source
+             * @description submissions: listed in the company's submissions. companyfacts: an older filing known only from facts that cite it (form and filing date only).
+             * @enum {string}
+             */
+            record_source: "submissions" | "companyfacts";
+            /** Report Date */
+            report_date: string | null;
+        };
+        /** FilingPage */
+        FilingPage: {
+            /** Items */
+            items: components["schemas"]["FilingOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Freshness */
+        Freshness: {
+            /**
+             * Data Source
+             * @default sec_edgar
+             * @constant
+             */
+            data_source: "sec_edgar";
+            /** Facts Retrieved At */
+            facts_retrieved_at: string | null;
+            /**
+             * Is Stale
+             * @description True when facts were retrieved more than SEC_FACTS_MAX_AGE_DAYS ago. False when no facts were ever retrieved: see facts_retrieved_at.
+             */
+            is_stale: boolean;
+            /** Latest Filing Date */
+            latest_filing_date: string | null;
+            /** Latest Period End */
+            latest_period_end: string | null;
+            /** Metadata Retrieved At */
+            metadata_retrieved_at: string | null;
+        };
+        /** IdentifierOut */
+        IdentifierOut: {
+            /** Exchange */
+            exchange: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Identifier Type
+             * @enum {string}
+             */
+            identifier_type: "ticker" | "name";
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Source */
+            source: string;
+            /** Valid From */
+            valid_from: string | null;
+            /** Valid To */
+            valid_to: string | null;
+            /** Value */
+            value: string;
+        };
         /** IngestionRunDetail */
         IngestionRunDetail: {
+            /** Api Requests */
+            api_requests: number;
+            /** Companies Failed */
+            companies_failed: number;
+            /** Companies Processed */
+            companies_processed: number;
             /** Completed At */
             completed_at: string | null;
             /** Data Source Code */
             data_source_code: string;
             /** Data Source Id */
             data_source_id: number;
+            /**
+             * Duration Seconds
+             * @description null while the run is in progress
+             */
+            duration_seconds: number | null;
             /** Error Summary */
             error_summary: string | null;
             /** Execution Metadata */
             execution_metadata: {
                 [key: string]: unknown;
             };
+            /** Filings Processed */
+            filings_processed: number;
             /** Id */
             id: number;
+            /** Normalized Facts Created */
+            normalized_facts_created: number;
+            /**
+             * Raw Facts Inserted
+             * @description Facts stored for the first time
+             */
+            raw_facts_inserted: number;
+            /**
+             * Raw Facts Retrieved
+             * @description Facts read from SEC, including duplicates
+             */
+            raw_facts_retrieved: number;
             /** Records Failed */
             records_failed: number;
             /** Records Processed */
             records_processed: number;
+            /**
+             * Records Skipped
+             * @description Exact duplicates and facts already stored by an earlier run
+             */
+            records_skipped: number;
+            /** Run Type */
+            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh") | null;
             /**
              * Started At
              * Format: date-time
@@ -311,29 +807,65 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "succeeded" | "partial" | "failed";
+            /** Validation Failures */
+            validation_failures: number;
             /** Validation Results */
             validation_results: components["schemas"]["ValidationResultOut"][];
+            /** Validation Warnings */
+            validation_warnings: number;
         };
         /** IngestionRunOut */
         IngestionRunOut: {
+            /** Api Requests */
+            api_requests: number;
+            /** Companies Failed */
+            companies_failed: number;
+            /** Companies Processed */
+            companies_processed: number;
             /** Completed At */
             completed_at: string | null;
             /** Data Source Code */
             data_source_code: string;
             /** Data Source Id */
             data_source_id: number;
+            /**
+             * Duration Seconds
+             * @description null while the run is in progress
+             */
+            duration_seconds: number | null;
             /** Error Summary */
             error_summary: string | null;
             /** Execution Metadata */
             execution_metadata: {
                 [key: string]: unknown;
             };
+            /** Filings Processed */
+            filings_processed: number;
             /** Id */
             id: number;
+            /** Normalized Facts Created */
+            normalized_facts_created: number;
+            /**
+             * Raw Facts Inserted
+             * @description Facts stored for the first time
+             */
+            raw_facts_inserted: number;
+            /**
+             * Raw Facts Retrieved
+             * @description Facts read from SEC, including duplicates
+             */
+            raw_facts_retrieved: number;
             /** Records Failed */
             records_failed: number;
             /** Records Processed */
             records_processed: number;
+            /**
+             * Records Skipped
+             * @description Exact duplicates and facts already stored by an earlier run
+             */
+            records_skipped: number;
+            /** Run Type */
+            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh") | null;
             /**
              * Started At
              * Format: date-time
@@ -344,6 +876,10 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "succeeded" | "partial" | "failed";
+            /** Validation Failures */
+            validation_failures: number;
+            /** Validation Warnings */
+            validation_warnings: number;
         };
         /** IngestionRunPage */
         IngestionRunPage: {
@@ -377,6 +913,56 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "succeeded" | "partial" | "failed";
+        };
+        /** LineageEntry */
+        LineageEntry: {
+            filing: components["schemas"]["FilingOut"];
+            raw_fact: components["schemas"]["RawFactOut"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "selected" | "alternative" | "minuend" | "subtrahend" | "component";
+        };
+        /** MappingRegistry */
+        MappingRegistry: {
+            /** Mapping Version */
+            mapping_version: string;
+            /** Mappings */
+            mappings: components["schemas"]["ConceptMappingOut"][];
+            /** Metrics */
+            metrics: components["schemas"]["MetricDefinitionRef"][];
+            /** Normalization Version */
+            normalization_version: string;
+        };
+        /** MetricAvailability */
+        MetricAvailability: {
+            /** Annual Count */
+            annual_count: number;
+            /** Display Name */
+            display_name: string;
+            /** Invalid Count */
+            invalid_count: number;
+            /** Latest Period End */
+            latest_period_end: string | null;
+            /** Metric */
+            metric: string;
+            /** Observation Count */
+            observation_count: number;
+            /** Quarterly Count */
+            quarterly_count: number;
+            /**
+             * Statement
+             * @enum {string}
+             */
+            statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Warning Count */
+            warning_count: number;
         };
         /**
          * MetricCategory
@@ -417,6 +1003,31 @@ export interface components {
             /** Unit Description */
             unit_description: string;
         };
+        /** MetricDefinitionRef */
+        MetricDefinitionRef: {
+            /** Additive */
+            additive: boolean;
+            /** Code */
+            code: string;
+            /** Derivation */
+            derivation: string | null;
+            /** Description */
+            description: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Period Type
+             * @enum {string}
+             */
+            period_type: "duration" | "instant";
+            /**
+             * Statement
+             * @enum {string}
+             */
+            statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
+            /** Unit Kind */
+            unit_kind: string;
+        };
         /** MetricInputOut */
         MetricInputOut: {
             basis: components["schemas"]["InputBasis"];
@@ -444,6 +1055,108 @@ export interface components {
              */
             up_to_date: boolean | null;
         };
+        /** NormalizationHistoryEntry */
+        NormalizationHistoryEntry: {
+            /** Derivation */
+            derivation: string;
+            /** Id */
+            id: number;
+            /** Normalization Version */
+            normalization_version: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Validation Status
+             * @enum {string}
+             */
+            validation_status: "valid" | "warning" | "invalid";
+            /** Value */
+            value: number | null;
+        };
+        /** NormalizedFactOut */
+        NormalizedFactOut: {
+            /**
+             * Concept
+             * @description taxonomy:concept for reported values
+             */
+            concept: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Derivation */
+            derivation: string;
+            /**
+             * Fiscal Period
+             * @enum {string}
+             */
+            fiscal_period: "FY" | "Q1" | "Q2" | "Q3" | "Q4";
+            /** Fiscal Year */
+            fiscal_year: number;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "annual" | "quarterly" | "year_to_date" | "point_in_time";
+            /** Id */
+            id: number;
+            /** Is Restated */
+            is_restated: boolean;
+            /** Metric */
+            metric: string;
+            /** Metric Display Name */
+            metric_display_name: string;
+            /** Normalization Version */
+            normalization_version: string;
+            /** Observation Count */
+            observation_count: number;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Period Start */
+            period_start: string | null;
+            /**
+             * Period Type
+             * @enum {string}
+             */
+            period_type: "duration" | "instant";
+            /** Restatement Type */
+            restatement_type: string;
+            source: components["schemas"]["FactSourceRef"];
+            /**
+             * Statement
+             * @enum {string}
+             */
+            statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
+            /** Unit */
+            unit: string;
+            /** Validation Messages */
+            validation_messages: {
+                [key: string]: string;
+            }[];
+            /**
+             * Validation Status
+             * @enum {string}
+             */
+            validation_status: "valid" | "warning" | "invalid";
+            /**
+             * Value
+             * @description Unrounded. null only when validation is invalid.
+             */
+            value: number | null;
+        };
+        /** OpenValidationIssues */
+        OpenValidationIssues: {
+            /** Companies Affected */
+            companies_affected: number;
+            /** Failed */
+            failed: number;
+            /** Warning */
+            warning: number;
+        };
         /**
          * Problem
          * @description RFC 9457 problem details. Served with media type application/problem+json.
@@ -467,6 +1180,167 @@ export interface components {
              */
             type: string;
         };
+        /** RawFactOut */
+        RawFactOut: {
+            /** Accession Number */
+            accession_number: string;
+            /** Concept */
+            concept: string;
+            /** Concept Label */
+            concept_label: string | null;
+            /** Extra */
+            extra: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Filed Date
+             * Format: date
+             */
+            filed_date: string;
+            /**
+             * Filing Fiscal Period
+             * @description SEC fp: the filing's period label
+             */
+            filing_fiscal_period: string | null;
+            /**
+             * Filing Fiscal Year
+             * @description SEC fy: the filing's fiscal year label
+             */
+            filing_fiscal_year: number | null;
+            /** Form */
+            form: string;
+            /** Frame */
+            frame: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Ingested At
+             * Format: date-time
+             */
+            ingested_at: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Period Start */
+            period_start: string | null;
+            source_document: components["schemas"]["SourceDocumentRef"];
+            /** Taxonomy */
+            taxonomy: string;
+            /** Unit */
+            unit: string;
+            /**
+             * Value
+             * @description Exactly as published by SEC
+             */
+            value: number;
+        };
+        /** RecordCounts */
+        RecordCounts: {
+            /** Companies */
+            companies: number;
+            /** Filings */
+            filings: number;
+            /** Normalized Facts */
+            normalized_facts: number;
+            /** Raw Facts */
+            raw_facts: number;
+            /** Ticker Map Entries */
+            ticker_map_entries: number;
+        };
+        /** RunError */
+        RunError: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Error Summary */
+            error_summary: string;
+            /** Run Id */
+            run_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "succeeded" | "partial" | "failed";
+        };
+        /** SourceDocumentRef */
+        SourceDocumentRef: {
+            /** Document Type */
+            document_type: string;
+            /**
+             * First Retrieved At
+             * Format: date-time
+             */
+            first_retrieved_at: string;
+            /** Id */
+            id: number;
+            /**
+             * Last Retrieved At
+             * Format: date-time
+             */
+            last_retrieved_at: string;
+            /** Sha256 */
+            sha256: string;
+            /** Url */
+            url: string;
+        };
+        /** SourceFreshness */
+        SourceFreshness: {
+            /**
+             * Companies Without Facts
+             * @description Registered companies with no retrieved financial facts (SEC has no companyfacts for them, or facts were never requested). Not counted as stale.
+             */
+            companies_without_facts: number;
+            /** Latest Period End */
+            latest_period_end: string | null;
+            /** Max Age Days */
+            max_age_days: number;
+            /** Newest Facts Retrieved At */
+            newest_facts_retrieved_at: string | null;
+            /** Oldest Facts Retrieved At */
+            oldest_facts_retrieved_at: string | null;
+            /**
+             * Stale Companies
+             * @description Registered companies whose financial facts were retrieved more than SEC_FACTS_MAX_AGE_DAYS ago
+             */
+            stale_companies: number;
+        };
+        /** StatementAvailability */
+        StatementAvailability: {
+            /** Latest Period End */
+            latest_period_end: string | null;
+            /** Metrics Available */
+            metrics_available: string[];
+            /** Metrics Missing */
+            metrics_missing: string[];
+            /** Metrics Total */
+            metrics_total: number;
+            /** Observation Count */
+            observation_count: number;
+            /**
+             * Statement
+             * @enum {string}
+             */
+            statement: "income_statement" | "balance_sheet" | "cash_flow_statement";
+        };
+        /** UnmappedConcept */
+        UnmappedConcept: {
+            /** Concept */
+            concept: string;
+            /** Fact Count */
+            fact_count: number;
+            /** Label */
+            label: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unmapped" | "excluded";
+            /** Taxonomy */
+            taxonomy: string;
+        };
         /** ValidationIssue */
         ValidationIssue: {
             /** Loc */
@@ -480,6 +1354,8 @@ export interface components {
         ValidationResultOut: {
             /** Affected Records */
             affected_records: number;
+            /** Cik */
+            cik?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -498,6 +1374,8 @@ export interface components {
              * @enum {string}
              */
             status: "passed" | "warning" | "failed";
+            /** Subject Type */
+            subject_type?: string | null;
             /** Validation Type */
             validation_type: string;
         };
@@ -510,6 +1388,320 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_companies_api_v1_companies_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                sort?: "name" | "cik" | "latest_filing_date" | "last_ingested";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyPage"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_company_api_v1_companies__cik__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyProfile"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_data_quality_api_v1_companies__cik__data_quality_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataQualityReport"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_facts_api_v1_companies__cik__facts_get: {
+        parameters: {
+            query?: {
+                metric?: string | null;
+                statement?: ("income_statement" | "balance_sheet" | "cash_flow_statement") | null;
+                fiscal_year?: number | null;
+                fiscal_period?: ("FY" | "Q1" | "Q2" | "Q3" | "Q4") | null;
+                frequency?: ("annual" | "quarterly" | "year_to_date" | "point_in_time") | null;
+                filed_from?: string | null;
+                filed_to?: string | null;
+                period_end_from?: string | null;
+                period_end_to?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactPage"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_fact_source_api_v1_companies__cik__facts__fact_id__source_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+                fact_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactLineage"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_filings_api_v1_companies__cik__filings_get: {
+        parameters: {
+            query?: {
+                form?: string | null;
+                filed_from?: string | null;
+                filed_to?: string | null;
+                report_from?: string | null;
+                report_to?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description SEC CIK; unpadded input such as 320193 is accepted */
+                cik: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilingPage"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_data_sources_api_v1_data_sources_get: {
         parameters: {
             query?: never;
@@ -765,6 +1957,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_sec_mappings_api_v1_reference_sec_mappings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingRegistry"];
                 };
             };
         };

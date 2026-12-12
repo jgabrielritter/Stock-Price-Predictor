@@ -26,11 +26,14 @@ logger = logging.getLogger("app.request")
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 API_DESCRIPTION = """
-FinSight API: Phase 1 foundation.
+FinSight API: Phase 2 SEC financial data pipeline.
 
-Implemented: health checks, financial metric **definitions**, data-source registry and
-ingestion run history. No financial data is ingested or computed yet; endpoints that would
-need it do not exist. Errors use `application/problem+json` (RFC 9457).
+Implemented: health checks, financial metric **definitions**, the data-source registry with
+computed provider health and freshness, ingestion run history, and the SEC company registry:
+companies, filings, normalized financial observations with full lineage to the original SEC
+facts, and per-company data quality. Ingestion runs from the CLI, never over HTTP. No ratio
+or metric **values** are computed yet (Phase 3). Errors use `application/problem+json`
+(RFC 9457).
 """
 
 

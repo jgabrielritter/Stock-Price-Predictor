@@ -24,6 +24,26 @@ from app.db.base import Base
 from app.models.data_source import DataSource
 
 RUN_STATUSES = ("running", "succeeded", "partial", "failed")
+RUN_TYPES = (
+    "company_ingest",
+    "metadata_refresh",
+    "facts_refresh",
+    "reprocess",
+    "ticker_map_refresh",
+)
+# Phase 2 counters on ingestion_runs. Each is a non-negative integer, default 0.
+RUN_COUNTERS = (
+    "companies_processed",
+    "companies_failed",
+    "filings_processed",
+    "raw_facts_retrieved",
+    "raw_facts_inserted",
+    "normalized_facts_created",
+    "records_skipped",
+    "validation_warnings",
+    "validation_failures",
+    "api_requests",
+)
 VALIDATION_STATUSES = ("passed", "warning", "failed")
 
 
@@ -50,6 +70,17 @@ class IngestionRun(Base):
         CheckConstraint(
             "jsonb_typeof(execution_metadata) = 'object'", name="execution_metadata_is_object"
         ),
+        CheckConstraint(
+            "run_type IS NULL OR run_type IN ('company_ingest', 'metadata_refresh', "
+            "'facts_refresh', 'reprocess', 'ticker_map_refresh')",
+            name="run_type_allowed",
+        ),
+        CheckConstraint(
+            " AND ".join(f"{name} >= 0" for name in RUN_COUNTERS), name="counters_non_negative"
+        ),
+        CheckConstraint(
+            "companies_failed <= companies_processed", name="companies_failed_within_processed"
+        ),
         Index("ix_ingestion_runs_started_at", text("started_at DESC")),
         Index("ix_ingestion_runs_source_started", "data_source_id", text("started_at DESC")),
     )
@@ -65,6 +96,17 @@ class IngestionRun(Base):
     records_failed: Mapped[int] = mapped_column(Integer, server_default="0")
     error_summary: Mapped[str | None] = mapped_column(Text)
     execution_metadata: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    run_type: Mapped[str | None] = mapped_column(Text)
+    companies_processed: Mapped[int] = mapped_column(Integer, server_default="0")
+    companies_failed: Mapped[int] = mapped_column(Integer, server_default="0")
+    filings_processed: Mapped[int] = mapped_column(Integer, server_default="0")
+    raw_facts_retrieved: Mapped[int] = mapped_column(Integer, server_default="0")
+    raw_facts_inserted: Mapped[int] = mapped_column(Integer, server_default="0")
+    normalized_facts_created: Mapped[int] = mapped_column(Integer, server_default="0")
+    records_skipped: Mapped[int] = mapped_column(Integer, server_default="0")
+    validation_warnings: Mapped[int] = mapped_column(Integer, server_default="0")
+    validation_failures: Mapped[int] = mapped_column(Integer, server_default="0")
+    api_requests: Mapped[int] = mapped_column(Integer, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     data_source: Mapped[DataSource] = relationship()
@@ -84,6 +126,12 @@ class ValidationResult(Base):
         CheckConstraint("affected_records >= 0", name="affected_records_non_negative"),
         CheckConstraint("jsonb_typeof(details) = 'object'", name="details_is_object"),
         Index("ix_validation_results_type_status", "validation_type", "status"),
+        Index("ix_validation_results_cik_status", "cik", "status"),
+        CheckConstraint(
+            "subject_type IS NULL OR subject_type IN ('company', 'filing', 'raw_fact', "
+            "'normalized_fact', 'source_document')",
+            name="subject_type_allowed",
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -95,6 +143,8 @@ class ValidationResult(Base):
     affected_records: Mapped[int] = mapped_column(Integer, server_default="0")
     message: Mapped[str] = mapped_column(Text)
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    cik: Mapped[str | None] = mapped_column(Text, ForeignKey("companies.cik", ondelete="CASCADE"))
+    subject_type: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     ingestion_run: Mapped[IngestionRun] = relationship(back_populates="validation_results")

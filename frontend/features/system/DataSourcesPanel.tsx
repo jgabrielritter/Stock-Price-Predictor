@@ -5,17 +5,105 @@ import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/ui/QueryStat
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import type { DataSource } from "@/lib/api/client";
 import { useDataSources } from "@/lib/api/queries";
-import { formatDateTime } from "@/lib/format";
+import { formatCount, formatDate, formatDateTime } from "@/lib/format";
 
-import { ingestionLabel } from "./status";
+import { ingestionLabel, retrievalHealthLabel } from "./status";
 
 function stringValue(config: Record<string, unknown>, key: string): string | undefined {
   const value = config[key];
   return typeof value === "string" ? value : undefined;
 }
 
+function Collection({ status }: { status: DataSource["status"] }) {
+  const health = retrievalHealthLabel(status.retrieval_health);
+  const counts = status.record_counts;
+  const issues = status.open_validation_issues;
+  return (
+    <div className="space-y-3">
+      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt className="text-faint">Retrieval health</dt>
+          <dd className="mt-1">
+            <StatusIndicator tone={health.tone} label={health.label} />
+          </dd>
+          <dd className="mt-1 text-xs text-muted">{status.retrieval_health_reason}</dd>
+        </div>
+        <div>
+          <dt className="text-faint">Last retrieval attempt</dt>
+          <dd className="mt-1 text-ink">{formatDateTime(status.last_attempted_retrieval_at)}</dd>
+        </div>
+        <div>
+          <dt className="text-faint">Last successful retrieval</dt>
+          <dd className="mt-1 text-ink">{formatDateTime(status.last_successful_retrieval_at)}</dd>
+        </div>
+        <div>
+          <dt className="text-faint">Open validation issues</dt>
+          <dd className="mt-1 text-ink">
+            {issues
+              ? `${formatCount(issues.failed)} failed · ${formatCount(issues.warning)} warnings`
+              : "—"}
+          </dd>
+        </div>
+      </dl>
+      {counts ? (
+        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4" aria-label="Stored records">
+          {(
+            [
+              ["Companies", counts.companies],
+              ["Filings", counts.filings],
+              ["Raw SEC facts", counts.raw_facts],
+              ["Normalized facts", counts.normalized_facts],
+              ["Ticker map entries", counts.ticker_map_entries],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-faint">{label}</dt>
+              <dd className="mt-1 tabular-nums text-ink">{formatCount(value)}</dd>
+            </div>
+          ))}
+          {status.freshness ? (
+            <div>
+              <dt className="text-faint">Without financial data</dt>
+              <dd className="mt-1 tabular-nums text-ink">
+                {formatCount(status.freshness.companies_without_facts)}
+              </dd>
+            </div>
+          ) : null}
+          {status.freshness ? (
+            <div>
+              <dt className="text-faint">Stale companies</dt>
+              <dd className="mt-1 text-ink">
+                {formatCount(status.freshness.stale_companies)}
+                <span className="text-xs text-muted"> (older than {status.freshness.max_age_days} days)</span>
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+      {status.freshness?.latest_period_end ? (
+        <p className="text-sm text-muted">
+          Latest reported period end: {formatDate(status.freshness.latest_period_end)}
+        </p>
+      ) : null}
+      {status.recent_errors.length > 0 ? (
+        <section aria-label="Recent errors" className="rounded-sm border border-fail/30 bg-fail/5 px-4 py-3 text-sm">
+          <h4 className="font-medium text-fail">Recent errors</h4>
+          <ul className="mt-1 space-y-1 text-muted">
+            {status.recent_errors.map((error) => (
+              <li key={error.run_id}>
+                Run {error.run_id} ({error.status}, {formatDateTime(error.completed_at)}):{" "}
+                {error.error_summary}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
 function SourceEntry({ source }: { source: DataSource }) {
-  const ingestion = ingestionLabel(source.status.ingestion);
+  const ingestion = ingestionLabel(source.status);
   const config = source.configuration;
   const documentation = stringValue(config, "documentation_url");
   const attribution = stringValue(config, "attribution");
@@ -58,6 +146,8 @@ function SourceEntry({ source }: { source: DataSource }) {
           <dd className="mt-1 text-ink">{formatDateTime(source.status.last_successful_run_at)}</dd>
         </div>
       </dl>
+
+      <Collection status={source.status} />
 
       {source.status.configuration_messages.length > 0 ? (
         <ul className="space-y-1 rounded-sm border border-warn/30 bg-warn/5 px-4 py-3 text-sm text-muted">

@@ -2,7 +2,7 @@
 
 **FinSight** is a financial analytics and investment-intelligence platform under development. It turns public company filings and market data into explainable financial analysis: statements, ratios, comparisons, portfolio performance, risk and forecasts. Every number can be traced to its source and formula.
 
-> **Status: Phase 1 complete (application foundation).** The API, database and web app run, are tested in CI and start with one command. **No financial data is collected or shown yet**: SEC ingestion is Phase 2, and the app says so rather than displaying sample figures. This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
+> **Status: Phase 2 built (SEC financial data pipeline), live SEC run not yet performed.** The pipeline ingests SEC EDGAR submissions and XBRL company facts, keeps the raw facts exactly as published, normalizes them with lineage, and validates them. The API and web app show what has been ingested. It has been tested **only against synthetic, clearly labelled SEC-format fixtures**: no live SEC request has been made, because a contact address for the SEC User-Agent has not been configured and the development environment blocks SEC hosts. A fresh install contains no company data until an operator runs the ingestion CLI ([SEC ingestion](docs/SEC_INGESTION.md)). This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
 
 ## Why
 
@@ -23,11 +23,13 @@ docker compose up --build
 
 Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/docs> (API). No `.env` is needed for local use. Development workflows, tests and configuration are in [Development setup](docs/DEVELOPMENT_SETUP.md).
 
-## What works today (Phase 1)
+## What works today
 
-* **API** (FastAPI): health checks that distinguish an unconfigured, unreachable or unmigrated database from a healthy one; financial metric **definitions** (formulas, inputs, limitations; no values); the data-source registry; and ingestion run history (empty until Phase 2). Errors use RFC 9457 problem details.
+* **API** (FastAPI): health checks that distinguish an unconfigured, unreachable or unmigrated database from a healthy one; financial metric **definitions** (formulas, inputs, limitations; no values); the data-source registry; and ingestion run history (written only by real ingestion runs). Errors use RFC 9457 problem details.
 * **Database** (PostgreSQL 16, Alembic): provenance tables for data sources, ingestion runs and validation results, with constraints that reject inconsistent records.
 * **Web app** (Next.js, TypeScript, Tailwind): navigation for all nine planned areas; an Overview that separates infrastructure health from data availability; live Data Sources and Settings pages; and plain statements of what each unbuilt module will do and when.
+* **SEC pipeline (Phase 2):** a fair-access EDGAR client (User-Agent required, ≤5 requests/s, retries with backoff, SEC hosts only); a company registry keyed on CIK with ticker and name history; raw source documents and facts stored unaltered with SHA-256 hashes; normalization of 24 metrics (47 concept mappings) through a versioned concept-mapping registry; fiscal period classification, derived quarters, and an amendment policy; validation statuses (`valid`, `warning`, `invalid`; unmapped and unavailable concepts reported, never dropped); idempotent, incremental runs. The CLI is `python -m app.cli sec …`.
+* **Company data in the API and web app:** company directory and profile, filings, normalized facts with a source view that traces each value to the raw SEC facts and filings, data-quality reports, and source and pipeline monitoring built from real run records only.
 * **Quality gates:** typed API client generated from the OpenAPI document, with CI failing on contract drift; pytest against a real PostgreSQL; Vitest; Playwright against the full Docker stack, including a database-outage check.
 
 ## Modules
@@ -35,8 +37,8 @@ Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/doc
 | Module | Phase | Status |
 |---|---|---|
 | Foundation: API, database, web shell, CI | 1 | Done |
-| SEC financial data pipeline and data-quality monitoring | 2 | Next |
-| Company analysis: statements, ratios, trends, comparisons | 3 | Planned |
+| SEC financial data pipeline and data-quality monitoring | 2 | Built; verified offline with synthetic fixtures; live SEC verification pending |
+| Company analysis: statements, ratios, trends, comparisons | 3 | Next |
 | Portfolios: transaction ledger, cost basis, TWR/XIRR, benchmarks | 4 | Planned |
 | Risk analytics: volatility, drawdown, beta, correlation, Sharpe, concentration | 5 | Planned |
 | Forecasting and scenario analysis | 6 | Planned |
@@ -54,7 +56,8 @@ Added in later phases: pandas/NumPy (Phase 3), Recharts (Phase 3), scikit-learn 
 |---|---|
 | [Project audit](docs/PROJECT_AUDIT.md) | What the original repository contained, what was verified by running it, and its defects |
 | [Architecture](docs/ARCHITECTURE.md) | System design, layer rules, technology decisions, security baseline, coding conventions |
-| [Data dictionary](docs/DATA_DICTIONARY.md) | Implemented provenance tables and the proposed schema for later phases |
+| [Data dictionary](docs/DATA_DICTIONARY.md) | Implemented provenance and SEC pipeline tables, and the proposed schema for later phases |
+| [SEC ingestion](docs/SEC_INGESTION.md) | Configuring and running the SEC pipeline, what a run does, normalization and validation rules, live verification checklist |
 | [Data sources](docs/DATA_SOURCES.md) | SEC EDGAR (chosen), market-data evaluation for later, licensing, integrity checks |
 | [Financial methodology](docs/FINANCIAL_METHODOLOGY.md) | Formulas and edge-case rules for every metric, portfolio, risk and forecast calculation |
 | [API contracts](docs/API_CONTRACTS.md) | v1 conventions, implemented endpoints and planned ones |

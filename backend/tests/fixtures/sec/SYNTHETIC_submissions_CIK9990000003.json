@@ -1,0 +1,75 @@
+{
+ "_fixture": "SYNTHETIC TEST FIXTURE. Structure follows SEC EDGAR JSON; every company, identifier and value is invented for offline tests. Not real company data.",
+ "cik": "9990000003",
+ "entityType": "operating",
+ "sic": "6770",
+ "sicDescription": "Blank Checks",
+ "ownerOrg": "Synthetic Office",
+ "insiderTransactionForOwnerExists": 0,
+ "insiderTransactionForIssuerExists": 0,
+ "name": "Fixture Shell Holdings (SYNTHETIC)",
+ "tickers": [],
+ "exchanges": [],
+ "ein": "000000000",
+ "description": "",
+ "website": "",
+ "investorWebsite": "",
+ "category": "Large accelerated filer",
+ "fiscalYearEnd": "1231",
+ "stateOfIncorporation": "DE",
+ "stateOfIncorporationDescription": "DE",
+ "addresses": {},
+ "phone": "000-000-0000",
+ "flags": "",
+ "formerNames": [],
+ "filings": {
+  "recent": {
+   "accessionNumber": [
+    "9990000003-24-000001"
+   ],
+   "filingDate": [
+    "2024-03-01"
+   ],
+   "reportDate": [
+    ""
+   ],
+   "acceptanceDateTime": [
+    "2024-03-01T16:30:00.000Z"
+   ],
+   "act": [
+    "34"
+   ],
+   "form": [
+    "S-1"
+   ],
+   "fileNumber": [
+    "000-00000"
+   ],
+   "filmNumber": [
+    "00000000"
+   ],
+   "items": [
+    ""
+   ],
+   "core_type": [
+    "S-1"
+   ],
+   "size": [
+    123456
+   ],
+   "isXBRL": [
+    1
+   ],
+   "isInlineXBRL": [
+    1
+   ],
+   "primaryDocument": [
+    "fxsh-s1.htm"
+   ],
+   "primaryDocDescription": [
+    "S-1"
+   ]
+  },
+  "files": []
+ }
+}

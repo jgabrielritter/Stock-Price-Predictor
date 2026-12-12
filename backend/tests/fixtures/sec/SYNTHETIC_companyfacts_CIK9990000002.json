@@ -1,0 +1,129 @@
+{
+ "_fixture": "SYNTHETIC TEST FIXTURE. Structure follows SEC EDGAR JSON; every company, identifier and value is invented for offline tests. Not real company data.",
+ "cik": 9990000002,
+ "entityName": "Fixture Industrial Corp. (SYNTHETIC)",
+ "facts": {
+  "us-gaap": {
+   "SalesRevenueNet": {
+    "label": "Sales Revenue, Net",
+    "description": "Synthetic description for Sales Revenue, Net.",
+    "units": {
+     "USD": [
+      {
+       "start": "2018-12-30",
+       "end": "2019-12-28",
+       "val": 800000,
+       "accn": "9990000002-20-000003",
+       "fy": 2019,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2020-02-20"
+      }
+     ]
+    }
+   },
+   "Revenues": {
+    "label": "Revenues",
+    "description": "Synthetic description for Revenues.",
+    "units": {
+     "USD": [
+      {
+       "start": "2019-12-29",
+       "end": "2021-01-02",
+       "val": 1000000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      },
+      {
+       "start": "2019-12-29",
+       "end": "2021-01-02",
+       "val": 1010000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ],
+     "EUR": [
+      {
+       "start": "2018-12-30",
+       "end": "2019-12-28",
+       "val": 700000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   },
+   "Assets": {
+    "label": "Assets",
+    "description": "Synthetic description for Assets.",
+    "units": {
+     "USD": [
+      {
+       "end": "2021-01-02",
+       "val": 400000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   },
+   "AssetsCurrent": {
+    "label": "Assets, Current",
+    "description": "Synthetic description for Assets, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2021-01-02",
+       "val": 500000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   },
+   "OperatingIncomeLoss": {
+    "label": "Operating Income (Loss)",
+    "description": "Synthetic description for Operating Income (Loss).",
+    "units": {
+     "USD": [
+      {
+       "start": "2019-12-29",
+       "end": "2021-01-02",
+       "val": -20000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      },
+      {
+       "start": "2019-12-29",
+       "end": "2021-01-02",
+       "val": 5,
+       "accn": "not-an-accession",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

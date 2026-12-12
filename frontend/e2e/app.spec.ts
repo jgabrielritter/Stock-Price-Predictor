@@ -21,7 +21,7 @@ test("overview separates healthy infrastructure from absent financial data", asy
 
   const data = page.getByRole("region", { name: "Financial data" });
   await expect(data.getByText("None ingested yet")).toBeVisible();
-  await expect(data.getByText("Ingestion not built yet")).toBeVisible();
+  await expect(data.getByText("Ingestion needs configuration")).toBeVisible();
   await expect(data.getByText("None recorded")).toBeVisible();
 });
 
@@ -47,9 +47,24 @@ test("unbuilt modules say so instead of showing data", async ({ page }) => {
 test("data sources lists SEC EDGAR from the database with an empty run history", async ({ page }) => {
   await page.goto("/data-sources");
   const source = page.getByRole("article", { name: "SEC EDGAR" });
-  await expect(source.getByText("Ingestion not built yet")).toBeVisible();
+  await expect(source.getByText("Ingestion needs configuration")).toBeVisible();
   await expect(source.getByText("No data ingested")).toBeVisible();
   await expect(page.getByText("No ingestion runs recorded")).toBeVisible();
+});
+
+test("companies directory says nothing is ingested instead of showing sample companies", async ({
+  page,
+}) => {
+  await page.goto("/companies");
+  await expect(page.getByText("No companies ingested yet")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Companies" })).toHaveCount(0);
+});
+
+test("an unregistered company says so", async ({ page }) => {
+  await page.goto("/companies/0000000042");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Company not registered" }),
+  ).toBeVisible();
 });
 
 test("companies page explains metric definitions served by the API", async ({ page }) => {
