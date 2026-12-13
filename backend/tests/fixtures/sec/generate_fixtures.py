@@ -35,7 +35,8 @@ def accn(cik: str, year: int, seq: int) -> str:
 # --------------------------------------------------------------------------- company 1
 # Fixture Devices Inc.: September 52/53-week fiscal year (fiscalYearEnd 0928), 10-Qs with
 # year-to-date cash flows, a 10-K/A restating FY2024 revenue, an exact duplicate fact, an
-# unmapped concept, an excluded concept and a non-standard unit.
+# unmapped concept, an excluded concept and a non-standard unit. Its FY2024 balance sheet
+# has every input of the Phase 3 ratios except short-term investments (deliberately absent).
 
 D_10K_23 = accn(DEVICES, 2023, 10)
 D_10Q1_24 = accn(DEVICES, 2024, 2)
@@ -190,6 +191,21 @@ def devices_facts() -> dict[str, Any]:
             "Long-Term Debt, Excluding Current Maturities",
             usd(fact(f, D_10K_24, 110000000, FY24[1])),
         ),
+        "DebtCurrent": concept("Debt, Current", usd(fact(f, D_10K_24, 15000000, FY24[1]))),
+        "AccountsReceivableNetCurrent": concept(
+            "Accounts Receivable, after Allowance for Credit Loss, Current",
+            usd(
+                fact(f, D_10K_24, 55000000, FY23[1]),
+                fact(f, D_10K_24, 60000000, FY24[1]),
+            ),
+        ),
+        "InventoryNet": concept(
+            "Inventory, Net",
+            usd(
+                fact(f, D_10K_24, 35000000, FY23[1]),
+                fact(f, D_10K_24, 45000000, FY24[1]),
+            ),
+        ),
         # Deliberately excluded (includes current maturities).
         "LongTermDebt": concept("Long-Term Debt", usd(fact(f, D_10K_24, 120000000, FY24[1]))),
         # Not in the mapping registry at all.
@@ -323,7 +339,8 @@ def devices_submissions() -> dict[str, Any]:
 # --------------------------------------------------------------------------- company 2
 # Fixture Industrial Corp.: December fiscal year whose FY2020 ends 2021-01-02 (53 weeks),
 # pre-ASC 606 SalesRevenueNet then Revenues, a same-filing value conflict, a EUR fact, a
-# subset-exceeds-total balance, and one structurally invalid fact.
+# subset-exceeds-total balance, one structurally invalid fact, negative equity, and a
+# second-priority short-term investments concept.
 
 I_10K_19 = accn(INDUSTRIAL, 2020, 3)
 I_10K_20 = accn(INDUSTRIAL, 2021, 4)
@@ -359,6 +376,20 @@ def industrial_facts() -> dict[str, Any]:
         ),
         "OperatingIncomeLoss": concept(
             "Operating Income (Loss)", {"USD": [fact(f, I_10K_20, -20000, I_FY20), bad]}
+        ),
+        "NetIncomeLoss": concept(
+            "Net Income (Loss) Attributable to Parent",
+            {"USD": [fact(f, I_10K_19, 30000, I_FY19), fact(f, I_10K_20, -50000, I_FY20)]},
+        ),
+        # Negative equity: liabilities exceed assets.
+        "StockholdersEquity": concept(
+            "Stockholders' Equity Attributable to Parent",
+            {"USD": [fact(f, I_10K_20, -100000, I_FY20[1])]},
+        ),
+        "Liabilities": concept("Liabilities", {"USD": [fact(f, I_10K_20, 500000, I_FY20[1])]}),
+        # Second-priority concept for short-term investments.
+        "MarketableSecuritiesCurrent": concept(
+            "Marketable Securities, Current", {"USD": [fact(f, I_10K_20, 20000, I_FY20[1])]}
         ),
     }
     return {

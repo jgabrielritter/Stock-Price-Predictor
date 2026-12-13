@@ -24,6 +24,10 @@ EXPECTED_PATHS = {
     "/api/v1/companies/{cik}/facts",
     "/api/v1/companies/{cik}/facts/{fact_id}/source",
     "/api/v1/companies/{cik}/data-quality",
+    # Phase 3
+    "/api/v1/companies/{cik}/statements/{statement}",
+    "/api/v1/companies/{cik}/metrics",
+    "/api/v1/comparisons",
     "/api/v1/reference/sec-mappings",
 }
 

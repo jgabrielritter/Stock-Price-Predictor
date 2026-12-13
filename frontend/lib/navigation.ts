@@ -45,7 +45,7 @@ export const MODULES: readonly ModuleEntry[] = [
     label: "Companies",
     title: "Companies",
     description:
-      "Companies ingested from SEC EDGAR: profiles, filings, normalized financial facts with their source filings, and data quality.",
+      "Companies ingested from SEC EDGAR: profiles, statements, ratios with their formulas, normalized facts with their source filings, and data quality.",
     group: "Analysis",
     phase: 2,
     available: true,
@@ -56,10 +56,10 @@ export const MODULES: readonly ModuleEntry[] = [
     label: "Comparisons",
     title: "Comparisons",
     description:
-      "Side-by-side company metrics with fiscal-period alignment warnings.",
+      "Side-by-side metrics for two to six ingested companies, with fiscal-period alignment warnings.",
     group: "Analysis",
     phase: 3,
-    available: false,
+    available: true,
   },
   {
     id: "portfolios",

@@ -123,6 +123,85 @@
       }
      ]
     }
+   },
+   "NetIncomeLoss": {
+    "label": "Net Income (Loss) Attributable to Parent",
+    "description": "Synthetic description for Net Income (Loss) Attributable to Parent.",
+    "units": {
+     "USD": [
+      {
+       "start": "2018-12-30",
+       "end": "2019-12-28",
+       "val": 30000,
+       "accn": "9990000002-20-000003",
+       "fy": 2019,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2020-02-20"
+      },
+      {
+       "start": "2019-12-29",
+       "end": "2021-01-02",
+       "val": -50000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   },
+   "StockholdersEquity": {
+    "label": "Stockholders' Equity Attributable to Parent",
+    "description": "Synthetic description for Stockholders' Equity Attributable to Parent.",
+    "units": {
+     "USD": [
+      {
+       "end": "2021-01-02",
+       "val": -100000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   },
+   "Liabilities": {
+    "label": "Liabilities",
+    "description": "Synthetic description for Liabilities.",
+    "units": {
+     "USD": [
+      {
+       "end": "2021-01-02",
+       "val": 500000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
+   },
+   "MarketableSecuritiesCurrent": {
+    "label": "Marketable Securities, Current",
+    "description": "Synthetic description for Marketable Securities, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2021-01-02",
+       "val": 20000,
+       "accn": "9990000002-21-000004",
+       "fy": 2020,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2021-02-25"
+      }
+     ]
+    }
    }
   }
  }

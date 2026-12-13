@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Path, Query
 
 from app.api.deps import SessionDep, SettingsDep
+from app.schemas.analytics import CompanyMetrics, StatementTable, View
 from app.schemas.common import NOT_FOUND_RESPONSE, PROBLEM_RESPONSES
 from app.schemas.companies import (
     CompanyPage,
@@ -15,6 +16,7 @@ from app.schemas.companies import (
     Frequency,
     Statement,
 )
+from app.services import analytics
 from app.services import companies as service
 
 router = APIRouter(prefix="/companies", tags=["companies"])
@@ -146,3 +148,47 @@ def get_fact_source(
 )
 def get_data_quality(cik: CikPath, session: SessionDep, settings: SettingsDep) -> DataQualityReport:
     return service.data_quality(session, cik, settings)
+
+
+FiscalYear = Annotated[int | None, Query(ge=1900, le=2200)]
+MetricList = Annotated[
+    str | None,
+    Query(
+        pattern=r"^[a-z0-9_,]{1,600}$",
+        description="Comma-separated metric ids, or 'all' (default)",
+    ),
+]
+
+
+@router.get(
+    "/{cik}/statements/{statement}",
+    response_model=StatementTable,
+    responses=RESPONSES,
+    summary="Income statement, balance sheet or cash flow statement by period",
+)
+def get_statement(
+    cik: CikPath,
+    statement: Statement,
+    session: SessionDep,
+    view: View = "annual",
+    from_fy: FiscalYear = None,
+    to_fy: FiscalYear = None,
+) -> StatementTable:
+    return analytics.statement_table(session, cik, statement, view, from_fy, to_fy)
+
+
+@router.get(
+    "/{cik}/metrics",
+    response_model=CompanyMetrics,
+    responses=RESPONSES,
+    summary="Financial ratios by period, each with its status, reason and inputs",
+)
+def get_company_metrics(
+    cik: CikPath,
+    session: SessionDep,
+    view: View = "annual",
+    metrics: MetricList = None,
+    from_fy: FiscalYear = None,
+    to_fy: FiscalYear = None,
+) -> CompanyMetrics:
+    return analytics.company_metrics(session, cik, view, metrics, from_fy, to_fy)

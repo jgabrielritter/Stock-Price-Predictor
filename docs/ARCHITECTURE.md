@@ -53,7 +53,7 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 | DB | PostgreSQL 16 | `NUMERIC` for money and source values; `JSONB` for run parameters and validation details |
 | Python tooling | `uv` + `pyproject.toml` + `uv.lock`, Ruff (lint+format), mypy | Phase 1 runs mypy **strict on the whole backend**, tests included (with relaxed overrides for test helpers). |
 | Analytics | pandas, NumPy, scikit-learn (Phase 6 only), statsmodels only if needed | |
-| Frontend | Next.js (App Router), React, TypeScript (strict), Tailwind CSS, Recharts | As briefed. Recharts arrives with the first real chart (Phase 3); Phase 1 has no charts. |
+| Frontend | Next.js (App Router), React, TypeScript (strict), Tailwind CSS; charts as hand-built SVG | As briefed, except charts: Phase 3's single-series trend chart is plain SVG instead of Recharts (see §12.3). A charting library can still be added when a chart needs one. |
 | API contract | FastAPI OpenAPI → `openapi-typescript` → `frontend/lib/api/schema.d.ts` | CI fails if the generated file is stale. This replaces "shared types" without a shared package. |
 | Server state in UI | TanStack Query | Caching, loading and error states without hand-rolled hooks |
 | Testing | pytest (+ `hypothesis` for metric edge cases), Vitest + Testing Library, Playwright (`--trace off` by default) | |
@@ -306,3 +306,40 @@ The API only reads. It never calls the SEC, and the web app shows nothing that a
 ### 11.4 Frontend added
 
 `features/companies/` (directory, profile, facts explorer with source panel, filings, data quality), `app/companies/[cik]/page.tsx`, and SEC-specific health, freshness and counters in `features/system/`. The company profile route sets `export const instant = false`: with `cacheComponents` enabled, a dynamic `[cik]` segment that has no static params cannot be prerendered, so this one route opts into blocking rendering.
+
+## 12. What Phase 3 implements
+
+Phase 3 computes company statements, ratios and comparisons from `normalized_facts`. Formulas and period rules are in [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics); endpoint shapes are in [API_CONTRACTS.md §4](API_CONTRACTS.md#4-phase-3-endpoints-company-analytics-implemented). No table or migration was added: every value is computed on request from stored facts, so a re-normalization is reflected immediately.
+
+### 12.1 Backend layout added
+
+```text
+backend/app/
+├── analytics/
+│   ├── financial_data.py            # CompanyFinancials: views (annual, quarterly, TTM), balances, opening balances, reporting currency
+│   ├── results.py                   # MetricResult and MetricInputValue (exact Decimal values, inputs with fact ids)
+│   └── financial_metrics/
+│       ├── definitions.py           # 17 definitions (methodology 0.2), display formats
+│       └── calculators.py           # one calculator per metric; statuses and reasons per §1 of the methodology
+├── schemas/analytics.py, services/analytics.py
+└── api/v1/companies.py (statements, metrics), api/v1/comparisons.py
+```
+
+The mapping registry gained short-term investments, receivables and inventory (`2026.12.2`, 27 metrics, 53 mappings); normalization moved to `sec-norm-1.1.0`.
+
+### 12.2 Frontend added
+
+`features/analytics/` (statements panel, ratios panel, metric popover, trend chart, view toggle, display labels), `features/companies/FactSource.tsx` (the source panel shared by facts and statements; it lists every fact behind a value, four for TTM), `features/companies/IngestedCompanies.tsx` (overview), and `features/comparisons/` (the Comparisons module, selection kept in `?ciks=&view=&fy=&fp=`, read with `useSearchParams` inside a Suspense boundary). Comparisons is now an available module in the navigation.
+
+### 12.3 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| pandas/NumPy for analytics | Python `Decimal` over normalized facts | Ratios on a few dozen periods need exact decimal arithmetic, not vectorization; floats would make hand-checked values differ in the last digits. |
+| Recharts | Hand-built SVG trend chart | One series per chart; the SVG implements the chart specification (validated series colour `#338ced` on the dark panel, 2px line, 8px markers with a surface ring, hairline grid, no legend for one series, crosshair tooltip that also follows the arrow keys, and a table of every value). |
+| Statement keys `income`/`balance`/`cash_flow`, parameter `period` | `income_statement`/`balance_sheet`/`cash_flow_statement`, parameter `view` | The keys match the normalized `statement` column; `view` selects a series of periods, not one. |
+| Statement cells embedding one source | Cells list fact ids, resolved by the Phase 2 source endpoint | A TTM value has four sources. |
+
+### 12.4 End-to-end data
+
+`backend/tests/e2e_seed.py` is a **test-only** seeder. It migrates a database whose name must end in `_e2e`, empties its ingestion tables and ingests the three SYNTHETIC fixture companies through the real pipeline, with the in-memory test transport. Production code has no path to it. CI runs it in the `e2e-seeded` job, checks that the frontend's captured API fixtures (`scripts/capture-analytics-fixtures.sh`) still match, and runs `frontend/e2e/seeded.spec.ts` with `E2E_SEEDED=1`. The default Playwright suite keeps running against the fresh, empty Compose stack.

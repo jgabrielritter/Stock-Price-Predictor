@@ -161,8 +161,18 @@ with their lineage. Raw facts are never deleted.
 ## 5. Normalization
 
 The mapping registry is `backend/app/reference/sec_mappings.py`, version-controlled with
-`MAPPING_VERSION` and `NORMALIZATION_VERSION`. It defines 24 metrics across the income
-statement, balance sheet and cash flow statement. Each concept mapping records its priority,
+`MAPPING_VERSION` and `NORMALIZATION_VERSION`. Version `2026.12.2` / `sec-norm-1.1.0`
+defines 27 metrics and 53 concept mappings (36 active) across the income statement, balance
+sheet and cash flow statement. Phase 3 added short-term investments (`ShortTermInvestments`,
+then `MarketableSecuritiesCurrent`), accounts receivable (`AccountsReceivableNetCurrent`;
+`ReceivablesNetCurrent` excluded because it can include non-trade receivables) and inventory
+(`InventoryNet`; `InventoryGross` excluded because it is before reserves), the inputs of the
+quick ratio and inventory turnover.
+
+**Upgrading an existing database.** A new `NORMALIZATION_VERSION` makes the next ingestion run
+re-normalize each company it touches. To update every company at once without any SEC request,
+run `python -m app.cli sec reprocess` after upgrading. Until then, the new metrics are absent
+for companies normalized by the older version, and ratios that need them say so. Each concept mapping records its priority,
 the accounting meaning of the concept, and applicability notes. Concepts reviewed and
 deliberately not used (for example `LongTermDebt`, which includes the current portion) are
 listed with status `excluded` and a reason. The registry is served at

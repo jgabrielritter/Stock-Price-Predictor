@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,14 @@ REQUIRED_METRICS = {
     "return_on_assets",
     "return_on_equity",
     "free_cash_flow",
+    # Added in Phase 3 (FINANCIAL_METHODOLOGY §3.3–§3.6)
+    "debt_ratio",
+    "asset_turnover",
+    "inventory_turnover",
+    "operating_income_growth",
+    "net_income_growth",
+    "operating_cash_flow_margin",
+    "free_cash_flow_margin",
 }
 
 
@@ -28,7 +37,7 @@ def _github_anchor(heading: str) -> str:
     return slug.replace(" ", "-")
 
 
-def test_registry_contains_exactly_the_phase_1_metrics() -> None:
+def test_registry_contains_exactly_the_documented_metrics() -> None:
     assert set(METRIC_DEFINITIONS) == REQUIRED_METRICS
 
 
@@ -53,11 +62,13 @@ def test_methodology_references_point_at_real_sections() -> None:
 
 
 def test_ok_result_requires_value_and_no_reason() -> None:
-    assert MetricResult("gross_margin", MetricStatus.OK, value=0.4).value == 0.4
+    assert MetricResult("gross_margin", MetricStatus.OK, value=Decimal("0.4")).value == Decimal(
+        "0.4"
+    )
     with pytest.raises(ValueError):
         MetricResult("gross_margin", MetricStatus.OK)
     with pytest.raises(ValueError):
-        MetricResult("gross_margin", MetricStatus.OK, value=0.4, reason="x")
+        MetricResult("gross_margin", MetricStatus.OK, value=Decimal("0.4"), reason="x")
 
 
 @pytest.mark.parametrize(
@@ -66,6 +77,6 @@ def test_ok_result_requires_value_and_no_reason() -> None:
 def test_non_ok_result_never_carries_a_value(status: MetricStatus) -> None:
     assert MetricResult("roe", status, reason="negative_equity").value is None
     with pytest.raises(ValueError):
-        MetricResult("roe", status, value=0.0, reason="negative_equity")
+        MetricResult("roe", status, value=Decimal(0), reason="negative_equity")
     with pytest.raises(ValueError):
         MetricResult("roe", status)

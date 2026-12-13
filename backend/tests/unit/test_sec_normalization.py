@@ -138,6 +138,36 @@ def test_higher_priority_concept_wins_for_the_same_period() -> None:
     assert revenue.concept == "us-gaap:Revenues"
 
 
+def test_phase_3_ratio_inputs_map_with_priority_and_exclusions() -> None:
+    end = date(2024, 12, 31)
+    facts = [
+        fact("ShortTermInvestments", 30, end),
+        fact("MarketableSecuritiesCurrent", 35, end),
+        fact("AccountsReceivableNetCurrent", 40, end),
+        fact("ReceivablesNetCurrent", 55, end),
+        fact("InventoryNet", 25, end),
+        fact("InventoryGross", 28, end),
+    ]
+    metrics = {o.metric: o for o in normalize_company(facts, "1231").observations}
+    assert set(metrics) == {"short_term_investments", "receivables", "inventory"}
+    assert metrics["short_term_investments"].concept == "us-gaap:ShortTermInvestments"
+    assert metrics["short_term_investments"].value == Decimal(30)
+    assert metrics["receivables"].value == Decimal(40)
+    assert metrics["inventory"].value == Decimal(25)
+
+
+def test_marketable_securities_used_when_short_term_investments_absent() -> None:
+    facts = [fact("MarketableSecuritiesCurrent", 35, date(2024, 12, 31))]
+    observation = find(
+        normalize_company(facts, "1231").observations,
+        "short_term_investments",
+        "FY",
+        "point_in_time",
+    )
+    assert observation.concept == "us-gaap:MarketableSecuritiesCurrent"
+    assert observation.value == Decimal(35)
+
+
 def test_unmapped_and_excluded_concepts_are_not_normalized() -> None:
     end = date(2024, 12, 31)
     facts = [

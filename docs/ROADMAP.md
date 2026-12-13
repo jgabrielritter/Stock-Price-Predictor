@@ -44,10 +44,21 @@ Delivered (details in [ARCHITECTURE.md §11](ARCHITECTURE.md#11-what-phase-2-imp
 
 **Exit criteria:** integration tests pass — **met** (offline). Ingest real companies from the live SEC API with zero validation errors and warnings explained — **not met yet**: it needs open decisions 1 and 2. The checklist is in [SEC_INGESTION.md §9](SEC_INGESTION.md#9-live-verification-checklist). Phase 2 should not be marked ✅ until it has been run, and real SEC excerpts should then replace or complement the synthetic fixtures.
 
-## Phase 3 — Company analytics
-Company search, profile, filings, facts and value lineage already exist (Phase 2). Ratio calculators per [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics), with hand-computed test tables. Statement, metric, lineage and comparison endpoints. UI: company search, profile, statements (annual/quarterly/TTM toggle), ratio trends, the "how is this calculated?" popover, value lineage drawer, comparison view with alignment warnings. Overview dashboard populated with **only** real ingested companies.
+## Phase 3 — Company analytics — built; live verification pending
+**Goal:** company statements, ratios and comparisons computed only from ingested data, each value traceable to its SEC filings and its formula.
 
-**Exit:** Playwright flow: search → company → statements → metric popover → compare two companies; displayed values equal API values equal hand-checked SEC values for two fixture companies.
+Delivered (details in [ARCHITECTURE.md §12](ARCHITECTURE.md#12-what-phase-3-implements)):
+
+1. Mappings 2026.12.2 / normalization sec-norm-1.1.0: short-term investments, accounts receivable and inventory (27 metrics, 53 mappings). Existing databases need `python -m app.cli sec reprocess` ([SEC_INGESTION.md](SEC_INGESTION.md)).
+2. `analytics/financial_data.py`: annual, quarterly and TTM views over normalized facts, opening balances, reporting currency, company-level applicability.
+3. Seventeen calculators per [FINANCIAL_METHODOLOGY.md §3](FINANCIAL_METHODOLOGY.md#3-company-metrics) (methodology 0.2), exact decimals, every result listing its inputs and their fact ids. Hand-computed test tables in `backend/tests/unit/test_company_metrics.py`, repeated end to end through the API in `backend/tests/api/test_analytics.py`.
+4. Endpoints: `/companies/{cik}/statements/{statement}`, `/companies/{cik}/metrics`, `/comparisons` ([API_CONTRACTS.md §4](API_CONTRACTS.md#4-phase-3-endpoints-company-analytics-implemented)). Lineage is the Phase 2 fact source endpoint; a TTM value links its four quarters.
+5. UI: statements with an annual/quarterly/TTM toggle and a source panel (the value lineage drawer); ratio table by category; "How is this calculated?" popover; trend chart with keyboard-readable tooltip and a table of every value with its reason; inputs linked to their sources; the Comparisons module (2–6 companies, URL state, alignment warnings); the Overview lists only ingested companies.
+6. Tests: Vitest on API responses captured from the synthetic fixtures (CI checks they still match the API), and a seeded Playwright flow against a throwaway `_e2e` database loaded by a test-only seeder.
+
+**Deviation:** the trend chart is hand-built SVG instead of the Recharts planned in the README stack: one series per chart did not justify the dependency, and the SVG follows the project's chart specification (validated series colour, 2px line, ringed markers, hairline grid, keyboard tooltip, table view).
+
+**Exit criteria:** the Playwright flow search → company → statements → metric popover → compare two companies, with displayed values = API values = hand-checked values for two fixture companies — **met for the SYNTHETIC fixture companies** (`frontend/e2e/seeded.spec.ts`, CI job `e2e-seeded`). The same check on **real SEC data** is **not met yet**: it depends on Phase 2's live verification (open decisions 1 and 2). Phase 3 should not be marked ✅ until two real companies have been ingested and hand-checked against their filings.
 
 ## Phase 4 — Market data and portfolios
 `MarketDataProvider` with the chosen provider adapter, `market_price` ingestion with validation, benchmark ETF. Portfolio ledger, FIFO/average cost, realized/unrealized P&L, TWR, XIRR, benchmark comparison. **Authentication before any shared deployment.**

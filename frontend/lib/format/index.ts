@@ -41,6 +41,8 @@ export function formatCurrencyCompact(value: Maybe<number>, currency = "USD"): s
     style: "currency",
     currency,
     notation: "compact",
+    // Both bounds are explicit: engines differ on the default minimum for compact notation.
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
 }

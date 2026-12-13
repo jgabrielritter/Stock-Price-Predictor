@@ -66,7 +66,7 @@ export const devicesProfile: CompanyProfile = {
   state_of_incorporation: "DE",
   entity_metadata: {},
   reporting_taxonomies: ["dei", "us-gaap"],
-  normalization_version: "sec-norm-1.0.0",
+  normalization_version: "sec-norm-1.1.0",
   metadata_retrieved_at: "2026-12-01T10:03:00Z",
   identifiers: [
     {
@@ -151,7 +151,7 @@ const baseFact: NormalizedFact = {
   observation_count: 2,
   validation_status: "warning",
   validation_messages: [{ code: "restated", message: "First reported as 420000000." }],
-  normalization_version: "sec-norm-1.0.0",
+  normalization_version: "sec-norm-1.1.0",
   source: {
     accession_number: amendment.accession_number,
     form: "10-K/A",
@@ -192,7 +192,7 @@ export const factPage = (items: NormalizedFact[]): FactPage => ({
   page: 1,
   page_size: 50,
   total: items.length,
-  normalization_version: "sec-norm-1.0.0",
+  normalization_version: "sec-norm-1.1.0",
   items,
 });
 
@@ -240,8 +240,8 @@ export const revenueLineage: FactLineage = {
 
 export const dataQuality: DataQualityReport = {
   cik: DEVICES,
-  normalization_version: "sec-norm-1.0.0",
-  mapping_version: "2026.12.1",
+  normalization_version: "sec-norm-1.1.0",
+  mapping_version: "2026.12.2",
   raw_fact_count: 40,
   mapped_raw_fact_count: 36,
   unmapped_raw_fact_count: 4,

@@ -210,3 +210,83 @@ jobs:
       - name: Tear down
         if: always()
         run: docker compose down --volumes
+
+  e2e-seeded:
+    name: Seeded analytics flow (SYNTHETIC fixtures) + Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: finsight
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: finsight_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U finsight -d finsight_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # A throwaway database seeded only with the SYNTHETIC SEC fixtures, served by the
+      # in-memory test transport. No SEC request is made and no secret is needed.
+      E2E_DATABASE_URL: postgresql+psycopg://finsight:ci-only-password@localhost:5432/finsight_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install uv
+        run: pip install "uv==${UV_VERSION}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: |
+          (cd backend && uv sync --frozen)
+          (cd frontend && npm ci)
+      - name: Seed the end-to-end database from the SYNTHETIC fixtures
+        working-directory: backend
+        run: uv run python -m tests.e2e_seed "$E2E_DATABASE_URL"
+      - name: Start the API on the seeded database
+        working-directory: backend
+        run: |
+          DATABASE_URL="$E2E_DATABASE_URL" CORS_ORIGINS=http://localhost:3000 FINSIGHT_ENV=test \
+            nohup uv run uvicorn --factory app.main:create_app --port 8000 --no-access-log > ../api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/api/v1/health/database > /dev/null && break; sleep 1; done
+          curl -fsS http://localhost:8000/api/v1/companies | grep -q '"total":3'
+      - name: Frontend unit-test fixtures match the API
+        run: |
+          ./scripts/capture-analytics-fixtures.sh
+          git diff --exit-code -- frontend/tests/fixtures/analytics
+      - name: Build and start the frontend
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+        run: |
+          npm run build
+          nohup npx next start -p 3000 > ../web.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3000/ && break; sleep 1; done
+      - name: Install Playwright browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Playwright (search → company → statements → popover → comparison)
+        working-directory: frontend
+        env:
+          E2E_SEEDED: "1"
+        run: npx playwright test --trace off
+      - name: Service logs
+        if: failure()
+        run: cat api.log web.log || true
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-seeded
+          path: frontend/playwright-report
+          retention-days: 7

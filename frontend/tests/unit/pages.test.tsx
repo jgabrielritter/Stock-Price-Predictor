@@ -1,14 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import ComparisonsPage from "@/app/comparisons/page";
 import ForecastingPage from "@/app/forecasting/page";
 import PortfoliosPage from "@/app/portfolios/page";
 import ReportsPage from "@/app/reports/page";
 import RiskPage from "@/app/risk/page";
 
 const UNBUILT = [
-  ["Comparisons", ComparisonsPage, "phase 3"],
   ["Portfolios", PortfoliosPage, "phase 4"],
   ["Risk analytics", RiskPage, "phase 5"],
   ["Forecasting", ForecastingPage, "phase 6"],

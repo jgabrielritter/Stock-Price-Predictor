@@ -548,6 +548,75 @@
      ]
     }
    },
+   "DebtCurrent": {
+    "label": "Debt, Current",
+    "description": "Synthetic description for Debt, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2024-09-28",
+       "val": 15000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "AccountsReceivableNetCurrent": {
+    "label": "Accounts Receivable, after Allowance for Credit Loss, Current",
+    "description": "Synthetic description for Accounts Receivable, after Allowance for Credit Loss, Current.",
+    "units": {
+     "USD": [
+      {
+       "end": "2023-09-30",
+       "val": 55000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      },
+      {
+       "end": "2024-09-28",
+       "val": 60000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
+   "InventoryNet": {
+    "label": "Inventory, Net",
+    "description": "Synthetic description for Inventory, Net.",
+    "units": {
+     "USD": [
+      {
+       "end": "2023-09-30",
+       "val": 35000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      },
+      {
+       "end": "2024-09-28",
+       "val": 45000000,
+       "accn": "9990000001-24-000012",
+       "fy": 2024,
+       "fp": "FY",
+       "form": "10-K",
+       "filed": "2024-11-01"
+      }
+     ]
+    }
+   },
    "LongTermDebt": {
     "label": "Long-Term Debt",
     "description": "Synthetic description for Long-Term Debt.",
