@@ -216,6 +216,30 @@ def test_correlation_matrix(market: TestClient) -> None:
     assert body["statement"] == "Historical measures; not a forecast."
 
 
+def test_a_short_series_does_not_shorten_the_other_pairs(market: TestClient) -> None:
+    short = "\n".join(["date,close,adj_close", *(f"{d.isoformat()},50,50" for d in DAYS[:5])])
+    response = market.post(
+        "/api/v1/prices/imports", json={"symbol": "SYNTH-SHORT", "currency": "USD", "csv": short}
+    )
+    assert response.status_code == 201, response.text
+
+    body = market.get(
+        f"/api/v1/risk/correlation?symbols={SYNTHETIC_STOCK},{SYNTHETIC_BENCHMARK},SYNTH-SHORT"
+        "&window=60"
+    ).json()
+    cells = {(c["a"], c["b"]): c for c in body["cells"]}
+    full = cells[(SYNTHETIC_STOCK, SYNTHETIC_BENCHMARK)]
+    assert (full["status"], full["observations"]) == ("available", 60)
+    short_pair = cells[(SYNTHETIC_STOCK, "SYNTH-SHORT")]
+    assert (short_pair["status"], short_pair["reason"], short_pair["observations"]) == (
+        "unavailable",
+        "insufficient_data",
+        4,
+    )
+    assert body["window"]["observations"] == 4
+    assert body["window"]["end"] == DAYS[-1].isoformat()
+
+
 # ---------------------------------------------------------------------------- portfolios
 
 

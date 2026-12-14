@@ -79,8 +79,9 @@ PORTFOLIO_METHOD = (
     "(docs/FINANCIAL_METHODOLOGY.md §5)."
 )
 CORRELATION_METHOD = (
-    "Pearson correlation of daily simple returns, per pair, over the last N price dates both "
-    "securities share on or before the end date (docs/FINANCIAL_METHODOLOGY.md §5)."
+    "Pearson correlation of daily simple returns, per pair, over the last N+1 price dates both "
+    "securities share on or before the end date (without one, each pair ends on its own latest "
+    "shared date; docs/FINANCIAL_METHODOLOGY.md §5)."
 )
 Basis = Literal["adjusted_close", "close"]
 
@@ -536,7 +537,6 @@ def correlation_matrix(
     if missing:
         raise NotFoundError(f"No prices are stored for {', '.join(missing)}.")
     by_symbol = {s.symbol: found[s.id] for s in securities}
-    chosen_end = end or min(p.series.points[-1].price_date for p in by_symbol.values())
     warnings: list[RiskWarning] = []
     currencies = {p.currency for p in by_symbol.values()}
     if len(currencies) > 1:
@@ -548,7 +548,7 @@ def correlation_matrix(
             )
         )
     full = {
-        symbol: _levels([p for p in prices.series.points if p.price_date <= chosen_end])
+        symbol: _levels([p for p in prices.series.points if end is None or p.price_date <= end])
         for symbol, prices in by_symbol.items()
     }
     if any(basis == "close" for _, basis in full.values()):
@@ -561,6 +561,7 @@ def correlation_matrix(
         )
     cells: list[CorrelationCell] = []
     starts: list[date] = []
+    ends: list[date] = []
     counts: list[int] = []
     for i, a in enumerate(normalized):
         for b in normalized[i + 1 :]:
@@ -569,6 +570,7 @@ def correlation_matrix(
             result = calc.correlation(left, right)
             if left:
                 starts.append(left[0][0])
+                ends.append(left[-1][0])
             counts.append(max(len(left) - 1, 0))
             cells.append(
                 CorrelationCell(
@@ -592,7 +594,7 @@ def correlation_matrix(
             requested_observations=size,
             observations=min(counts) if counts else 0,
             start=min(starts) if starts else None,
-            end=chosen_end,
+            end=end or (max(ends) if ends else None),
         ),
         cells=cells,
         price_sources=sources,
