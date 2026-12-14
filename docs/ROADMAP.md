@@ -3,7 +3,7 @@
 Each phase ends with something that **works end to end**, is tested in CI, and is documented. A phase is complete only when its exit criteria are verified by commands that were actually run, not by inspection.
 
 ## Phase 0 — Audit and architecture ✅
-Delivered: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [DATA_SOURCES.md](DATA_SOURCES.md), [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md), [API_CONTRACTS.md](API_CONTRACTS.md), [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md), the legacy script relocated to `legacy/` with pinned deps and a reproducible audit script, the README rewritten, and `.env.example`.
+Delivered: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [DATA_SOURCES.md](DATA_SOURCES.md), [FINANCIAL_METHODOLOGY.md](FINANCIAL_METHODOLOGY.md), [API_CONTRACTS.md](API_CONTRACTS.md), [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md), the legacy script relocated to `legacy/` with pinned deps and a reproducible audit script (removed after Phase 6), the README rewritten, and `.env.example`.
 
 ## Phase 1 — Foundation ✅
 **Goal:** an empty-but-real application. `docker compose up` gives a web shell talking to an API backed by a migrated Postgres, and CI is green.
@@ -107,8 +107,26 @@ Delivered (details in [ARCHITECTURE.md §14](ARCHITECTURE.md#14-what-phase-5-imp
 
 **Exit criteria:** risk measures match hand-computed values in the API and the browser shows exactly the API's values, saying why a measure is unavailable. **Met for SYNTHETIC prices and rates** (`backend/tests/unit/test_risk_calculators.py`, `backend/tests/api/test_risk.py`, `frontend/e2e/risk.seeded.spec.ts`). A **live FRED refresh** checked against FRED's own DTB3 values is **not met yet**: no key is configured and `api.stlouisfed.org` is not reachable from the development environment (open decision 4).
 
-## Phase 6 — Forecasting
-Walk-forward framework, baselines, revenue and earnings forecasts (seasonal naive, ETS, regularized regression on lags), return forecasts with honest baseline comparison, scenarios and sensitivity, accuracy tracking. A write-up compares against the legacy method using `legacy/audit/`. Then retire `legacy/`.
+## Phase 6 — Forecasting — built, local only
+**Goal:** revenue, earnings and return forecasts that are evaluated honestly: walk-forward on point-in-time data, always against naive baselines, saying so when they do not beat them.
+
+Owner decisions for this phase (2026-12-14): models in **pure Python, with no new dependencies**; forecasting is **local only**, like risk; `legacy/` is **removed after the write-up**.
+
+Delivered (details in [ARCHITECTURE.md §15](ARCHITECTURE.md#15-what-phase-6-implements) and [FORECASTING.md](FORECASTING.md)):
+
+1. Walk-forward framework (`backend/app/forecasting/evaluation.py`): expanding window, no shuffling, every forecaster at the same origins and steps; MAE, RMSE, bias, MASE and MAPE (MAPE withheld when actuals approach zero); empirical intervals from backtest errors; a verdict of `beats_baselines`, `does_not_beat_baseline` or `not_enough_evaluation`.
+2. Quarterly revenue and net income: seasonal naive and drift baselines; additive Holt-Winters (ETS) and ridge regression on seasonal lags. The data is point in time: only facts filed by the as-of date, and backtest origins replay each quarter as first filed.
+3. Returns: H-day log returns with zero-return and historical-mean baselines, and ridge regression on momentum features.
+4. Scenarios and sensitivity: bull and bear growth shifts stored with the run, and a sensitivity table computed on read.
+5. Accuracy tracking: stored runs gain realized values as filings and prices arrive; `/forecasts/accuracy` summarizes errors by target, series and role.
+6. Storage and API: migration `0005` (`forecast_runs`, `forecast_points`, `forecast_evaluations`); six local-only endpoints ([API_CONTRACTS.md §7](API_CONTRACTS.md#7-phase-6-endpoints-forecasting-implemented)).
+7. UI: the Forecasting page, with a form to create a run, a run list, a verdict in words, a chart with interval band, baseline and table view, the backtest, sensitivity and realized tables, inputs, limitations, and deletion with a named confirmation.
+8. Tests: hand-computed unit tests for every model and metric; API tests on the SYNTHETIC seasonal company (including the as-of cutoff and a restatement) and on synthetic random-walk and regime prices; Vitest for the screens; seeded Playwright flows for a revenue run and a return run.
+9. The legacy comparison ([FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method)), run offline on SYNTHETIC prices. After it, `legacy/` was removed.
+
+**Deviations:** no scikit-learn or statsmodels (owner decision); `app/forecasting/` rather than `app/analytics/forecasting/`; no significance test on "beats baseline" (stated on every run).
+
+**Exit criteria:** every forecast is backtested walk-forward and compared with its baselines, and the UI says when it does not beat them. **Met for SYNTHETIC filings and prices** (`backend/tests/unit/test_forecasting_core.py`, `backend/tests/api/test_forecasting.py`, `frontend/e2e/forecasting.seeded.spec.ts`). On the fixture company, Holt-Winters does **not** beat the drift baseline, and the page says so. No forecast has yet been made on real filings or prices, because no live SEC, Tiingo or FRED run has been performed (open decisions 1–4).
 
 ## Phase 7 — Reporting
 CSV/XLSX/PDF for company summary, comparison, portfolio, risk and forecast. Methodology/sources/limitations appendix. Export gating by `redistribution_allowed`. Reconciliation tests.
@@ -128,6 +146,8 @@ Performance (query plans, caching), security review (threat model, dependency au
 | Market data | **No paid provider for now**; nothing may assume market prices are available | Phase 1 |
 | Price sources | **CSV import of user-provided prices, plus a Tiingo adapter** off until the owner adds a key | Phase 4 |
 | Portfolio access | **Single owner, local only**; accounts deferred | Phase 4 |
+| Forecasting stack and access | **Pure Python, no new dependencies; local only** | Phase 6 |
+| Fate of `legacy/` | **Removed** after the Phase 6 comparison ([FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method)); git history and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) keep the record | Phase 6 |
 
 ## Open decisions
 
@@ -139,4 +159,3 @@ Performance (query plans, caching), security review (threat model, dependency au
 | 4 | **Live FRED verification**: an owner key, and network access to `api.stlouisfed.org` | Phase 5 exit | Request a free key in your own FRED account, set `FRED_API_KEY` in `.env`, refresh DTB3 for a recent month and compare a few values with the FRED series page ([MARKET_DATA.md §7.2](MARKET_DATA.md#72-fred)) |
 | 5 | **Authentication** approach (deferred from Phase 4) | Before any shared deployment | Server-side sessions with per-user portfolio ownership (`owner_id` checked on every query) |
 | 6 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |
-| 7 | Fate of `legacy/` after Phase 6 | Phase 6 | Remove; the audit document preserves the findings |

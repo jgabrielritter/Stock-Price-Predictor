@@ -52,7 +52,7 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 | ORM / migrations | SQLAlchemy 2.0 (typed, sync), Alembic | Sync engine: simpler, and the API is not I/O-bound on many concurrent upstream calls. Revisit only if profiling says so. |
 | DB | PostgreSQL 16 | `NUMERIC` for money and source values; `JSONB` for run parameters and validation details |
 | Python tooling | `uv` + `pyproject.toml` + `uv.lock`, Ruff (lint+format), mypy | Phase 1 runs mypy **strict on the whole backend**, tests included (with relaxed overrides for test helpers). |
-| Analytics | pandas, NumPy, scikit-learn (Phase 6 only), statsmodels only if needed | |
+| Analytics | Pure Python: `Decimal` for accounting, floats for statistics | **Deviation:** the plan named pandas, NumPy and scikit-learn. No phase needed them; Phase 6 fits its small models (ridge, Holt-Winters) in pure Python (§15.3). |
 | Frontend | Next.js (App Router), React, TypeScript (strict), Tailwind CSS; charts as hand-built SVG | As briefed, except charts: Phase 3's single-series trend chart is plain SVG instead of Recharts (see §12.3). A charting library can still be added when a chart needs one. |
 | API contract | FastAPI OpenAPI → `openapi-typescript` → `frontend/lib/api/schema.d.ts` | CI fails if the generated file is stale. This replaces "shared types" without a shared package. |
 | Server state in UI | TanStack Query | Caching, loading and error states without hand-rolled hooks |
@@ -65,7 +65,7 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 
 * **No top-level `analytics/`.** Analytics live in `backend/app/analytics/` as a pure-function package. A second top-level Python package would need its own dependency set or `sys.path` tricks, with no benefit.
 * **No top-level `database/`.** Alembic needs the SQLAlchemy metadata, so migrations live in `backend/alembic/`. There are **no seed files containing financial data**. Reference data (data-source registry, line-item definitions, XBRL concept mappings) ships as versioned files in `backend/app/reference/` and loads via migration or CLI.
-* **`legacy/`** holds the original script until Phase 6 supersedes it.
+* **`legacy/`** held the original script until Phase 6 compared it with the new forecasting ([FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method)); it was then removed. Git history keeps it (last at commit `1d02d43`).
 
 ## 4. Target repository layout
 
@@ -88,7 +88,7 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 │   │   │   ├── periods/             # fiscal period derivation (Q4, TTM, YTD differencing)
 │   │   │   ├── portfolio/           # lots, cost basis, TWR, XIRR
 │   │   │   ├── risk/                # volatility, drawdown, beta, Sharpe, concentration
-│   │   │   └── forecasting/         # Phase 6
+│   │   │   └── forecasting/         # Phase 6 (built as top-level app/forecasting/, §15.1)
 │   │   ├── ingestion/
 │   │   │   ├── sec/                 # client (rate limit, User-Agent), submissions, companyfacts
 │   │   │   ├── market/              # MarketDataProvider protocol + adapters
@@ -113,7 +113,6 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 │   ├── lib/format/              # currency, %, ratio, large-number, date formatters (unit-tested)
 │   └── tests/ + e2e/            # Vitest, Playwright
 ├── docs/
-├── legacy/                      # original script + audit reproduction (removed after Phase 6)
 ├── scripts/                     # dev helpers (generate API types, load fixtures)
 ├── .github/workflows/
 ├── docker-compose.yml
@@ -454,3 +453,53 @@ Every risk and rate endpoint is local-only, with the same `require_local_feature
 ### 14.4 End-to-end data
 
 `backend/tests/e2e_seed.py` adds three longer SYNTHETIC price series (`SYNTH-MKT`, `FXDV`, `FXIN`; 130 weekdays) and a SYNTHETIC `DTB3` series, all through the real CSV pipelines. `frontend/e2e/risk.seeded.spec.ts` checks that the browser shows exactly the API's measures for a security and a correlation matrix (where a short series limits only its own pairs), and that a portfolio built in the browser reports its measures and a sector HHI of 1 (both holdings are SIC division D).
+
+## 15. What Phase 6 implements
+
+Phase 6 adds forecasts of quarterly revenue and net income and of multi-day log returns. Every forecast is backtested walk-forward against naive baselines, and the verdict says when it does not beat them. Models, evaluation and the legacy comparison are in [FORECASTING.md](FORECASTING.md); the requirements in [FINANCIAL_METHODOLOGY.md §6](FINANCIAL_METHODOLOGY.md#6-forecasting); endpoints in [API_CONTRACTS.md §7](API_CONTRACTS.md#7-phase-6-endpoints-forecasting-implemented); tables in [DATA_DICTIONARY.md](DATA_DICTIONARY.md#forecasting--implemented-phase-6).
+
+### 15.1 Backend layout added
+
+```text
+backend/app/
+├── forecasting/
+│   ├── linear.py        # least squares and ridge by normal equations (Gaussian elimination)
+│   ├── levels.py        # seasonal naive, drift, additive Holt-Winters, ridge on seasonal lags
+│   ├── returns.py       # zero return, historical mean, ridge on momentum (H-day log returns)
+│   ├── evaluation.py    # walk-forward backtests, MAE/RMSE/bias/MASE/MAPE, verdicts, intervals
+│   └── scenarios.py     # bull/bear growth shifts and the sensitivity table
+├── models/forecast.py   # ForecastRun, ForecastPoint, ForecastEvaluation
+├── schemas/forecasting.py
+├── services/forecasting.py  # point-in-time quarterly series, run creation, realized values, accuracy
+└── api/v1/forecasting.py
+```
+
+Migration `0005` adds `forecast_runs`, `forecast_points` and `forecast_evaluations`. A run stores what it was given and what it produced: inputs, assumptions, parameters, backtest records, limitations, the model and baseline forecasts with intervals, and the scenario paths. Sensitivity, realized values and the accuracy summary are computed on read, so a run gains its realized values when later filings or prices arrive without being rewritten.
+
+The forecasting core sits beside `risk/` as a top-level package of pure functions. It imports nothing from the database layer, and its tests compare against hand-computed values. Fundamentals are built point in time: the history at each backtest origin uses only facts filed by then, and each value is the first-filed version. Later restatements are listed as inputs, not silently used.
+
+All forecasting endpoints are local-only, with the same `require_local_features` gate as portfolios and risk (§13.2).
+
+### 15.2 Frontend added
+
+`features/forecasting/` holds the Forecasting page (`app/forecasting`). A form creates a run: target, company or security, model, horizon, as-of date and bull/bear shifts. A run list sits beside the selected run, which shows:
+
+* a verdict that compares the model with the strongest baseline in words;
+* an SVG chart of history, the model with its interval band and the dashed baseline, with a keyboard and pointer crosshair, a legend and a table view;
+* the forecast, backtest, sensitivity and realized tables;
+* inputs and limitations.
+
+Deleting a run takes a two-step, named confirmation. The navigation entry is now available.
+
+### 15.3 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| scikit-learn and statsmodels for models | Pure Python (ridge by normal equations, additive Holt-Winters by grid search) | Owner decision for this phase: no new dependencies. The models are small, and hand-computed tests pin them exactly. |
+| `app/analytics/forecasting/` | `app/forecasting/` | Matches the layout of `risk/` and `portfolio/` as built. |
+| Keep `legacy/` as the reference baseline | Removed after the comparison | Owner decision ([ROADMAP.md](ROADMAP.md#decisions-made)). The comparison script and results are recorded in [FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method). |
+| Statistical significance of "beats baseline" | Point comparison of backtest errors with a minimum number of origins | A test like Diebold-Mariano needs more origins than quarterly data gives. The limitation is stated on every run. |
+
+### 15.4 End-to-end data
+
+`backend/tests/e2e_seed.py` also ingests the SYNTHETIC `RETAIL` fixture company: seasonal quarters, with one restated quarter so point-in-time handling is visible. It adds `SYNTH-TREND`, 421 weekdays of SYNTHETIC regime-switching prices. `frontend/e2e/forecasting.seeded.spec.ts` creates a revenue run as of 2024-03-01 and checks the verdict, the restatement and the tables against the API. It also creates a return run and deletes it.

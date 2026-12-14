@@ -242,13 +242,25 @@ Deviations from the Phase 0 plan: `positions` is named `holdings`; prices are ad
 
 Deviations from the Phase 0 plan: securities are addressed by `symbol` and the correlation list is `symbols` (as in §5); the window counts daily returns, not calendar days; and a rate import endpoint was added for the CSV source. FRED refreshes run from the CLI only.
 
-## 7. Later phases (shapes to be finalized in their phase)
+## 7. Phase 6 endpoints (forecasting, implemented)
+
+**Local only**, like §5. Every run carries `statement: "Estimate, not a reported figure, a guarantee or investment advice."`, the model, training window, as-of date, verdict, evaluation and `limitations[]`. Values are JSON numbers: USD for fundamentals, log returns for returns. Rules: [FINANCIAL_METHODOLOGY.md §6](FINANCIAL_METHODOLOGY.md#6-forecasting).
+
+| Method | Path | Body / query | Response |
+|---|---|---|---|
+| GET | `/forecasts/models` | — | `ForecastCatalog`: per target (`revenue`, `net_income`, `log_return`) the subject kind, unit, frequency, allowed `horizons`, `default_horizon`, whether scenarios apply, `models[]` and `baselines[]` (name, description, minimum observations) |
+| POST | `/forecasts/runs` | `ForecastRunCreate`: `target`, `cik` (fundamentals) or `symbol` (returns), `model`, `horizon`, `as_of` (default today, never in the future), `bull_growth_pp` and `bear_growth_pp` (−50 to 50, defaults +5 and −5, bear ≤ bull) | `201 ForecastRunDetail` (below). `404` for an unknown company or security or one without prices; `422` for an unknown model, a horizon outside the catalog, no filings by `as_of`, or too little history (the message gives what is needed and what is available). Nothing is stored on failure |
+| GET | `/forecasts/runs` | `target`, `cik`, `symbol` (all optional) | `ForecastRunList`: `items[]` of `ForecastRunSummary` (id, target, `subject`, model, horizon and `horizon_unit`, `as_of`, training window, `verdict`, `created_at`), newest first, at most 500 |
+| GET | `/forecasts/runs/{id}` | — | `ForecastRunDetail`: the summary plus `model_version`, `model_description`, `unit`, `frequency`, `observations`, `params`, `assumptions`, `inputs` (`history[]`, `vintages`, `restated_periods`, price basis and source), `series[]` (each series and scenario with `points[]`: step, `target_label`, `target_period_end`, `point`, `lower`, `upper`), `evaluations[]`, `verdict_detail` (`status`, `detail`, `not_beaten[]`), `backtest[]`, `sensitivity[]` (fundamentals) or null, `realized[]` (steps whose actual is now known: point, actual, error), `limitations[]`, `methodology` |
+| DELETE | `/forecasts/runs/{id}` | — | `204` |
+| GET | `/forecasts/accuracy` | `target` | `ForecastAccuracy`: per target and series, the runs, realized steps, realized MAE and bias against current data |
+
+Deviations from the Phase 0 plan: the entity is a `cik` or a `symbol`; `/forecasts/accuracy` groups by series and filters by target only; a model catalog, a run list and delete were added.
+
+## 8. Later phases (shapes to be finalized in their phase)
 
 | Phase | Method | Path |
 |---|---|---|
-| 6 | POST | `/forecasts/runs` (target, entity, model, horizon, `as_of`, scenario assumptions) |
-| 6 | GET | `/forecasts/runs/{id}` (points, intervals, evaluation vs baseline) |
-| 6 | GET | `/forecasts/accuracy?target=&model=` |
 | 7 | POST | `/reports` (type, params, format `csv`·`xlsx`·`pdf`) → 202 with report id |
 | 7 | GET | `/reports/{id}`, `/reports/{id}/download` |
 

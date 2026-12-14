@@ -30,7 +30,7 @@ For each company, metric, period (exact start and end dates) and unit:
 3. **Selection policy `latest_filed`.** If several filings report the period, the displayed value comes from the most recently filed one; ties go to an amendment, then the highest accession number. The earliest filed value and its accession are kept as *first reported*.
 4. `is_restated = true` when a later filing reported a different value (`restatement_type`: `amended_filing` for a `/A` form, otherwise `later_filing`). The observation is a `warning`: the value is displayed, and the original value is shown on drill-down.
 5. If **one** filing reports two different values for the same concept, period and unit, the observation is `invalid` and its value is null until reviewed. FinSight does not choose between them.
-6. *(Not built.)* Point-in-time mode for forecasting (§6) will select the latest filing with `acceptance_datetime ≤ as_of`. `acceptance_datetime` is already stored.
+6. **Point in time (forecasting, Phase 6).** Forecasts normalize only the raw facts with `filed_date ≤ as_of`, using this same policy, and replay it at each distinct filing date so that a backtest origin sees each quarter as first filed ([FORECASTING.md §2](FORECASTING.md#2-point-in-time)). The cutoff is the filing date, not `acceptance_datetime`: facts carry their own `filed` date, and a day's resolution is enough for quarterly data.
 
 ### 2.2 Fiscal periods
 * A fact's period comes from its own `start`/`end` dates, **never** from `fy`/`fp`, which describe the filing (a FY2024 10-K also reports FY2023 and FY2022).
@@ -225,6 +225,20 @@ Lessons from the legacy audit ([PROJECT_AUDIT.md §5](PROJECT_AUDIT.md#5-defects
 7. **Scenarios:** bull, base and bear are **explicit, user-visible assumptions** (e.g. revenue growth ±x pp, margin ±y pp) applied to the base model. They are not statistical intervals, and are labelled as assumptions.
 8. **Sensitivity:** one-way tables over the scenario drivers.
 9. **Labelling:** every forecast is displayed as an estimate, with model, training window, as-of date, baseline comparison and limitations.
+
+**Implementation (Phase 6).** Pure Python in `backend/app/forecasting/` (no numerical dependencies), stored and served by `backend/app/services/forecasting.py`, and tested against hand-computed values in `backend/tests/unit/test_forecasting_core.py` and against the SYNTHETIC fixture company in `backend/tests/api/test_forecasting.py`. The full description, with the comparison against the legacy method, is in [FORECASTING.md](FORECASTING.md). How each requirement is met:
+
+| # | How |
+|---|---|
+| 1 | Every forecaster is evaluated at the same walk-forward origins with an expanding window. Quarterly origins use every quarter with enough history; return origins are non-overlapping H-day windows. The return model trains only on windows whose target ended by the origin (a gap of H days). |
+| 2 | The only transform is the ridge feature standardization, computed from each training set alone, inside every backtest fit. |
+| 3 | Only facts filed on or before the as-of date are normalized. Each backtest origin uses the series as it stood on the filing date that first reported that quarter, so a restatement filed later is used only as an actual. |
+| 4 | Fundamentals: `seasonal_naive` and `seasonal_naive_drift`. Returns: `zero_return` (the random walk: for log returns, "last value" and "zero return" are the same forecast) and `historical_mean`. The verdict is `beats_baselines` only when the model's out-of-sample MAE is below every baseline's over at least 8 forecasts; otherwise `does_not_beat_baseline` names the baselines it did not beat, or `not_enough_evaluation`. No significance test is applied, so a narrow win on few forecasts can be luck. |
+| 5 | Returns: the H-day log return for H = 5, 21 or 63 trading days. Revenue and net income: the quarterly level for 1 to 8 quarters, with an empirical 80% interval (the 10th to 90th percentile of the model's backtest errors at each step, given at least 8 errors). |
+| 6 | MAE, RMSE, bias and MASE for every series. MASE scales by the in-sample seasonal naive one-step error at each origin (zero-return error for returns). MAPE follows the 5% rule; for returns it is always not meaningful. |
+| 7 | One driver, the growth adjustment g in percentage points per year: scenario(h) = base(h) + \|base(h)\| × ((1 + g/100)^(h/4) − 1). Defaults are +5 (bull) and −5 (bear), each from −50 to +50. Scenarios apply to fundamentals only: an assumed return would be a prediction, not a sensitivity. A separate margin driver is not implemented. |
+| 8 | A one-way table of the model path at −10, −5, 0, +5 and +10 points: the last step and the total over the horizon. |
+| 9 | Every run response and page carries "Estimate, not a reported figure, a guarantee or investment advice.", the model and version, the training window, the as-of date, the verdict with the evaluation table, and a list of limitations. |
 
 ## 7. Reports and exports
 

@@ -5,7 +5,8 @@
 | Audit date | 2026-12-09 |
 | Scope | Entire repository, all branches, full Git history |
 | Method | File-by-file inspection, history review, and **execution** of the legacy script (see [§4](#4-verification-performed)) |
-| Reproduce | `python -I legacy/audit/reproduce_findings.py` (deps: `legacy/requirements.txt`) |
+| Reproduce | `python -I legacy/audit/reproduce_findings.py` (deps: `legacy/requirements.txt`), at commit `1d02d43`: `legacy/` was removed after Phase 6 |
+| Follow-up | Phase 6 compared the legacy method with FinSight's walk-forward forecasting: [FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method) |
 
 ## 1. Summary
 
@@ -14,6 +15,8 @@ The repository contains **one 127-line Python script and a README**. There is no
 The script runs end to end, but its evaluation is methodologically invalid. It shuffles overlapping time windows into train and test sets, fits the scaler on the full dataset, and never compares against a baseline. When evaluated correctly (chronological split, naive baseline), the model is **1.9×–4.9× worse than predicting "tomorrow = today"** on synthetic random-walk data. The chart it produces plots test values against the wrong dates.
 
 **Conclusion:** there is no application architecture to preserve. The single reusable asset is the *concept* (price-series forecasting with a scikit-learn model and an interactive chart). FinSight should be built as a new, structured codebase. The original script stays in `legacy/` as a documented reference until Phase 6 replaces it with a validated forecasting module.
+
+> **Update after Phase 6.** Phase 6 built that module and compared it with the legacy method ([FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method)), and `legacy/` was then removed. Paths under `legacy/` in this audit refer to commit `1d02d43`, the last one that contains them. The findings below are unchanged.
 
 ## 2. Repository inventory
 
@@ -143,4 +146,4 @@ Nothing was deleted. The only change to existing files is the `git mv` of `.pyth
 1. **Phase 0 (this change).** Docs, legacy relocation, reproducible audit evidence, architecture, schema and API contracts.
 2. **Phase 1.** Scaffold `backend/` (FastAPI + SQLAlchemy + Alembic) and `frontend/` (Next.js) **alongside** `legacy/`. No migration of legacy code; it is not reusable as written.
 3. **Phases 2–5.** Build the SEC pipeline, company analytics, portfolio and risk modules in that order. This yields a working product before any forecasting.
-4. **Phase 6.** Implement forecasting in `backend/app/analytics/forecasting/` with walk-forward validation. Add a one-page write-up comparing it to the legacy method using `legacy/audit/reproduce_findings.py`. Then archive or remove `legacy/` (owner's call).
+4. **Phase 6.** Implement forecasting in `backend/app/analytics/forecasting/` with walk-forward validation. Add a one-page write-up comparing it to the legacy method using `legacy/audit/reproduce_findings.py`. Then archive or remove `legacy/` (owner's call). *Done: built in `backend/app/forecasting/`, compared in [FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method), and `legacy/` removed.*
