@@ -32,7 +32,7 @@ export function FilingsTable({ cik }: { cik: string }) {
               setForm(event.target.value);
               setPage(1);
             }}
-            className="rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-sm text-ink"
+            className="rounded-sm border border-line-strong bg-base px-3 py-1.5 text-sm text-ink"
           >
             <option value="">All forms</option>
             {FORMS.map((value) => (

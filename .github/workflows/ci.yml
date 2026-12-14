@@ -179,6 +179,9 @@ jobs:
           curl -fsS http://localhost:8000/api/v1/pipeline/runs | grep -q '"total":0'
           curl -fsS http://localhost:8000/api/v1/companies | grep -q '"total":0'
           curl -fsS http://localhost:8000/api/v1/reference/sec-mappings | grep -q '"mapping_version"'
+          # Compose runs in development, so the local-only portfolio API answers, with nothing stored.
+          curl -fsS http://localhost:8000/api/v1/portfolios | grep -q '"items":\[\]'
+          curl -fsS http://localhost:8000/api/v1/securities | grep -q '"items":\[\]'
           curl -fsS http://localhost:3000/ > /dev/null
       - name: Install Playwright browser
         working-directory: frontend
@@ -232,7 +235,9 @@ jobs:
           --health-retries 10
     env:
       # A throwaway database seeded only with the SYNTHETIC SEC fixtures, served by the
-      # in-memory test transport. No SEC request is made and no secret is needed.
+      # in-memory test transport, and SYNTHETIC user-provided prices (SYNTH-A, SYNTH-IDX)
+      # imported through the CSV pipeline. No SEC or price-provider request is made and no
+      # secret is needed.
       E2E_DATABASE_URL: postgresql+psycopg://finsight:ci-only-password@localhost:5432/finsight_e2e
     steps:
       - uses: actions/checkout@v4
@@ -250,7 +255,7 @@ jobs:
         run: |
           (cd backend && uv sync --frozen)
           (cd frontend && npm ci)
-      - name: Seed the end-to-end database from the SYNTHETIC fixtures
+      - name: Seed the end-to-end database from the SYNTHETIC fixtures and prices
         working-directory: backend
         run: uv run python -m tests.e2e_seed "$E2E_DATABASE_URL"
       - name: Start the API on the seeded database
@@ -275,7 +280,7 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-      - name: Playwright (search → company → statements → popover → comparison)
+      - name: Playwright (company flow and portfolio flow)
         working-directory: frontend
         env:
           E2E_SEEDED: "1"

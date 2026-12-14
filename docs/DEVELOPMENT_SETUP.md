@@ -1,6 +1,6 @@
 # Development Setup
 
-Status: **Phase 3 (company analytics)**. The commands on this page were run in the development environment, except the SEC commands that contact the SEC, which are marked. For Phase 3: backend and frontend checks, the seeded analytics flow against a local PostgreSQL, and the Compose stack started with no `.env` (all services healthy, migrations applied, default Playwright suite passing, database-outage check passing). The Docker images were built with the development environment's proxy certificate added in scratch copies of the Dockerfiles; the Dockerfiles in the repository are unchanged.
+Status: **Phase 4 (market data and portfolios)**. The commands on this page were run in the development environment, except the SEC and Tiingo commands that contact those services, which are marked. For Phase 4: backend and frontend checks, the seeded company and portfolio flows against a local PostgreSQL, and the default Playwright suite against a fresh, migrated database in development mode. The Compose stack was last started for Phase 3 (no `.env`; all services healthy, migrations applied, default Playwright suite and database-outage check passing). The Docker images were built with the development environment's proxy certificate added in scratch copies of the Dockerfiles; the Dockerfiles in the repository are unchanged.
 
 What runs today:
 
@@ -126,6 +126,20 @@ With Docker, run the same commands inside the API container, e.g. `docker compos
 
 These commands contact the SEC. **They have not been run from the development environment used to build Phase 2**, because SEC hosts are blocked there and no contact address has been configured.
 
+### Prices and portfolios
+
+Full reference: [MARKET_DATA.md](MARKET_DATA.md). Portfolios and price imports are served only while `FINSIGHT_ENV` is `development` (the default) or `test`: there is no login yet. Import a CSV of daily prices you supply (no key or network needed):
+
+```bash
+uv run python -m app.cli prices import-csv --symbol SPY --currency USD --file ~/prices/spy.csv --security-type etf
+```
+
+```bash
+uv run python -m app.cli prices status
+```
+
+The same import is in the web app under **Portfolios → Prices**. Prices imported this way are labelled user-provided everywhere. Automatic refresh needs `MARKET_DATA_PROVIDER=tiingo` and your own `TIINGO_API_KEY` in `.env`; then `uv run python -m app.cli prices refresh --symbol SPY`. **Tiingo has not been called from the development environment** (no key, and `api.tiingo.com` is blocked there). Exit codes match the SEC CLI.
+
 ### Checks (the same commands CI runs)
 
 ```bash
@@ -221,9 +235,9 @@ npx playwright test --trace off
 
 Set `E2E_BASE_URL` to test a stack on another address. The `mobile` project emulates a Pixel 7 and checks that pages do not scroll sideways.
 
-#### Seeded analytics flow (SYNTHETIC fixtures)
+#### Seeded flows (SYNTHETIC fixtures and prices)
 
-The Phase 3 flow (search → company → statements → metric popover → comparison) needs companies, so it runs against a separate, throwaway database seeded from the **synthetic** SEC fixtures. The seeder is test code (`backend/tests/e2e_seed.py`); it refuses any database whose name does not end in `_e2e`, and it makes no SEC request. With a local PostgreSQL (the URL below uses the `.env.example` credentials):
+The Phase 3 flow (search → company → statements → metric popover → comparison) needs companies, and the Phase 4 flow (prices → portfolio → ledger → holdings and returns → void → delete) needs prices. Both run against a separate, throwaway database seeded from the **synthetic** SEC fixtures and two **synthetic** price series (`SYNTH-A`, `SYNTH-IDX`). The seeder is test code (`backend/tests/e2e_seed.py`). It refuses any database whose name does not end in `_e2e`, and it contacts neither SEC nor a price provider. With a local PostgreSQL (the URL below uses the `.env.example` credentials):
 
 ```bash
 createdb -h localhost -U finsight finsight_e2e
@@ -243,7 +257,7 @@ Then build and start the frontend against that API (`NEXT_PUBLIC_API_BASE_URL=ht
 E2E_SEEDED=1 npx playwright test --trace off
 ```
 
-`E2E_SEEDED=1` selects only `e2e/seeded.spec.ts`; without it, the seeded spec is skipped and the default suite expects an empty database. The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
+`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio flow needs the API in development or test mode (the default). The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
 
 ## 4. API contract and generated types
 
@@ -291,7 +305,8 @@ Expected output is recorded in [PROJECT_AUDIT.md §4](PROJECT_AUDIT.md#4-verific
 
 * **Documentation links** in the web app point to `docs/` on the `main` branch. They resolve once this branch is merged.
 * **`NEXT_PUBLIC_API_BASE_URL` is a build-time value.** One image cannot be pointed at different APIs without a rebuild. This is acceptable for local and single-host use; revisit when a deployment target is chosen (Phase 8).
-* **No authentication or rate limiting.** Every Phase 1 endpoint is read-only and returns no user data. Both are required before portfolios exist (Phase 4).
+* **No authentication or rate limiting.** Portfolios (Phase 4) belong to one implicit owner and are served only in development and test, with browser writes allowed only there ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts are required before any shared deployment.
+* **Live Tiingo refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)).
 * **Live SEC ingestion is unverified.** See the checklist in [SEC_INGESTION.md §9](SEC_INGESTION.md#9-live-verification-checklist).
 * **No scheduler.** Ingestion runs when someone runs the CLI (or a cron job you set up).
 * **Sandboxed environments with TLS interception.** Image builds download packages from PyPI and npm. Behind a proxy that re-signs TLS (as in some cloud development sandboxes), the base images must trust the proxy's CA. Ordinary machines and GitHub Actions need nothing extra.
@@ -301,7 +316,7 @@ Expected output is recorded in [PROJECT_AUDIT.md §4](PROJECT_AUDIT.md#4-verific
 | Phase | Host | Purpose | Credential |
 |---|---|---|---|
 | 2 | `www.sec.gov`, `data.sec.gov` | Tickers, submissions, company facts | None; `SEC_USER_AGENT` contact required |
-| 4 | Market-data provider (not chosen; no paid provider for now) | Daily prices | Depends on provider |
+| 4 | `api.tiingo.com` (optional; CSV import needs no network) | Daily prices | Your own `TIINGO_API_KEY` |
 | 5 | `api.stlouisfed.org` | Risk-free rate (DTB3) | FRED API key |
 
-In Claude Code cloud sessions these hosts must be on the environment's network allowlist; as of Phase 2 they are still blocked. Neither tests nor CI need them.
+In Claude Code cloud sessions these hosts must be on the environment's network allowlist; as of Phase 4 they are still blocked. Neither tests nor CI need them.

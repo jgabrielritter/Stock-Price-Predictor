@@ -39,6 +39,22 @@ export type MetricInputValue = Schemas["MetricInputValueOut"];
 export type Comparison = Schemas["Comparison"];
 export type AlignmentWarning = Schemas["AlignmentWarning"];
 export type DisplayFormat = MetricSeries["display_format"];
+export type Security = Schemas["SecurityOut"];
+export type PriceCoverage = Schemas["PriceCoverage"];
+export type PriceSourceRef = Schemas["PriceSourceRef"];
+export type PriceImportRequest = Schemas["PriceImportRequest"];
+export type PriceImportResult = Schemas["PriceImportResult"];
+export type Portfolio = Schemas["PortfolioOut"];
+export type PortfolioInput = Schemas["PortfolioIn"];
+export type PortfolioPatch = Schemas["PortfolioPatch"];
+export type Transaction = Schemas["TransactionOut"];
+export type TransactionInput = Schemas["TransactionIn"];
+export type TransactionType = TransactionInput["txn_type"];
+export type Holdings = Schemas["Holdings"];
+export type Holding = Schemas["HoldingOut"];
+export type PortfolioWarning = Schemas["PortfolioWarning"];
+export type PortfolioPerformance = Schemas["Performance"];
+export type PerformancePoint = Schemas["PerformancePoint"];
 export type ComparisonQuery = {
   ciks: string[];
   view: AnalyticsView;
@@ -194,5 +210,85 @@ export const fetchComparison = ({ ciks, view, fiscalYear, fiscalPeriod }: Compar
           fiscal_period: fiscalPeriod,
         },
       },
+    }),
+  );
+
+// ----------------------------------------------------------------------- Phase 4 (local only)
+
+export const fetchSecurities = () => request(() => api.GET("/api/v1/securities"));
+
+export const importPrices = (body: PriceImportRequest) =>
+  request(() => api.POST("/api/v1/prices/imports", { body }));
+
+export const fetchPortfolios = () => request(() => api.GET("/api/v1/portfolios"));
+
+export const fetchPortfolio = (id: number) =>
+  request(() =>
+    api.GET("/api/v1/portfolios/{portfolio_id}", { params: { path: { portfolio_id: id } } }),
+  );
+
+export const createPortfolio = (body: PortfolioInput) =>
+  request(() => api.POST("/api/v1/portfolios", { body }));
+
+export const updatePortfolio = (id: number, body: PortfolioPatch) =>
+  request(() =>
+    api.PATCH("/api/v1/portfolios/{portfolio_id}", {
+      params: { path: { portfolio_id: id } },
+      body,
+    }),
+  );
+
+/** DELETE answers 204 with no body, so it is checked by status rather than unwrapped. */
+export async function deletePortfolio(id: number): Promise<void> {
+  let response: Response;
+  let error: unknown;
+  try {
+    ({ response, error } = await api.DELETE("/api/v1/portfolios/{portfolio_id}", {
+      params: { path: { portfolio_id: id } },
+    }));
+  } catch {
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+  }
+  if (response.ok) return;
+  if (isProblem(error)) {
+    throw new ApiError("http", error.detail ?? error.title, response.status, error);
+  }
+  throw new ApiError("http", `The API responded with HTTP ${response.status}.`, response.status);
+}
+
+export const fetchTransactions = (id: number) =>
+  request(() =>
+    api.GET("/api/v1/portfolios/{portfolio_id}/transactions", {
+      params: { path: { portfolio_id: id }, query: { include_voided: true } },
+    }),
+  );
+
+export const addTransaction = (id: number, body: TransactionInput) =>
+  request(() =>
+    api.POST("/api/v1/portfolios/{portfolio_id}/transactions", {
+      params: { path: { portfolio_id: id } },
+      body,
+    }),
+  );
+
+export const voidTransaction = (id: number, transactionId: number, reason: string) =>
+  request(() =>
+    api.POST("/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void", {
+      params: { path: { portfolio_id: id, transaction_id: transactionId } },
+      body: { reason },
+    }),
+  );
+
+export const fetchHoldings = (id: number) =>
+  request(() =>
+    api.GET("/api/v1/portfolios/{portfolio_id}/holdings", {
+      params: { path: { portfolio_id: id } },
+    }),
+  );
+
+export const fetchPerformance = (id: number) =>
+  request(() =>
+    api.GET("/api/v1/portfolios/{portfolio_id}/performance", {
+      params: { path: { portfolio_id: id } },
     }),
   );

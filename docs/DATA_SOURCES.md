@@ -1,6 +1,6 @@
 # Data Sources and Licensing
 
-Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is registered in the database (`data_sources.code = 'sec_edgar'`, enabled by migration `0002`). The Phase 2 ingestion pipeline is built and tested offline against synthetic SEC-format fixtures. **It has not yet been run against the live SEC**: it needs the owner's `SEC_USER_AGENT` contact and network access to the SEC hosts, and the client refuses to make any request without that contact ([SEC_INGESTION.md](SEC_INGESTION.md)). **No paid market-data provider will be used for now**, and nothing may assume market prices are available: the market-data evaluation below is kept as input for Phase 4, not as a commitment. Terms below were checked on **2026-12-09** from provider pages and secondary sources (links at the end). Provider terms change, so **re-verify each before enabling it**, and record the check date here.
+Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is registered in the database (`data_sources.code = 'sec_edgar'`, enabled by migration `0002`). The Phase 2 ingestion pipeline is built and tested offline against synthetic SEC-format fixtures. **It has not yet been run against the live SEC**: it needs the owner's `SEC_USER_AGENT` contact and network access to the SEC hosts, and the client refuses to make any request without that contact ([SEC_INGESTION.md](SEC_INGESTION.md)). **No paid market-data provider will be used for now**, and nothing may assume market prices are available. Phase 4 implemented two price sources (decided 2026-12-14): a **CSV import of prices you supply**, labelled user-provided, and a **Tiingo** adapter that stays off until you configure your own key. Tiingo has **not** been called live. Details: [MARKET_DATA.md](MARKET_DATA.md). Terms below were checked on **2026-12-09** from provider pages and secondary sources (links at the end). Provider terms change, so **re-verify each before enabling it**, and record the check date here.
 
 > FinSight is not a licensed redistributor of market data. Until a licensing decision is made (see [Open decisions](#open-decisions)), any market prices shown in a *shared or public* deployment must come from a source whose terms allow it.
 
@@ -11,9 +11,11 @@ Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is r
 | Company identity, filings, financial statements | **SEC EDGAR** (`data.sec.gov`) | Recommended, no key | US government public data; fair-access rules apply |
 | Ticker ↔ CIK ↔ exchange map | SEC `company_tickers_exchange.json` | Recommended | As above |
 | Sector / industry | SEC SIC code (from submissions) | Recommended | As above. GICS is proprietary (MSCI/S&P) and is not used. |
-| Daily prices (dev) | **Tiingo EOD** *or* **Alpha Vantage** (user-supplied key) | Needs owner decision | Internal/personal use on free plans; redistribution needs a separate license |
-| Daily prices (legacy/dev only) | Yahoo via `yfinance` | Dev-only adapter, off by default | Unofficial; personal use |
-| Benchmark | ETF proxy (e.g. SPY) from the same price provider | — | Index levels (S&P DJI etc.) are licensed separately |
+| Daily prices | **Your own CSV file** (`price_csv_import`) | Implemented (Phase 4); labelled user-provided, unverified | Whatever terms apply to where you got the file |
+| Daily prices | **Tiingo EOD** (`tiingo`, your own key) | Implemented (Phase 4), off until configured; not verified live | Internal/personal use on free plans; redistribution needs a separate license |
+| Daily prices (alternative) | Alpha Vantage | Not implemented | As Tiingo |
+| Daily prices (legacy only) | Yahoo via `yfinance` | Not implemented, by decision | Unofficial; personal use |
+| Benchmark | ETF proxy (e.g. SPY), its prices imported or refreshed like any security | Implemented (Phase 4) | Index levels (S&P DJI etc.) are licensed separately |
 | Risk-free rate | FRED series `DTB3` (3-month T-bill) or U.S. Treasury daily rates | Recommended | Treasury and Fed rate data are public; FRED requires a free API key |
 
 ## 1. SEC EDGAR
@@ -94,21 +96,23 @@ The full list of checks, with the status each produces, is in [SEC_INGESTION.md 
 
 Results go to `validation_results`, keyed by run and CIK, and are shown on the company data-quality panel and the Data Sources page.
 
-### Market prices (planned, Phase 4)
+### Market prices (implemented in Phase 4)
 
 | Check | Severity |
 |---|---|
-| Price ≤ 0, high < low, close outside [low, high] | error → excluded |
-| Daily return magnitude > 50% without a split record | warning |
-| Missing trading days vs exchange calendar | info |
-| Latest price older than 3 trading days | warning |
+| Price ≤ 0, high < low, open or close outside [low, high], dividend or split ratio ≤ 0 | failed → row excluded |
+| Close-to-close move above 50% without a split that day | warning, row stored and flagged |
+| More than 3 consecutive weekdays without a price (no exchange calendar yet) | warning, nothing filled in |
+| Latest price more than 3 weekdays before the run | warning |
+
+Results go to `validation_results` with `security_id` set ([MARKET_DATA.md §4](MARKET_DATA.md#4-price-checks)).
 
 ## Open decisions
 
-1. **Price provider for development:** Tiingo (recommended) or Alpha Vantage. Owner must create the account and key; the key is stored only in the environment.
+1. ~~Price provider for development~~ — decided in Phase 4: CSV import plus Tiingo with your own key, kept only in the environment ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)). Live Tiingo verification is still pending.
 2. **Deployment visibility:** private (owner only), or a public portfolio demo. A public demo needs a provider license that permits display, or must restrict itself to SEC-derived fundamentals.
 3. **SEC contact string** for `SEC_USER_AGENT`. Still open: it blocks the first live ingestion. Format and setup: [SEC_INGESTION.md §1](SEC_INGESTION.md#1-configuration).
-4. **Network access** for cloud development sessions: `data.sec.gov`, `www.sec.gov`, the chosen price provider's API host, and `api.stlouisfed.org` are **blocked** in the cloud development environment (still true during Phase 2). Live SEC verification needs an environment that allows the two SEC hosts.
+4. **Network access** for cloud development sessions: `data.sec.gov`, `www.sec.gov`, the chosen price provider's API host, and `api.stlouisfed.org` are **blocked** in the cloud development environment (still true during Phase 4; `api.tiingo.com` is blocked too). Live SEC verification needs an environment that allows the two SEC hosts.
 
 ## Sources consulted (2026-12-09)
 * SEC — [Accessing EDGAR Data](https://www.sec.gov/os/accessing-edgar-data); [EDGAR API documentation](https://www.sec.gov/edgar/sec-api-documentation); [Developer resources](https://www.sec.gov/developer); [Rate control limits announcement](https://www.sec.gov/filergroup/announcements-old/new-rate-control-limits)

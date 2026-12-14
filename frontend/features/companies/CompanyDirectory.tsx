@@ -52,7 +52,7 @@ export function CompanyDirectory() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={100}
-            className="mt-1 w-full rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-sm text-ink"
+            className="mt-1 w-full rounded-sm border border-line-strong bg-base px-3 py-1.5 text-sm text-ink"
           />
         </div>
         <button
@@ -72,7 +72,7 @@ export function CompanyDirectory() {
               setSort(event.target.value as CompanySort);
               setPage(1);
             }}
-            className="mt-1 rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-sm text-ink"
+            className="mt-1 rounded-sm border border-line-strong bg-base px-3 py-1.5 text-sm text-ink"
           >
             {SORTS.map((option) => (
               <option key={option.value} value={option.value}>

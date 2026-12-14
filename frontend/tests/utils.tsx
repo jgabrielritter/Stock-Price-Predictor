@@ -20,14 +20,19 @@ export function renderWithClient(ui: ReactElement) {
 
 type Route = { status: number; body: unknown } | "network-error";
 
-/** Stub global fetch with per-path responses (path = URL pathname, e.g. /api/v1/health). */
+/**
+ * Stub global fetch with per-path responses (path = URL pathname, e.g. /api/v1/health). A key
+ * may start with a method ("POST /api/v1/portfolios"); that key wins over the bare path.
+ */
 export function stubApi(routes: Record<string, Route>) {
   const fetchMock = vi.fn(async (input: Request | string) => {
     const url = new URL(typeof input === "string" ? input : input.url);
-    const route = routes[url.pathname];
+    const method = typeof input === "string" ? "GET" : input.method;
+    const route = routes[`${method} ${url.pathname}`] ?? routes[url.pathname];
     if (route === undefined) throw new Error(`Unexpected request in test: ${url.pathname}`);
     if (route === "network-error") throw new TypeError("Failed to fetch");
     const isProblem = route.status >= 400 && typeof route.body === "object" && route.body !== null && "title" in route.body;
+    if (route.status === 204) return new Response(null, { status: 204 });
     return new Response(JSON.stringify(route.body), {
       status: route.status,
       headers: { "Content-Type": isProblem ? "application/problem+json" : "application/json" },

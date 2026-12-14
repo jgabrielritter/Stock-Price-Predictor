@@ -1,6 +1,6 @@
 # Financial Methodology
 
-Status: **§2 and §3 implemented (Phases 2–3)**; §4–§7 proposed. `METHODOLOGY_VERSION = 0.2`. This document is the specification that the `backend/app/analytics/` implementations and their tests are written against. A formula change means a change here, a version bump, and a test change in the same PR.
+Status: **§2 and §3 implemented (Phases 2–3), §4 implemented (Phase 4)**; §5–§7 proposed. `METHODOLOGY_VERSION = 0.2`. This document is the specification that the `backend/app/analytics/` implementations and their tests are written against. A formula change means a change here, a version bump, and a test change in the same PR.
 
 FinSight is an analytical and educational tool. Nothing it computes is investment advice, and historical metrics do not predict future results.
 
@@ -150,16 +150,36 @@ Implemented in Phase 3 (`GET /api/v1/comparisons`, 2–6 companies).
 
 ## 4. Portfolio accounting
 
-* **Ledger is the source of truth.** Positions, cost basis and P&L are recomputed from `portfolio_transaction`.
-* **Cost basis:** FIFO by default; average cost is selectable per portfolio. Buy fees are added to basis; sell fees reduce proceeds.
-* **Realized P&L** = proceeds net of fees − cost basis of lots relieved.
-* **Unrealized P&L** = quantity × latest close − remaining cost basis. Valued at the **latest available close**, and that date is displayed. If no price is available, the position shows "unpriced" and is excluded from market value totals, with a warning.
-* **Splits** adjust quantity and per-unit basis; total basis is unchanged.
-* **Dividends** are cash income, recorded on the pay-date transaction. Reinvestment is a separate buy.
-* **Time-weighted return (TWR):** daily valuation; sub-period returns are chain-linked across external cash flows (deposits/withdrawals). Flows are assumed at the start of the day. This is used for benchmark comparison.
-* **Money-weighted return:** XIRR on external cash flows plus ending value. It reflects the investor's own timing.
-* **Benchmark return:** TWR of the benchmark ETF's adjusted close over the same dates.
-* All accounting uses `Decimal`. Tax lots, wash sales and taxes are out of scope (stated in the UI).
+Implemented in `backend/app/portfolio/accounting.py` (pure `Decimal` functions, no floats) and tested against hand-computed ledgers in `backend/tests/unit/test_portfolio_accounting.py`. Tax lots, wash sales and taxes are out of scope; the UI says so.
+
+**Ledger.** The ledger is the only source of truth: positions, cost basis, cash and P&L are recomputed from `portfolio_transactions` on every request, replayed in (trade date, id) order. Voided transactions stay in the table and the UI, struck through, but are left out of the replay. A transaction is refused, and nothing is stored, if replaying the ledger with it fails: selling more than is held, a split of a position that isn't held, or a date in the future.
+
+| Type | Fields | Cash effect |
+|---|---|---|
+| deposit, withdrawal | amount | + / − amount. These are the **only external flows**. |
+| buy | symbol, quantity, price, fees | − (quantity × price + fees) |
+| sell | symbol, quantity, price, fees | + (quantity × price − fees) |
+| dividend | symbol, amount | + amount (cash income on the transaction date; reinvesting is a separate buy) |
+| fee | amount | − amount |
+| split | symbol, split ratio (new shares per old) | none |
+
+Amounts are stored unsigned. The type gives the direction, and the API shows the signed `cash_effect`.
+
+**Cost basis.** FIFO by default; average cost is selectable per portfolio and can be changed later, since everything is recomputed. Buy fees are added to the basis; sell fees reduce the proceeds. Realized P&L = net proceeds − basis of the lots relieved. A split multiplies the quantity by the ratio and keeps the total basis, so the per-share basis is divided by the ratio.
+
+**Valuation.** A holding is valued at the latest stored close **on or before** the valuation date, from one price source per security (see [MARKET_DATA.md §1](MARKET_DATA.md#1-sources)). The price date and source are shown. A price more than 7 days older than the valuation date is flagged **stale**. A holding with no price at all is **unpriced**: excluded from market value with a warning, never valued at cost or zero. Unrealized P&L = quantity × close − remaining basis.
+
+**Negative cash** (purchases recorded without the deposit that paid for them) is a warning on holdings. It makes performance unavailable: returns on capital that was never paid in would be meaningless.
+
+**Time-weighted return (TWR).** Daily valuation on every transaction date and every price date of a held security, from the first transaction to the end date. By default the end date is the latest day every held security has a price, never before the last transaction or after today. Prices are carried forward between their dates. External flows happen at the start of the day:
+
+r_t = V_t / (V_{t−1} + F_t) − 1, TWR = ∏(1 + r_t) − 1
+
+V_t is the end-of-day value (cash + priced holdings) and F_t is the day's net deposits minus withdrawals. TWR is annualized only for periods of at least 365 days: (1 + TWR)^(365 / days) − 1. Performance is **unavailable**, with the reason shown, when a held security has no price on some day of the period (`missing_price`), cash goes negative (`negative_cash`), there is value without capital paid in (`no_capital`), or withdrawals exceed the value (`negative_capital`). The number of valuation days that used a stale price is reported with the result.
+
+**Money-weighted return (XIRR).** The annual rate r that solves Σ CF_i / (1 + r)^(d_i / 365) = 0 over deposits (negative), withdrawals (positive) and the ending value (positive). Solved by bisection on [−99%, +100,000%]; no result is shown if there's no sign change in that range. It is shown only for periods of at least **30 days**: an annual rate extrapolated from a few days is noise.
+
+**Benchmark.** The benchmark's total return over the same dates, from the same one-source-per-security rule. It uses `adj_close` when every point in the range has one; otherwise it uses `close`, labelled as a price return without dividends. The base is the last price strictly before the start date, or the start-date price when there's none earlier. An ETF's adjusted close is a total-return proxy for its index, and fund fees make it trail the index slightly. Index levels themselves are not used: they need a separate licence.
 
 ## 5. Risk analytics
 

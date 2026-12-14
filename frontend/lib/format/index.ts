@@ -101,3 +101,64 @@ export function formatFactValue(value: Maybe<number>, unit: string): string {
   if (unit === "shares") return `${formatCount(value)} shares`;
   return `${formatExact(value)} ${unit}`;
 }
+
+/**
+ * The API sends money, quantities and returns as exact decimal strings. Convert one for display
+ * only; arithmetic stays on the server. Missing or malformed values stay missing.
+ */
+export function parseDecimal(value: Maybe<string>): number | null {
+  if (value === null || value === undefined || value.trim() === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+/** Money with two decimals and grouping: 9290 → "$9,290.00", -4 → "-$4.00". */
+export function formatMoney(value: Maybe<number>, currency = "USD"): string {
+  if (isMissing(value)) return MISSING;
+  return new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+/** Gains and losses always carry a sign: 47.5 → "+$47.50", -51 → "-$51.00", 0 → "$0.00". */
+export function formatSignedMoney(value: Maybe<number>, currency = "USD"): string {
+  if (isMissing(value)) return MISSING;
+  return new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    signDisplay: "exceptZero",
+  }).format(value);
+}
+
+/** Returns with a sign: 0.0945 → "+9.45%". */
+export function formatSignedPercent(value: Maybe<number>, fractionDigits = 2): string {
+  if (isMissing(value)) return MISSING;
+  return new Intl.NumberFormat(LOCALE, {
+    style: "percent",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+    signDisplay: "exceptZero",
+  }).format(value);
+}
+
+/** Share quantities keep up to eight decimals, without trailing zeros: "10.00000000" → "10". */
+export function formatQuantity(value: Maybe<number>): string {
+  if (isMissing(value)) return MISSING;
+  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 8 }).format(value);
+}
+
+/** A unit price as stored, with at least two decimals: 108.9 → "$108.90", 0.123456 → "$0.123456". */
+export function formatPrice(value: Maybe<number>, currency = "USD"): string {
+  if (isMissing(value)) return MISSING;
+  return new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  }).format(value);
+}

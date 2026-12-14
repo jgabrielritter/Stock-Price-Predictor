@@ -29,7 +29,7 @@ describe("ReadinessLedger", () => {
     expect(await within(data).findByText("None ingested yet")).toBeInTheDocument();
     expect(within(data).getByText("Ingestion needs configuration")).toBeInTheDocument();
     expect(await within(data).findByText("None recorded")).toBeInTheDocument();
-    expect(within(data).getByText("Not available yet")).toBeInTheDocument();
+    expect(within(data).getByText("Per ingested company")).toBeInTheDocument();
   });
 
   it("reports an unreachable API without claiming anything about the database", async () => {

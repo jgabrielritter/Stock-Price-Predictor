@@ -168,8 +168,8 @@ export function ReadinessLedger() {
         <LedgerRow
           label="Company financials"
           tone="planned"
-          status="Not available yet"
-          detail="Normalized SEC facts are listed per company under Companies. Statement views and ratios arrive in phase 3."
+          status="Per ingested company"
+          detail="Statements, ratios and comparisons are computed only for companies whose SEC filings have been ingested. Portfolio values need stored prices."
         />
       </Column>
     </div>
