@@ -42,10 +42,18 @@ test("every navigation destination opens with its title", async ({ page }) => {
 });
 
 test("unbuilt modules say so instead of showing data", async ({ page }) => {
-  for (const path of ["/risk", "/forecasting", "/reports"]) {
+  for (const path of ["/forecasting", "/reports"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
   }
+});
+
+test("risk analytics start empty in a fresh local stack, with no assumed rate", async ({ page }) => {
+  await page.goto("/risk");
+  await expect(page.getByText("No prices stored")).toBeVisible();
+  await expect(page.getByText("No rates stored")).toBeVisible();
+  await expect(page.getByRole("form", { name: "Import rates from a CSV file" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Security risk" })).toHaveCount(0);
 });
 
 test("portfolios start empty in a fresh local stack, with no invented prices", async ({ page }) => {

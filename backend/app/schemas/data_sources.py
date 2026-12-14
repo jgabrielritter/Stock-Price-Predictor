@@ -59,6 +59,14 @@ class PriceCounts(BaseModel):
     warning_rows: int = Field(description="Stored rows flagged by a validation warning")
 
 
+class RateCounts(BaseModel):
+    series: list[str] = Field(description="Series codes with at least one stored observation")
+    observations: int
+    first_date: date | None
+    last_date: date | None
+    warning_rows: int = Field(description="Stored rows flagged by a validation warning")
+
+
 class DataSourceStatus(BaseModel):
     ingestion: Literal["not_implemented", "disabled", "ready"] = Field(
         description=(
@@ -92,6 +100,10 @@ class DataSourceStatus(BaseModel):
     freshness: SourceFreshness | None
     price_counts: PriceCounts | None = Field(
         default=None, description="Stored prices; null for sources that are not price sources"
+    )
+    rate_counts: RateCounts | None = Field(
+        default=None,
+        description="Stored reference rates; null for sources that are not rate sources",
     )
     recent_errors: list[RunError]
 

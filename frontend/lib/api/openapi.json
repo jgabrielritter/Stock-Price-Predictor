@@ -154,6 +154,59 @@
         "title": "BenchmarkOut",
         "type": "object"
       },
+      "BenchmarkRef": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "adjusted_close",
+                  "close"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why beta and correlation are unavailable, if so",
+            "title": "Reason"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "basis",
+          "source",
+          "reason"
+        ],
+        "title": "BenchmarkRef",
+        "type": "object"
+      },
       "ClosedPositionOut": {
         "properties": {
           "dividends": {
@@ -870,6 +923,109 @@
         "title": "ComparisonResult",
         "type": "object"
       },
+      "ConcentrationOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "effective_n": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 / HHI",
+            "title": "Effective N"
+          },
+          "hhi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Herfindahl\u2013Hirschman index, \u03a3 weight\u00b2",
+            "title": "Hhi"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "top_1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top 1"
+          },
+          "top_1_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top 1 Name"
+          },
+          "top_5": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top 5"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "detail",
+          "hhi",
+          "effective_n",
+          "top_1",
+          "top_1_name",
+          "top_5"
+        ],
+        "title": "ConcentrationOut",
+        "type": "object"
+      },
       "ConceptMappingOut": {
         "properties": {
           "accounting_meaning": {
@@ -978,6 +1134,117 @@
           "issues"
         ],
         "title": "ConfigurationStatus",
+        "type": "object"
+      },
+      "CorrelationCell": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "status",
+          "value",
+          "observations",
+          "reason"
+        ],
+        "title": "CorrelationCell",
+        "type": "object"
+      },
+      "CorrelationMatrix": {
+        "properties": {
+          "cells": {
+            "description": "Every unordered pair once, a < b",
+            "items": {
+              "$ref": "#/components/schemas/CorrelationCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "price_sources": {
+            "items": {
+              "$ref": "#/components/schemas/PriceSourceRef"
+            },
+            "title": "Price Sources",
+            "type": "array"
+          },
+          "statement": {
+            "default": "Historical measures; not a forecast.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "symbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RiskWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "window": {
+            "$ref": "#/components/schemas/RiskWindow"
+          }
+        },
+        "required": [
+          "symbols",
+          "window",
+          "cells",
+          "price_sources",
+          "warnings",
+          "methodology"
+        ],
+        "title": "CorrelationMatrix",
         "type": "object"
       },
       "DataQualityReport": {
@@ -1302,6 +1569,17 @@
             ],
             "description": "Stored prices; null for sources that are not price sources"
           },
+          "rate_counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored reference rates; null for sources that are not rate sources"
+          },
           "recent_errors": {
             "items": {
               "$ref": "#/components/schemas/RunError"
@@ -1466,6 +1744,168 @@
         ],
         "title": "DisplayFormat",
         "type": "string"
+      },
+      "DownsideOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "quantile_5": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Historical 5% quantile of daily simple returns (linear interpolation)",
+            "title": "Quantile 5"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "worst_21_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Worst return over 21 consecutive observations",
+            "title": "Worst 21 Day"
+          },
+          "worst_21_day_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst 21 Day End"
+          },
+          "worst_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Day"
+          },
+          "worst_day_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Day Date"
+          }
+        },
+        "required": [
+          "status",
+          "observations",
+          "reason",
+          "detail",
+          "worst_day",
+          "worst_day_date",
+          "worst_21_day",
+          "worst_21_day_end",
+          "quantile_5"
+        ],
+        "title": "DownsideOut",
+        "type": "object"
+      },
+      "DrawdownOut": {
+        "properties": {
+          "measure": {
+            "$ref": "#/components/schemas/RiskMeasure"
+          },
+          "peak_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Date"
+          },
+          "recovered_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First later date back at the peak, if any",
+            "title": "Recovered On"
+          },
+          "trough_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trough Date"
+          }
+        },
+        "required": [
+          "measure",
+          "peak_date",
+          "trough_date",
+          "recovered_on"
+        ],
+        "title": "DrawdownOut",
+        "type": "object"
       },
       "FactLineage": {
         "properties": {
@@ -2039,6 +2479,66 @@
         "title": "HoldingOut",
         "type": "object"
       },
+      "HoldingWeight": {
+        "properties": {
+          "division": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division"
+          },
+          "division_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Division Name"
+          },
+          "market_value": {
+            "title": "Market Value",
+            "type": "string"
+          },
+          "sic_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic Code"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "weight": {
+            "description": "Share of priced holdings' market value (no cash)",
+            "title": "Weight",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "market_value",
+          "weight",
+          "sic_code",
+          "division",
+          "division_name"
+        ],
+        "title": "HoldingWeight",
+        "type": "object"
+      },
       "Holdings": {
         "properties": {
           "as_of": {
@@ -2356,7 +2856,9 @@
                   "reprocess",
                   "ticker_map_refresh",
                   "price_import",
-                  "price_refresh"
+                  "price_refresh",
+                  "rate_import",
+                  "rate_refresh"
                 ],
                 "type": "string"
               },
@@ -2532,7 +3034,9 @@
                   "reprocess",
                   "ticker_map_refresh",
                   "price_import",
-                  "price_refresh"
+                  "price_refresh",
+                  "rate_import",
+                  "rate_refresh"
                 ],
                 "type": "string"
               },
@@ -4112,6 +4616,103 @@
         "title": "PortfolioPatch",
         "type": "object"
       },
+      "PortfolioRisk": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings date for concentration (the window end)",
+            "title": "As Of"
+          },
+          "base_currency": {
+            "title": "Base Currency",
+            "type": "string"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenchmarkRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "concentration": {
+            "$ref": "#/components/schemas/ConcentrationOut"
+          },
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/HoldingWeight"
+            },
+            "title": "Holdings",
+            "type": "array"
+          },
+          "measures": {
+            "$ref": "#/components/schemas/ReturnMeasures"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "portfolio_id": {
+            "title": "Portfolio Id",
+            "type": "integer"
+          },
+          "price_sources": {
+            "items": {
+              "$ref": "#/components/schemas/PriceSourceRef"
+            },
+            "title": "Price Sources",
+            "type": "array"
+          },
+          "risk_free": {
+            "$ref": "#/components/schemas/RiskFreeRef"
+          },
+          "sector_concentration": {
+            "$ref": "#/components/schemas/SectorConcentrationOut"
+          },
+          "statement": {
+            "default": "Historical measures; not a forecast.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RiskWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "window": {
+            "$ref": "#/components/schemas/RiskWindow"
+          }
+        },
+        "required": [
+          "portfolio_id",
+          "base_currency",
+          "as_of",
+          "window",
+          "benchmark",
+          "risk_free",
+          "measures",
+          "concentration",
+          "sector_concentration",
+          "holdings",
+          "price_sources",
+          "warnings",
+          "methodology"
+        ],
+        "title": "PortfolioRisk",
+        "type": "object"
+      },
       "PortfolioWarning": {
         "properties": {
           "code": {
@@ -4674,7 +5275,7 @@
                 "type": "null"
               }
             ],
-            "description": "Every problem found in a rejected price file, with lines",
+            "description": "Every problem found in a rejected price or rate file, with lines",
             "title": "Problems"
           },
           "request_id": {
@@ -4710,6 +5311,333 @@
           "status"
         ],
         "title": "Problem",
+        "type": "object"
+      },
+      "RateCounts": {
+        "properties": {
+          "first_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "series": {
+            "description": "Series codes with at least one stored observation",
+            "items": {
+              "type": "string"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "warning_rows": {
+            "description": "Stored rows flagged by a validation warning",
+            "title": "Warning Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "series",
+          "observations",
+          "first_date",
+          "last_date",
+          "warning_rows"
+        ],
+        "title": "RateCounts",
+        "type": "object"
+      },
+      "RateImportRequest": {
+        "properties": {
+          "csv": {
+            "description": "The file content: a date column (date or observation_date) and a value column (value, rate, value_percent or the series code), in percent per year. An empty cell or '.' means no value for that date.",
+            "maxLength": 5242880,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recorded on the run for traceability",
+            "title": "File Name"
+          },
+          "series": {
+            "default": "DTB3",
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_]+$",
+            "title": "Series",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "title": "RateImportRequest",
+        "type": "object"
+      },
+      "RateImportResult": {
+        "properties": {
+          "error_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "first_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "rows_excluded": {
+            "title": "Rows Excluded",
+            "type": "integer"
+          },
+          "rows_inserted": {
+            "title": "Rows Inserted",
+            "type": "integer"
+          },
+          "rows_missing": {
+            "description": "Dates listed without a value; not stored",
+            "title": "Rows Missing",
+            "type": "integer"
+          },
+          "rows_received": {
+            "title": "Rows Received",
+            "type": "integer"
+          },
+          "rows_stored": {
+            "title": "Rows Stored",
+            "type": "integer"
+          },
+          "rows_unchanged": {
+            "title": "Rows Unchanged",
+            "type": "integer"
+          },
+          "rows_updated": {
+            "title": "Rows Updated",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "validation_failures": {
+            "title": "Validation Failures",
+            "type": "integer"
+          },
+          "validation_warnings": {
+            "title": "Validation Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "source",
+          "series",
+          "rows_received",
+          "rows_missing",
+          "rows_stored",
+          "rows_inserted",
+          "rows_updated",
+          "rows_unchanged",
+          "rows_excluded",
+          "first_date",
+          "last_date",
+          "validation_warnings",
+          "validation_failures",
+          "error_summary",
+          "findings"
+        ],
+        "title": "RateImportResult",
+        "type": "object"
+      },
+      "RateSeriesCoverage": {
+        "properties": {
+          "first_date": {
+            "format": "date",
+            "title": "First Date",
+            "type": "string"
+          },
+          "last_date": {
+            "format": "date",
+            "title": "Last Date",
+            "type": "string"
+          },
+          "latest_value_percent": {
+            "description": "Percent per year, as published",
+            "title": "Latest Value Percent",
+            "type": "string"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "series_code": {
+            "title": "Series Code",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RateSourceRef"
+          },
+          "used_for_risk": {
+            "description": "True for the one source per series that risk analytics reads: the source with the most recent observation (ties: the earlier-registered source)",
+            "title": "Used For Risk",
+            "type": "boolean"
+          },
+          "warnings": {
+            "description": "Stored rows flagged by a validation warning",
+            "title": "Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "series_code",
+          "source",
+          "observations",
+          "first_date",
+          "last_date",
+          "latest_value_percent",
+          "warnings",
+          "used_for_risk"
+        ],
+        "title": "RateSeriesCoverage",
+        "type": "object"
+      },
+      "RateSeriesList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RateSeriesCoverage"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "risk_free_series": {
+            "description": "The series Sharpe ratios and beta use",
+            "title": "Risk Free Series",
+            "type": "string"
+          }
+        },
+        "required": [
+          "risk_free_series",
+          "items"
+        ],
+        "title": "RateSeriesList",
+        "type": "object"
+      },
+      "RateSourceRef": {
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "user_provided": {
+            "description": "True for rates the owner supplied (CSV import). FinSight has not verified them against the publisher.",
+            "title": "User Provided",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "source_name",
+          "user_provided",
+          "attribution"
+        ],
+        "title": "RateSourceRef",
         "type": "object"
       },
       "RawFactOut": {
@@ -4894,6 +5822,213 @@
         "title": "RecordCounts",
         "type": "object"
       },
+      "ReturnMeasures": {
+        "properties": {
+          "beta": {
+            "$ref": "#/components/schemas/RiskMeasure"
+          },
+          "correlation": {
+            "$ref": "#/components/schemas/RiskMeasure",
+            "description": "With the benchmark, daily simple returns"
+          },
+          "downside": {
+            "$ref": "#/components/schemas/DownsideOut"
+          },
+          "max_drawdown": {
+            "$ref": "#/components/schemas/DrawdownOut"
+          },
+          "sharpe": {
+            "$ref": "#/components/schemas/RiskMeasure"
+          },
+          "volatility": {
+            "$ref": "#/components/schemas/RiskMeasure",
+            "description": "Annualized, from daily log returns"
+          }
+        },
+        "required": [
+          "volatility",
+          "max_drawdown",
+          "sharpe",
+          "beta",
+          "correlation",
+          "downside"
+        ],
+        "title": "ReturnMeasures",
+        "type": "object"
+      },
+      "RiskFreeRef": {
+        "properties": {
+          "conversion": {
+            "title": "Conversion",
+            "type": "string"
+          },
+          "mean_annual_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average rate over the window's return dates, percent per year",
+            "title": "Mean Annual Percent"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "series",
+          "source",
+          "mean_annual_percent",
+          "conversion"
+        ],
+        "title": "RiskFreeRef",
+        "type": "object"
+      },
+      "RiskMeasure": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "observations": {
+            "description": "Daily return observations the value is based on",
+            "title": "Observations",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the measure is unavailable: insufficient_data, no_risk_free_rate, no_benchmark_prices, currency_mismatch, zero_variance, or the portfolio's own reason",
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "status",
+          "value",
+          "observations",
+          "reason",
+          "detail"
+        ],
+        "title": "RiskMeasure",
+        "type": "object"
+      },
+      "RiskWarning": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "RiskWarning",
+        "type": "object"
+      },
+      "RiskWindow": {
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "frequency": {
+            "const": "daily",
+            "default": "daily",
+            "title": "Frequency",
+            "type": "string"
+          },
+          "observations": {
+            "description": "Daily returns actually in the window",
+            "title": "Observations",
+            "type": "integer"
+          },
+          "requested_observations": {
+            "description": "Daily returns asked for (window)",
+            "title": "Requested Observations",
+            "type": "integer"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the first level (the base of the first return)",
+            "title": "Start"
+          }
+        },
+        "required": [
+          "requested_observations",
+          "observations",
+          "start",
+          "end"
+        ],
+        "title": "RiskWindow",
+        "type": "object"
+      },
       "RunError": {
         "properties": {
           "completed_at": {
@@ -4934,6 +6069,59 @@
           "error_summary"
         ],
         "title": "RunError",
+        "type": "object"
+      },
+      "SectorConcentrationOut": {
+        "properties": {
+          "classification": {
+            "title": "Classification",
+            "type": "string"
+          },
+          "concentration": {
+            "$ref": "#/components/schemas/ConcentrationOut"
+          },
+          "divisions": {
+            "items": {
+              "$ref": "#/components/schemas/SectorWeight"
+            },
+            "title": "Divisions",
+            "type": "array"
+          },
+          "unclassified_weight": {
+            "title": "Unclassified Weight",
+            "type": "string"
+          }
+        },
+        "required": [
+          "concentration",
+          "divisions",
+          "unclassified_weight",
+          "classification"
+        ],
+        "title": "SectorConcentrationOut",
+        "type": "object"
+      },
+      "SectorWeight": {
+        "properties": {
+          "division": {
+            "title": "Division",
+            "type": "string"
+          },
+          "division_name": {
+            "title": "Division Name",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "string"
+          }
+        },
+        "required": [
+          "division",
+          "division_name",
+          "weight"
+        ],
+        "title": "SectorWeight",
         "type": "object"
       },
       "SecurityList": {
@@ -5032,6 +6220,92 @@
           "valuation_source"
         ],
         "title": "SecurityOut",
+        "type": "object"
+      },
+      "SecurityRisk": {
+        "properties": {
+          "benchmark": {
+            "$ref": "#/components/schemas/BenchmarkRef"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "measures": {
+            "$ref": "#/components/schemas/ReturnMeasures"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "price_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "adjusted_close",
+                  "close"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Basis"
+          },
+          "price_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_free": {
+            "$ref": "#/components/schemas/RiskFreeRef"
+          },
+          "statement": {
+            "default": "Historical measures; not a forecast.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RiskWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "window": {
+            "$ref": "#/components/schemas/RiskWindow"
+          }
+        },
+        "required": [
+          "symbol",
+          "currency",
+          "price_basis",
+          "price_source",
+          "window",
+          "benchmark",
+          "risk_free",
+          "measures",
+          "warnings",
+          "methodology"
+        ],
+        "title": "SecurityRisk",
         "type": "object"
       },
       "SourceDocumentRef": {
@@ -7403,7 +8677,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7472,7 +8746,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7548,7 +8822,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7619,7 +8893,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7700,7 +8974,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7800,7 +9074,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7890,7 +9164,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -7973,7 +9247,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -8054,7 +9328,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -8147,7 +9421,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {
@@ -8228,7 +9502,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "422": {
             "content": {
@@ -8257,6 +9531,118 @@
         ]
       }
     },
+    "/api/v1/reference-rates": {
+      "get": {
+        "operationId": "list_rates_api_v1_reference_rates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateSeriesList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Stored reference-rate series (the risk-free rate) per source",
+        "tags": [
+          "risk analytics"
+        ]
+      }
+    },
+    "/api/v1/reference-rates/imports": {
+      "post": {
+        "operationId": "import_rates_api_v1_reference_rates_imports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Import a CSV of daily rates you supply (stored as user-provided, run-tracked)",
+        "tags": [
+          "risk analytics"
+        ]
+      }
+    },
     "/api/v1/reference/sec-mappings": {
       "get": {
         "operationId": "get_sec_mappings_api_v1_reference_sec_mappings_get",
@@ -8275,6 +9661,346 @@
         "summary": "Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each",
         "tags": [
           "reference"
+        ]
+      }
+    },
+    "/api/v1/risk/correlation": {
+      "get": {
+        "operationId": "correlation_api_v1_risk_correlation_get",
+        "parameters": [
+          {
+            "description": "Comma-separated symbols",
+            "in": "query",
+            "name": "symbols",
+            "required": true,
+            "schema": {
+              "description": "Comma-separated symbols",
+              "examples": [
+                "SPY,QQQ,TLT"
+              ],
+              "maxLength": 200,
+              "minLength": 3,
+              "title": "Symbols",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Daily return observations (252 \u2248 one year). At least 60 are needed for any measure.",
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": 252,
+              "description": "Daily return observations (252 \u2248 one year). At least 60 are needed for any measure.",
+              "maximum": 2520,
+              "minimum": 60,
+              "title": "Window",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last date of the window (default: latest)",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last date of the window (default: latest)",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Pairwise return correlations for 2 to 10 securities",
+        "tags": [
+          "risk analytics"
+        ]
+      }
+    },
+    "/api/v1/risk/portfolios/{portfolio_id}": {
+      "get": {
+        "operationId": "portfolio_risk_api_v1_risk_portfolios__portfolio_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Daily return observations (252 \u2248 one year). At least 60 are needed for any measure.",
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": 252,
+              "description": "Daily return observations (252 \u2248 one year). At least 60 are needed for any measure.",
+              "maximum": 2520,
+              "minimum": 60,
+              "title": "Window",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Last date of the window (default: latest)",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last date of the window (default: latest)",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioRisk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Historical risk and concentration for one portfolio",
+        "tags": [
+          "risk analytics"
+        ]
+      }
+    },
+    "/api/v1/risk/securities/{symbol}": {
+      "get": {
+        "operationId": "security_risk_api_v1_risk_securities__symbol__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "examples": [
+                "SPY"
+              ],
+              "maxLength": 16,
+              "minLength": 1,
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Daily return observations (252 \u2248 one year). At least 60 are needed for any measure.",
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": 252,
+              "description": "Daily return observations (252 \u2248 one year). At least 60 are needed for any measure.",
+              "maximum": 2520,
+              "minimum": 60,
+              "title": "Window",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "benchmark",
+            "required": false,
+            "schema": {
+              "default": "SPY",
+              "maxLength": 16,
+              "minLength": 1,
+              "title": "Benchmark",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last date of the window (default: latest)",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last date of the window (default: latest)",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityRisk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Historical risk measures for one security",
+        "tags": [
+          "risk analytics"
         ]
       }
     },
@@ -8300,7 +10026,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "422": {
             "content": {
@@ -8420,7 +10146,7 @@
                 }
               }
             },
-            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
           },
           "404": {
             "content": {

@@ -183,21 +183,31 @@ V_t is the end-of-day value (cash + priced holdings) and F_t is the day's net de
 
 ## 5. Risk analytics
 
-Defaults (all user-visible and configurable): **daily** returns from adjusted closes, a **252-trading-day** window (1Y), benchmark **SPY**, risk-free rate **FRED DTB3**.
+Implemented in `backend/app/risk/calculators.py` (pure functions over dated series) and `backend/app/services/risk.py`, and tested against hand-computed values in `backend/tests/unit/test_risk_calculators.py` and closed-form synthetic series in `backend/tests/api/test_risk.py`. Every risk response carries the window (requested and actual observations, start and end), the frequency (daily), the benchmark and risk-free series it used with their sources, and the statement **"Historical measures; not a forecast."**
+
+Defaults, all visible and changeable in the UI and the API: **daily** returns from adjusted closes, a window of the last **252 daily returns** (60, 126, 252 and 504 are offered; the API takes 60 to 2,520), benchmark **SPY** for a security and the portfolio's own benchmark for a portfolio, risk-free rate **DTB3**.
 
 | Metric | Definition |
 |---|---|
-| Simple return | rₜ = Pₜ / Pₜ₋₁ − 1 (adjusted close) |
-| Annualized volatility | sample standard deviation of daily log returns × √252 |
-| Maximum drawdown | min over t of (Pₜ / max₍ₛ≤ₜ₎ Pₛ − 1), with peak and trough dates reported |
-| Beta | Cov(rᵢ − r_f, r_m − r_f) / Var(r_m − r_f), OLS on daily excess returns, on dates where both series exist |
-| Correlation | Pearson correlation of daily simple returns over the window; the number of overlapping observations is reported |
-| Sharpe ratio | (mean daily excess return × 252) / (std of daily excess return × √252). Daily r_f = (1 + DTB3/100)^(1/252) − 1. |
-| Concentration | Weights wᵢ by market value; Herfindahl–Hirschman index Σwᵢ² and effective N = 1/HHI; top-1 and top-5 weight |
-| Sector concentration | Same, aggregated by SIC division (2-digit SIC grouped per the SEC division table) |
-| Downside | Worst 1-day and worst 21-day return in the window; historical 5% quantile of daily returns |
+| Simple return | rₜ = Pₜ / Pₜ₋₁ − 1 (adjusted close; the close where the source has no adjusted close, with a warning) |
+| Annualized volatility | sample standard deviation (n − 1) of daily log returns ln(Pₜ / Pₜ₋₁) × √252 |
+| Maximum drawdown | min over t of (Pₜ / max₍ₛ≤ₜ₎ Pₛ − 1) over the window's levels, with the peak date, the trough date and the first later date back at the peak (or "not recovered") |
+| Beta | Cov(rᵢ − r_f, r_m − r_f) / Var(r_m − r_f) on daily excess returns, on the dates both series have a price |
+| Correlation | Pearson correlation of daily simple returns, per pair, on the dates both series have a price; the number of shared observations is reported. Clamped to [−1, 1] against rounding. |
+| Sharpe ratio | (mean daily excess return × 252) / (sample std of daily excess return × √252) |
+| Concentration | Weights wᵢ = market value of each priced holding / total market value of priced holdings (cash excluded); Herfindahl–Hirschman index Σwᵢ², effective N = 1/HHI, largest weight and its symbol, combined weight of the five largest |
+| Sector concentration | The same over SIC divisions (A–K, from the first two digits of the company's SIC code per the SEC division table) |
+| Downside | Worst daily simple return and its date; worst return over 21 consecutive observations and its end date; historical 5% quantile of daily simple returns with linear interpolation (Hyndman–Fan type 7) |
 
-Minimum data: 60 overlapping observations; otherwise `unavailable`. Every risk response includes window start/end, frequency, benchmark and r_f series, plus the statement "Historical measures; not a forecast."
+**Risk-free rate.** The daily rate for a return dated t is (1 + DTB3/100)^(1/252) − 1, using the latest stored DTB3 observation on or before t and no more than 7 calendar days older (so weekends and holidays are covered, a missing month is not). DTB3 is quoted on a discount basis; FinSight uses the published value as is and says so in the response's `conversion` text. If any return date in the window has no usable rate, Sharpe and beta are **unavailable** with reason `no_risk_free_rate` and the uncovered date; FinSight never assumes a rate, and never substitutes zero. When more than one source holds DTB3, risk reads one: the source with the most recent observation (ties go to the earlier-registered source). Rates imported from a CSV file are labelled user-provided in every response that uses them.
+
+**Pairs and windows.** Pairwise measures (beta, correlation) first keep the dates both series share, then take the last N + 1 levels, so a gap in either series never pairs returns from different days. In a correlation matrix each pair is aligned on its own; a short series limits only its own pairs. Without an explicit end date, each series (and each pair) ends on its latest stored price.
+
+**Portfolios.** A portfolio's daily return series is its chain-linked time-weighted return (§4), so deposits and withdrawals do not count as performance; its levels are 1 + cumulative TWR. Any reason §4 gives for TWR being unavailable (no transactions, a missing price, negative cash and so on) makes the return measures unavailable with the same reason. Concentration uses holdings at the window end. A holding's sector comes from the security's CIK, or else from a ticker identifier that maps to exactly one company; sector concentration is reported only when every priced holding is classified, and otherwise is unavailable (`unclassified_holdings`) with the unclassified weight shown.
+
+**Currencies.** Sharpe ratio and beta need a USD security and a USD benchmark (DTB3 is a U.S. dollar rate); otherwise they are unavailable with reason `currency_mismatch`. A correlation matrix across currencies is computed with a warning that it mixes currency and price moves.
+
+**Minimum data.** Every return measure needs at least 60 return observations in the window (pairwise: 60 shared observations). Otherwise the measure is `unavailable` with reason `insufficient_data` and the count it had. A series whose returns do not vary gives `zero_variance` instead of dividing by zero.
 
 ## 6. Forecasting
 

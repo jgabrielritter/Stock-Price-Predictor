@@ -140,6 +140,20 @@ uv run python -m app.cli prices status
 
 The same import is in the web app under **Portfolios → Prices**. Prices imported this way are labelled user-provided everywhere. Automatic refresh needs `MARKET_DATA_PROVIDER=tiingo` and your own `TIINGO_API_KEY` in `.env`; then `uv run python -m app.cli prices refresh --symbol SPY`. **Tiingo has not been called from the development environment** (no key, and `api.tiingo.com` is blocked there). Exit codes match the SEC CLI.
 
+### Risk-free rates and risk analytics
+
+Full reference: [MARKET_DATA.md §7](MARKET_DATA.md#7-reference-rates) and [FINANCIAL_METHODOLOGY.md §5](FINANCIAL_METHODOLOGY.md#5-risk-analytics). Risk measures use stored prices; Sharpe ratio and beta also need DTB3 rates covering the window, and say they are unavailable until then. Like portfolios, risk and rate endpoints are served only in development or test. Import a rate CSV you supply (a DTB3 download from the FRED website works as is; no key or network needed):
+
+```bash
+uv run python -m app.cli rates import-csv --series DTB3 --file ~/rates/DTB3.csv
+```
+
+```bash
+uv run python -m app.cli rates status
+```
+
+The same import is on the **Risk analytics** page. Rates imported this way are labelled user-provided. Automatic refresh needs your own `FRED_API_KEY` in `.env`; then `uv run python -m app.cli rates refresh --series DTB3`. **FRED has not been called from the development environment** (no key, and `api.stlouisfed.org` is not reachable there). Exit codes match the SEC CLI.
+
 ### Checks (the same commands CI runs)
 
 ```bash
@@ -237,7 +251,7 @@ Set `E2E_BASE_URL` to test a stack on another address. The `mobile` project emul
 
 #### Seeded flows (SYNTHETIC fixtures and prices)
 
-The Phase 3 flow (search → company → statements → metric popover → comparison) needs companies, and the Phase 4 flow (prices → portfolio → ledger → holdings and returns → void → delete) needs prices. Both run against a separate, throwaway database seeded from the **synthetic** SEC fixtures and two **synthetic** price series (`SYNTH-A`, `SYNTH-IDX`). The seeder is test code (`backend/tests/e2e_seed.py`). It refuses any database whose name does not end in `_e2e`, and it contacts neither SEC nor a price provider. With a local PostgreSQL (the URL below uses the `.env.example` credentials):
+The Phase 3 flow (search → company → statements → metric popover → comparison) needs companies, the Phase 4 flow (prices → portfolio → ledger → holdings and returns → void → delete) needs prices, and the Phase 5 flows (security risk, correlation, portfolio risk and concentration) need longer prices and rates. All run against a separate, throwaway database seeded from the **synthetic** SEC fixtures, **synthetic** price series (`SYNTH-A`, `SYNTH-IDX`, and 130 weekdays of `SYNTH-MKT`, `FXDV`, `FXIN`) and a **synthetic** DTB3 series. The seeder is test code (`backend/tests/e2e_seed.py`). It refuses any database whose name does not end in `_e2e`, and it contacts neither SEC nor a price or rate provider. With a local PostgreSQL (the URL below uses the `.env.example` credentials):
 
 ```bash
 createdb -h localhost -U finsight finsight_e2e
@@ -257,7 +271,7 @@ Then build and start the frontend against that API (`NEXT_PUBLIC_API_BASE_URL=ht
 E2E_SEEDED=1 npx playwright test --trace off
 ```
 
-`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio flow needs the API in development or test mode (the default). The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
+`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`, `e2e/risk.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio and risk flows need the API in development or test mode (the default). The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
 
 ## 4. API contract and generated types
 
@@ -307,6 +321,7 @@ Expected output is recorded in [PROJECT_AUDIT.md §4](PROJECT_AUDIT.md#4-verific
 * **`NEXT_PUBLIC_API_BASE_URL` is a build-time value.** One image cannot be pointed at different APIs without a rebuild. This is acceptable for local and single-host use; revisit when a deployment target is chosen (Phase 8).
 * **No authentication or rate limiting.** Portfolios (Phase 4) belong to one implicit owner and are served only in development and test, with browser writes allowed only there ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts are required before any shared deployment.
 * **Live Tiingo refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)).
+* **Live FRED refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §7.2](MARKET_DATA.md#72-fred)).
 * **Live SEC ingestion is unverified.** See the checklist in [SEC_INGESTION.md §9](SEC_INGESTION.md#9-live-verification-checklist).
 * **No scheduler.** Ingestion runs when someone runs the CLI (or a cron job you set up).
 * **Sandboxed environments with TLS interception.** Image builds download packages from PyPI and npm. Behind a proxy that re-signs TLS (as in some cloud development sandboxes), the base images must trust the proxy's CA. Ordinary machines and GitHub Actions need nothing extra.
@@ -317,6 +332,6 @@ Expected output is recorded in [PROJECT_AUDIT.md §4](PROJECT_AUDIT.md#4-verific
 |---|---|---|---|
 | 2 | `www.sec.gov`, `data.sec.gov` | Tickers, submissions, company facts | None; `SEC_USER_AGENT` contact required |
 | 4 | `api.tiingo.com` (optional; CSV import needs no network) | Daily prices | Your own `TIINGO_API_KEY` |
-| 5 | `api.stlouisfed.org` | Risk-free rate (DTB3) | FRED API key |
+| 5 | `api.stlouisfed.org` (optional; CSV import needs no network) | Risk-free rate (DTB3) | Your own `FRED_API_KEY` |
 
-In Claude Code cloud sessions these hosts must be on the environment's network allowlist; as of Phase 4 they are still blocked. Neither tests nor CI need them.
+In Claude Code cloud sessions these hosts must be on the environment's network allowlist; as of Phase 5 they are still blocked. Neither tests nor CI need them.

@@ -78,10 +78,10 @@ export const MODULES: readonly ModuleEntry[] = [
     label: "Risk analytics",
     title: "Risk analytics",
     description:
-      "Historical volatility, drawdown, beta, correlation, Sharpe ratio and concentration.",
+      "Historical volatility, drawdown, beta, correlation, Sharpe ratio, downside and concentration for securities and portfolios.",
     group: "Investing",
     phase: 5,
-    available: false,
+    available: true,
   },
   {
     id: "forecasting",

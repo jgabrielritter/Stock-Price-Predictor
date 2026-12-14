@@ -98,3 +98,23 @@ def test_data_sources_with_unreachable_database_is_503_problem(client_with_unrea
     assert response.status_code == 503
     assert response.json()["type"] == "urn:finsight:problem:database-unavailable"
     assert "127.0.0.1" not in response.text
+
+
+def test_rate_sources_report_configuration_and_counts(client) -> None:
+    sources = {s["code"]: s for s in client.get("/api/v1/data-sources").json()["items"]}
+    fred = sources["fred"]["status"]
+    assert fred["ingestion"] == "ready"
+    assert fred["configuration"] == "incomplete"
+    assert fred["configuration_messages"][0].startswith("FRED_API_KEY: Not set.")
+    assert fred["rate_counts"] == {
+        "series": [],
+        "observations": 0,
+        "first_date": None,
+        "last_date": None,
+        "warning_rows": 0,
+    }
+    csv_source = sources["rate_csv_import"]
+    assert csv_source["configuration"]["user_provided"] is True
+    assert csv_source["status"]["configuration"] == "complete"
+    assert csv_source["status"]["price_counts"] is None
+    assert sources["sec_edgar"]["status"]["rate_counts"] is None

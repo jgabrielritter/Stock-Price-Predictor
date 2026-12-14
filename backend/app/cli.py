@@ -2,9 +2,10 @@
 
     uv run python -m app.cli sec --help
     uv run python -m app.cli prices --help
+    uv run python -m app.cli rates --help
 
 Exit codes: 0 succeeded · 1 failed · 2 usage error · 3 configuration error ·
-4 partially succeeded (some companies, steps or price rows failed; see the summary).
+4 partially succeeded (some companies, steps, price or rate rows failed; see the summary).
 """
 
 from __future__ import annotations
@@ -42,6 +43,13 @@ from app.models import (
     SecRawFact,
     SecTickerMapEntry,
 )
+from app.reference_rates.cli import (
+    RateProviderFactory,
+    add_rate_commands,
+    report_rate_runs,
+    run_rate_command,
+)
+from app.reference_rates.errors import RateFileError
 
 EXIT_SUCCEEDED = 0
 EXIT_FAILED = 1
@@ -121,6 +129,7 @@ def build_parser() -> argparse.ArgumentParser:
     json_flag(cmd)
 
     add_price_commands(groups)
+    add_rate_commands(groups)
     return parser
 
 
@@ -131,6 +140,7 @@ def main(
     client: SecClient | None = None,
     stdout: TextIO | None = None,
     price_provider_factory: ProviderFactory | None = None,
+    rate_provider_factory: RateProviderFactory | None = None,
 ) -> int:
     out = stdout or sys.stdout
     parser = build_parser()
@@ -148,22 +158,31 @@ def main(
             if summaries is None:
                 return EXIT_SUCCEEDED
             report_price_runs(summaries, args.json, out)
-            statuses = {s.status for s in summaries}
-            if statuses == {"succeeded"}:
+            return _batch_exit({s.status for s in summaries})
+        if args.group == "rates":
+            rate_runs = run_rate_command(args, settings, factory, out, rate_provider_factory)
+            if rate_runs is None:
                 return EXIT_SUCCEEDED
-            if statuses == {"failed"}:
-                return EXIT_FAILED
-            return EXIT_PARTIAL
+            report_rate_runs(rate_runs, args.json, out)
+            return _batch_exit({s.status for s in rate_runs})
         return _dispatch(args, settings, factory, client, out)
     except (ConfigurationProblem, SecConfigurationError, MarketDataConfigurationError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return EXIT_CONFIGURATION
-    except PriceFileError as exc:
+    except (PriceFileError, RateFileError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return EXIT_FAILED
     except (TickerResolutionError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return EXIT_USAGE
+
+
+def _batch_exit(statuses: set[str]) -> int:
+    if statuses == {"succeeded"}:
+        return EXIT_SUCCEEDED
+    if statuses == {"failed"}:
+        return EXIT_FAILED
+    return EXIT_PARTIAL
 
 
 def _engine(settings: Settings) -> Engine:

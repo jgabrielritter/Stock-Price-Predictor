@@ -16,6 +16,8 @@ RunType = Literal[
     "ticker_map_refresh",
     "price_import",
     "price_refresh",
+    "rate_import",
+    "rate_refresh",
 ]
 ValidationStatus = Literal["passed", "warning", "failed"]
 

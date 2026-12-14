@@ -410,3 +410,47 @@ The performance chart is hand-built SVG, like the trend chart. It has two series
 * an oversell refused;
 * a void, and a delete.
 
+
+## 14. What Phase 5 implements
+
+Phase 5 adds historical risk measures for securities and portfolios, and the risk-free rate they need. Formulas and edge cases are in [FINANCIAL_METHODOLOGY.md §5](FINANCIAL_METHODOLOGY.md#5-risk-analytics); rate sources and checks in [MARKET_DATA.md §7](MARKET_DATA.md#7-reference-rates); endpoints in [API_CONTRACTS.md §6](API_CONTRACTS.md#6-phase-5-endpoints-risk-analytics-and-reference-rates-implemented); the table in [DATA_DICTIONARY.md](DATA_DICTIONARY.md#reference_rate_observations).
+
+### 14.1 Backend layout added
+
+```text
+backend/app/
+├── reference_rates/
+│   ├── provider.py      # RateProvider protocol, RateObservation/RateFrame, series codes
+│   ├── csv_rates.py     # strict CSV parser and CsvRateProvider (source rate_csv_import)
+│   ├── fred.py          # FRED adapter (source fred); unusable without the owner's key; log redaction
+│   ├── validation.py    # hard checks (row excluded) and warnings
+│   ├── pipeline.py      # run-tracked import/refresh, upsert by (series, date, source)
+│   ├── errors.py, cli.py
+├── risk/
+│   ├── calculators.py   # pure functions: returns, volatility, drawdown, Sharpe, beta, correlation,
+│   │                    # downside, HHI concentration; RiskFreeRates lookup
+│   └── sectors.py       # SIC divisions A–K
+├── models/reference_rate.py
+├── schemas/risk.py
+├── services/reference_rates.py, services/risk.py
+└── api/v1/risk.py
+```
+
+Migration `0004` adds `reference_rate_observations`, the run types `rate_import`/`rate_refresh`, the subject type `reference_rate`, and registers the `rate_csv_import` and `fred` sources. Risk measures are computed on read from stored prices, rates and the portfolio ledger; nothing derived is stored. Calculations use floats on purpose: they are statistics over prices, not money, and are rounded to 10 decimal places in responses (portfolio accounting stays in `Decimal`).
+
+Every risk and rate endpoint is local-only, with the same `require_local_features` gate as portfolios (§13.2).
+
+### 14.2 Frontend added
+
+`features/risk/` holds the Risk analytics page (`app/risk`): security risk with a benchmark and window choice, a correlation matrix, and the risk-free rate panel with stored series and the CSV import. `PortfolioRiskPanel` adds measures, holding and sector concentration and holding weights to the portfolio page. An unavailable measure shows its reason and detail in place of a number ("Unavailable: no risk-free rate for this window"), never a zero or a dash alone. The window selector reuses the segmented control from company analytics. Data Sources shows rate counts for the rate sources.
+
+### 14.3 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| FRED DTB3 as the risk-free source | CSV import that works with no key, plus a FRED adapter that is off until configured | Owner decision for this phase: no key is configured and `api.stlouisfed.org` is not reachable from development. FRED is tested only against a fake transport. |
+| Window in trading days | Window in daily return observations from stored prices | There is no exchange calendar; counting stored observations is exact for whatever the source supplied. |
+
+### 14.4 End-to-end data
+
+`backend/tests/e2e_seed.py` adds three longer SYNTHETIC price series (`SYNTH-MKT`, `FXDV`, `FXIN`; 130 weekdays) and a SYNTHETIC `DTB3` series, all through the real CSV pipelines. `frontend/e2e/risk.seeded.spec.ts` checks that the browser shows exactly the API's measures for a security and a correlation matrix (where a short series limits only its own pairs), and that a portfolio built in the browser reports its measures and a sector HHI of 1 (both holdings are SIC division D).

@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import ForecastingPage from "@/app/forecasting/page";
 import ReportsPage from "@/app/reports/page";
-import RiskPage from "@/app/risk/page";
 
 const UNBUILT = [
-  ["Risk analytics", RiskPage, "phase 5"],
   ["Forecasting", ForecastingPage, "phase 6"],
   ["Reports", ReportsPage, "phase 7"],
 ] as const;

@@ -44,10 +44,11 @@ Every error except the database health check (which reports its state in its own
 | `database-not-configured` | 503 | `DATABASE_URL` is not set and the endpoint needs the database |
 | `database-unavailable` | 503 | The database could not be reached or rejected the request |
 | `internal-error` | 500 | Anything unexpected. Details are logged with the request id, not returned. |
-| `local-only-feature` | 403 | A portfolio, security, price or import endpoint called outside `FINSIGHT_ENV=development`/`test` (Phase 4, §5) |
+| `local-only-feature` | 403 | A portfolio, security, price, risk, rate or import endpoint called outside `FINSIGHT_ENV=development`/`test` (Phases 4 and 5, §5 and §6) |
 | `conflict` | 409 | A portfolio name already in use (case-insensitive), or a transaction already voided |
 | `ledger-conflict` | 422 | A transaction (or a void) that would make the ledger impossible to replay, e.g. selling more than is held |
 | `price-file-rejected` | 422 | A malformed price CSV. The body adds `problems: ["line 4: close is not a number", …]`, every problem in the file |
+| `rate-file-rejected` | 422 | A malformed rate CSV, with the same `problems` list (Phase 5) |
 
 Request bodies that fail validation answer `validation-error` with `loc` starting at `body`.
 
@@ -227,13 +228,24 @@ Deviations from the Phase 0 plan: statement keys are the normalized statement na
 
 Deviations from the Phase 0 plan: `positions` is named `holdings`; prices are addressed by `symbol` with an explicit `source` instead of `adjusted=true` (both `close` and `adj_close` are returned); the benchmark is a portfolio setting, not a query parameter; performance takes only `end` (the start is the first transaction); and a price import endpoint was added for the CSV source. Tiingo refreshes run from the CLI only.
 
-## 6. Later phases (shapes to be finalized in their phase)
+## 6. Phase 5 endpoints (risk analytics and reference rates, implemented)
+
+**Local only**, like §5: `403 local-only-feature` unless `FINSIGHT_ENV` is `development` or `test`. Risk values are fractions rounded to 10 decimal places (`"0.1800000000"` = 18%); Sharpe and beta are plain ratios. Every measure is a `RiskMeasure`: `status` `available` or `unavailable`, `value` (null when unavailable), `observations`, and, when unavailable, `reason` (`insufficient_data`, `no_risk_free_rate`, `no_benchmark_prices`, `currency_mismatch`, `zero_variance`, or the portfolio's own performance reason) and `detail`. Every risk response carries `window` (`requested_observations`, `observations`, `start`, `end`, `frequency: daily`), `warnings[]` (`code`, `message`), `methodology`, and `statement: "Historical measures; not a forecast."` Formulas: [FINANCIAL_METHODOLOGY.md §5](FINANCIAL_METHODOLOGY.md#5-risk-analytics).
+
+| Method | Path | Body / query | Response |
+|---|---|---|---|
+| GET | `/risk/securities/{symbol}` | `window` (daily returns, 60–2,520, default 252), `benchmark` (default `SPY`), `end` | `SecurityRisk`: `symbol`, `currency`, `price_basis`, `price_source`, `benchmark` (`symbol`, `basis`, `source`, or `reason`), `risk_free` (`series`, `source` with `user_provided`, `mean_annual_percent`, `conversion`), `measures` (`volatility`, `max_drawdown` with peak, trough and recovery dates, `sharpe`, `beta`, `correlation`, `downside` with worst day, worst 21 days and 5% quantile). `404` for an unknown symbol or one without prices |
+| GET | `/risk/portfolios/{id}` | `window`, `end` | `PortfolioRisk`: the same `measures` on the portfolio's time-weighted returns, its benchmark (or `null`), `concentration` (`hhi`, `effective_n`, `top_1`, `top_1_name`, `top_5`), `sector_concentration` (`concentration`, `divisions[]`, `unclassified_weight`, `classification`), `holdings[]` (market value, weight, SIC code and division), `price_sources[]` |
+| GET | `/risk/correlation` | `symbols` (2–10, comma separated; duplicates dropped), `window`, `end` | `CorrelationMatrix`: `symbols`, `cells[]` (each unordered pair once: `a`, `b`, `status`, `value`, `observations`, `reason`), `price_sources[]` |
+| GET | `/reference-rates` | — | `RateSeriesList`: `risk_free_series` (`DTB3`) and `items[]` per series and source (`source` with `user_provided`, observation count, first and last date, `latest_value_percent`, warning rows, `used_for_risk`) |
+| POST | `/reference-rates/imports` | `RateImportRequest`: `series` (default `DTB3`), `csv` (≤ 5 MiB), optional `file_name` | `201 RateImportResult`: run id and status, row counts (received, missing, stored, inserted, updated, unchanged, excluded), date range, `findings[]`. A malformed file → `422 rate-file-rejected` with every problem |
+
+Deviations from the Phase 0 plan: securities are addressed by `symbol` and the correlation list is `symbols` (as in §5); the window counts daily returns, not calendar days; and a rate import endpoint was added for the CSV source. FRED refreshes run from the CLI only.
+
+## 7. Later phases (shapes to be finalized in their phase)
 
 | Phase | Method | Path |
 |---|---|---|
-| 5 | GET | `/risk/securities/{ticker}?window=252&benchmark=SPY` |
-| 5 | GET | `/risk/portfolios/{id}?window=252` |
-| 5 | GET | `/risk/correlation?tickers=A,B,C&window=252` |
 | 6 | POST | `/forecasts/runs` (target, entity, model, horizon, `as_of`, scenario assumptions) |
 | 6 | GET | `/forecasts/runs/{id}` (points, intervals, evaluation vs baseline) |
 | 6 | GET | `/forecasts/accuracy?target=&model=` |

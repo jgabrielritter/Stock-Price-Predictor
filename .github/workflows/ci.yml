@@ -182,6 +182,7 @@ jobs:
           # Compose runs in development, so the local-only portfolio API answers, with nothing stored.
           curl -fsS http://localhost:8000/api/v1/portfolios | grep -q '"items":\[\]'
           curl -fsS http://localhost:8000/api/v1/securities | grep -q '"items":\[\]'
+          curl -fsS http://localhost:8000/api/v1/reference-rates | grep -q '"items":\[\]'
           curl -fsS http://localhost:3000/ > /dev/null
       - name: Install Playwright browser
         working-directory: frontend
@@ -255,7 +256,7 @@ jobs:
         run: |
           (cd backend && uv sync --frozen)
           (cd frontend && npm ci)
-      - name: Seed the end-to-end database from the SYNTHETIC fixtures and prices
+      - name: Seed the end-to-end database from the SYNTHETIC fixtures, prices and rates
         working-directory: backend
         run: uv run python -m tests.e2e_seed "$E2E_DATABASE_URL"
       - name: Start the API on the seeded database
@@ -280,7 +281,7 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-      - name: Playwright (company flow and portfolio flow)
+      - name: Playwright (company, portfolio and risk flows)
         working-directory: frontend
         env:
           E2E_SEEDED: "1"

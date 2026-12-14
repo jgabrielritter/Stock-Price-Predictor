@@ -8,6 +8,7 @@ import { Panel } from "@/components/ui/Panel";
 import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/ui/QueryStates";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { Segmented } from "@/features/analytics/ViewToggle";
+import { PortfolioRiskPanel } from "@/features/risk/PortfolioRiskPanel";
 import {
   ApiError,
   type Holdings,
@@ -674,6 +675,7 @@ export function PortfolioDetail({ id }: { id: string }) {
       </header>
       <HoldingsSection portfolioId={portfolio.id} />
       <PerformancePanel portfolioId={portfolio.id} />
+      <PortfolioRiskPanel portfolioId={portfolio.id} />
       <LedgerPanel portfolioId={portfolio.id} />
       <SettingsPanel key={portfolio.id} portfolio={portfolio} />
     </div>
