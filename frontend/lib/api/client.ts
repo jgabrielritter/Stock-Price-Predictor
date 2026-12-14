@@ -69,6 +69,15 @@ export type RiskFreeRef = Schemas["RiskFreeRef"];
 export type BenchmarkRef = Schemas["BenchmarkRef"];
 export type RiskWarning = Schemas["RiskWarning"];
 export type ConcentrationOut = Schemas["ConcentrationOut"];
+export type ForecastCatalog = Schemas["ForecastCatalog"];
+export type ForecastTargetInfo = Schemas["TargetInfo"];
+export type ForecastTarget = ForecastTargetInfo["target"];
+export type ForecastRunCreate = Schemas["ForecastRunCreate"];
+export type ForecastRunSummary = Schemas["ForecastRunSummary"];
+export type ForecastRunDetail = Schemas["ForecastRunDetail"];
+export type ForecastSeries = Schemas["ForecastSeries"];
+export type ForecastEvaluation = Schemas["Evaluation"];
+export type ForecastVerdict = ForecastRunSummary["verdict"];
 export type SecurityRiskQuery = { symbol: string; window: number; benchmark: string };
 export type CorrelationQuery = { symbols: string[]; window: number };
 export type ComparisonQuery = {
@@ -336,3 +345,33 @@ export const fetchCorrelation = ({ symbols, window }: CorrelationQuery) =>
       params: { query: { symbols: symbols.join(","), window } },
     }),
   );
+
+// ----------------------------------------------------------------------- Phase 6 (local only)
+
+export const fetchForecastCatalog = () => request(() => api.GET("/api/v1/forecasts/models"));
+
+export const fetchForecastRuns = () => request(() => api.GET("/api/v1/forecasts/runs"));
+
+export const fetchForecastRun = (id: number) =>
+  request(() => api.GET("/api/v1/forecasts/runs/{run_id}", { params: { path: { run_id: id } } }));
+
+export const createForecastRun = (body: ForecastRunCreate) =>
+  request(() => api.POST("/api/v1/forecasts/runs", { body }));
+
+/** DELETE answers 204 with no body, so it is checked by status rather than unwrapped. */
+export async function deleteForecastRun(id: number): Promise<void> {
+  let response: Response;
+  let error: unknown;
+  try {
+    ({ response, error } = await api.DELETE("/api/v1/forecasts/runs/{run_id}", {
+      params: { path: { run_id: id } },
+    }));
+  } catch {
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+  }
+  if (response.ok) return;
+  if (isProblem(error)) {
+    throw new ApiError("http", error.detail ?? error.title, response.status, error);
+  }
+  throw new ApiError("http", `The API responded with HTTP ${response.status}.`, response.status);
+}

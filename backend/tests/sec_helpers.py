@@ -21,6 +21,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures" / "sec"
 DEVICES = "9990000001"
 INDUSTRIAL = "9990000002"
 SHELL = "9990000003"
+RETAIL = "9990000004"
 
 
 def fixture_bytes(name: str) -> bytes:
@@ -33,11 +34,11 @@ def fixture_routes() -> dict[str, bytes]:
             "SYNTHETIC_company_tickers_exchange.json"
         )
     }
-    for cik in (DEVICES, INDUSTRIAL, SHELL):
+    for cik in (DEVICES, INDUSTRIAL, SHELL, RETAIL):
         routes[f"https://data.sec.gov/submissions/CIK{cik}.json"] = fixture_bytes(
             f"SYNTHETIC_submissions_CIK{cik}.json"
         )
-    for cik in (DEVICES, INDUSTRIAL):
+    for cik in (DEVICES, INDUSTRIAL, RETAIL):
         routes[f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"] = fixture_bytes(
             f"SYNTHETIC_companyfacts_CIK{cik}.json"
         )

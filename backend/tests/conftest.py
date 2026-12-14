@@ -73,6 +73,7 @@ def engine(migrated_database: str) -> Iterator[Engine]:
 
 # Every table written by ingestion. data_sources reference rows are kept.
 INGESTION_TABLES = (
+    "forecast_points, forecast_evaluations, forecast_runs, "
     "reference_rate_observations, portfolio_transactions, portfolios, market_prices, "
     "corporate_actions, securities, "
     "normalized_fact_sources, normalized_facts, sec_raw_facts, xbrl_concepts, sec_filings, "

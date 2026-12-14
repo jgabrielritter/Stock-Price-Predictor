@@ -89,10 +89,10 @@ export const MODULES: readonly ModuleEntry[] = [
     label: "Forecasting",
     title: "Forecasting",
     description:
-      "Revenue and earnings forecasts validated against naive baselines, with explicit scenarios.",
+      "Revenue, earnings and return forecasts, validated walk-forward against naive baselines, with explicit scenarios.",
     group: "Investing",
     phase: 6,
-    available: false,
+    available: true,
   },
   {
     id: "reports",

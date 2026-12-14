@@ -174,6 +174,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/forecasts/accuracy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Realized errors of stored forecasts, per target and series */
+        get: operations["accuracy_api_v1_forecasts_accuracy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forecasts/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Forecast targets, models, baselines and allowed horizons */
+        get: operations["models_api_v1_forecasts_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forecasts/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stored runs */
+        get: operations["list_runs_api_v1_forecasts_runs_get"];
+        put?: never;
+        /** Run a model with its baselines, walk-forward, and store the forecast */
+        post: operations["create_run_api_v1_forecasts_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forecasts/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One run: forecasts, evaluation, scenarios, sensitivity and realized errors */
+        get: operations["get_run_api_v1_forecasts_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a stored run */
+        delete: operations["delete_run_api_v1_forecasts_runs__run_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -539,6 +609,32 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccuracyRow */
+        AccuracyRow: {
+            /** Bias */
+            bias: number | null;
+            /** Mae */
+            mae: number | null;
+            /**
+             * Realized
+             * @description Forecast steps with a known actual
+             */
+            realized: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "model" | "baseline";
+            /** Runs */
+            runs: number;
+            /** Series */
+            series: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "revenue" | "net_income" | "log_return";
+        };
         /** AlignmentWarning */
         AlignmentWarning: {
             /** Ciks */
@@ -579,6 +675,30 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** Assumptions */
+        Assumptions: {
+            /** Bear Growth Pp */
+            bear_growth_pp: number | null;
+            /** Bull Growth Pp */
+            bull_growth_pp: number | null;
+            /** Interval Level */
+            interval_level: number;
+        };
+        /** BacktestRecordOut */
+        BacktestRecordOut: {
+            /** Actual */
+            actual: number;
+            /** Forecast */
+            forecast: number;
+            /** Origin Label */
+            origin_label: string;
+            /** Series */
+            series: string;
+            /** Step */
+            step: number;
+            /** Target Label */
+            target_label: string;
         };
         /** BenchmarkOut */
         BenchmarkOut: {
@@ -1150,6 +1270,35 @@ export interface components {
             /** Trough Date */
             trough_date: string | null;
         };
+        /** Evaluation */
+        Evaluation: {
+            /**
+             * Bias
+             * @description Mean of forecast − actual
+             */
+            bias: number | null;
+            /** Forecasts */
+            forecasts: number;
+            /** Mae */
+            mae: number | null;
+            /** Mape */
+            mape: number | null;
+            /** Mape Note */
+            mape_note: string | null;
+            /** Mase */
+            mase: number | null;
+            /** Origins */
+            origins: number;
+            /** Rmse */
+            rmse: number | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "model" | "baseline";
+            /** Series */
+            series: string;
+        };
         /** FactLineage */
         FactLineage: {
             /** Attribution */
@@ -1257,6 +1406,295 @@ export interface components {
             /** Validation Type */
             validation_type: string;
         };
+        /** ForecastAccuracy */
+        ForecastAccuracy: {
+            /** Items */
+            items: components["schemas"]["AccuracyRow"][];
+            /**
+             * Statement
+             * @default Realized errors of stored forecasts against current data. Few realized steps say little about future accuracy.
+             */
+            statement: string;
+        };
+        /** ForecastCatalog */
+        ForecastCatalog: {
+            /**
+             * Statement
+             * @default Estimate, not a reported figure, a guarantee or investment advice.
+             */
+            statement: string;
+            /** Targets */
+            targets: components["schemas"]["TargetInfo"][];
+        };
+        /** ForecastInputs */
+        ForecastInputs: {
+            /** Fiscal Year End */
+            fiscal_year_end?: string | null;
+            /**
+             * History
+             * @description The series the model was trained on: quarterly values in the as-of vintage, or past non-overlapping H-day log returns ending on the last price
+             */
+            history: components["schemas"]["HistoryPoint"][];
+            /** Last Price Date */
+            last_price_date?: string | null;
+            /** Price Basis */
+            price_basis?: ("adjusted_close" | "close") | null;
+            price_source?: components["schemas"]["PriceSourceRef"] | null;
+            /**
+             * Restated Periods
+             * @description Quarters whose value in the as-of vintage differs from when first filed
+             */
+            restated_periods?: string[];
+            /**
+             * Vintages
+             * @description Distinct filing dates replayed for point-in-time backtest origins
+             */
+            vintages: number | null;
+        };
+        /** ForecastPointOut */
+        ForecastPointOut: {
+            /**
+             * Lower
+             * @description Empirical interval low (None: too few errors)
+             */
+            lower: number | null;
+            /** Point */
+            point: number;
+            /** Step */
+            step: number;
+            /** Target Label */
+            target_label: string;
+            /**
+             * Target Period End
+             * @description Expected period end (quarters) or last price date + horizon (None for returns: trading days are not calendar days)
+             */
+            target_period_end: string | null;
+            /** Upper */
+            upper: number | null;
+        };
+        /** ForecastRunCreate */
+        ForecastRunCreate: {
+            /**
+             * As Of
+             * @description Point-in-time cutoff: only filings accepted, or prices dated, on or before this date are used (default: today)
+             */
+            as_of?: string | null;
+            /**
+             * Bear Growth Pp
+             * @description Bear scenario: growth adjustment in percentage points per year
+             * @default -5
+             */
+            bear_growth_pp: number;
+            /**
+             * Bull Growth Pp
+             * @description Bull scenario: growth adjustment in percentage points per year
+             * @default 5
+             */
+            bull_growth_pp: number;
+            /**
+             * Cik
+             * @description Company CIK (revenue and net_income)
+             */
+            cik?: string | null;
+            /**
+             * Horizon
+             * @description Quarters (1–8) or trading days (5, 21 or 63)
+             */
+            horizon: number;
+            /** Model */
+            model: string;
+            /**
+             * Symbol
+             * @description Security symbol (log_return)
+             */
+            symbol?: string | null;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "revenue" | "net_income" | "log_return";
+        };
+        /** ForecastRunDetail */
+        ForecastRunDetail: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            assumptions: components["schemas"]["Assumptions"];
+            /** Backtest */
+            backtest: components["schemas"]["BacktestRecordOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Evaluations */
+            evaluations: components["schemas"]["Evaluation"][];
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "quarterly" | "daily";
+            /** Horizon */
+            horizon: number;
+            /**
+             * Horizon Unit
+             * @enum {string}
+             */
+            horizon_unit: "quarters" | "trading_days";
+            /** Id */
+            id: number;
+            inputs: components["schemas"]["ForecastInputs"];
+            /** Limitations */
+            limitations: string[];
+            /** Methodology */
+            methodology: string;
+            /** Model */
+            model: string;
+            /** Model Description */
+            model_description: string;
+            /** Model Version */
+            model_version: string;
+            /** Observations */
+            observations: number;
+            /** Params */
+            params: {
+                [key: string]: number | string;
+            };
+            /**
+             * Realized
+             * @description Forecast steps whose actual is now known, compared with current data
+             */
+            realized: components["schemas"]["RealizedPoint"][];
+            /**
+             * Sensitivity
+             * @description One-way table of the model path under growth adjustments (fundamentals)
+             */
+            sensitivity: components["schemas"]["SensitivityRowOut"][] | null;
+            /** Series */
+            series: components["schemas"]["ForecastSeries"][];
+            /**
+             * Statement
+             * @default Estimate, not a reported figure, a guarantee or investment advice.
+             */
+            statement: string;
+            subject: components["schemas"]["SubjectRef"];
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "revenue" | "net_income" | "log_return";
+            /**
+             * Train End
+             * Format: date
+             */
+            train_end: string;
+            /**
+             * Train Start
+             * Format: date
+             */
+            train_start: string;
+            /** Unit */
+            unit: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "beats_baselines" | "does_not_beat_baseline" | "not_enough_evaluation";
+            verdict_detail: components["schemas"]["VerdictOut"];
+        };
+        /** ForecastRunList */
+        ForecastRunList: {
+            /** Items */
+            items: components["schemas"]["ForecastRunSummary"][];
+        };
+        /** ForecastRunSummary */
+        ForecastRunSummary: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Horizon */
+            horizon: number;
+            /**
+             * Horizon Unit
+             * @enum {string}
+             */
+            horizon_unit: "quarters" | "trading_days";
+            /** Id */
+            id: number;
+            /** Model */
+            model: string;
+            /**
+             * Statement
+             * @default Estimate, not a reported figure, a guarantee or investment advice.
+             */
+            statement: string;
+            subject: components["schemas"]["SubjectRef"];
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "revenue" | "net_income" | "log_return";
+            /**
+             * Train End
+             * Format: date
+             */
+            train_end: string;
+            /**
+             * Train Start
+             * Format: date
+             */
+            train_start: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "beats_baselines" | "does_not_beat_baseline" | "not_enough_evaluation";
+        };
+        /** ForecastSeries */
+        ForecastSeries: {
+            /** Description */
+            description: string;
+            /** Points */
+            points: components["schemas"]["ForecastPointOut"][];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "model" | "baseline";
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "base" | "bull" | "bear";
+            /** Series */
+            series: string;
+        };
+        /** ForecasterInfo */
+        ForecasterInfo: {
+            /** Description */
+            description: string;
+            /**
+             * Min Observations
+             * @description Fewest observations the forecaster needs (quarters, or daily returns at the default horizon)
+             */
+            min_observations: number;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "model" | "baseline";
+        };
         /** Freshness */
         Freshness: {
             /**
@@ -1278,6 +1716,18 @@ export interface components {
             latest_period_end: string | null;
             /** Metadata Retrieved At */
             metadata_retrieved_at: string | null;
+        };
+        /** HistoryPoint */
+        HistoryPoint: {
+            /** Label */
+            label: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Value */
+            value: number;
         };
         /** HoldingOut */
         HoldingOut: {
@@ -2561,6 +3011,29 @@ export interface components {
              */
             value: number;
         };
+        /** RealizedPoint */
+        RealizedPoint: {
+            /** Actual */
+            actual: number;
+            /**
+             * Error
+             * @description point − actual
+             */
+            error: number;
+            /** Point */
+            point: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "model" | "baseline";
+            /** Series */
+            series: string;
+            /** Step */
+            step: number;
+            /** Target Label */
+            target_label: string;
+        };
         /** RecordCounts */
         RecordCounts: {
             /** Companies */
@@ -2740,6 +3213,21 @@ export interface components {
             warnings: components["schemas"]["RiskWarning"][];
             window: components["schemas"]["RiskWindow"];
         };
+        /** SensitivityRowOut */
+        SensitivityRowOut: {
+            /**
+             * Final Value
+             * @description The last step of the horizon
+             */
+            final_value: number;
+            /** Growth Pp */
+            growth_pp: number;
+            /**
+             * Total
+             * @description The sum over the horizon
+             */
+            total: number;
+        };
         /** SourceDocumentRef */
         SourceDocumentRef: {
             /** Document Type */
@@ -2863,6 +3351,63 @@ export interface components {
              * @enum {string}
              */
             view: "annual" | "quarterly" | "ttm";
+        };
+        /** SubjectRef */
+        SubjectRef: {
+            /** Cik */
+            cik: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "company" | "security";
+            /** Name */
+            name: string | null;
+            /** Symbol */
+            symbol: string | null;
+        };
+        /** TargetInfo */
+        TargetInfo: {
+            /** Baselines */
+            baselines: components["schemas"]["ForecasterInfo"][];
+            /** Default Horizon */
+            default_horizon: number;
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "quarterly" | "daily";
+            /**
+             * Horizon Unit
+             * @enum {string}
+             */
+            horizon_unit: "quarters" | "trading_days";
+            /**
+             * Horizons
+             * @description Allowed horizons
+             */
+            horizons: number[];
+            /** Label */
+            label: string;
+            /** Models */
+            models: components["schemas"]["ForecasterInfo"][];
+            /**
+             * Scenarios
+             * @description True when bull and bear scenarios apply
+             */
+            scenarios: boolean;
+            /**
+             * Subject
+             * @enum {string}
+             */
+            subject: "company" | "security";
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "revenue" | "net_income" | "log_return";
+            /** Unit */
+            unit: string;
         };
         /** TransactionIn */
         TransactionIn: {
@@ -3005,6 +3550,18 @@ export interface components {
             subject_type?: string | null;
             /** Validation Type */
             validation_type: string;
+        };
+        /** VerdictOut */
+        VerdictOut: {
+            /** Detail */
+            detail: string;
+            /** Not Beaten */
+            not_beaten: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "beats_baselines" | "does_not_beat_baseline" | "not_enough_evaluation";
         };
         /** VoidRequest */
         VoidRequest: {
@@ -3516,6 +4073,336 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataSourceList"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accuracy_api_v1_forecasts_accuracy_get: {
+        parameters: {
+            query?: {
+                target?: ("revenue" | "net_income" | "log_return") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastAccuracy"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    models_api_v1_forecasts_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastCatalog"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_runs_api_v1_forecasts_runs_get: {
+        parameters: {
+            query?: {
+                target?: ("revenue" | "net_income" | "log_return") | null;
+                cik?: string | null;
+                symbol?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastRunList"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_run_api_v1_forecasts_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForecastRunCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastRunDetail"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_forecasts_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastRunDetail"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_run_api_v1_forecasts_runs__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             /** @description Invalid request parameters */

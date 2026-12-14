@@ -26,6 +26,7 @@ NOTICE = (
 DEVICES = "9990000001"
 INDUSTRIAL = "9990000002"
 SHELL = "9990000003"
+RETAIL = "9990000004"
 
 
 def accn(cik: str, year: int, seq: int) -> str:
@@ -433,6 +434,128 @@ def shell_submissions() -> dict[str, Any]:
     )
 
 
+# --------------------------------------------------------------------------- company 4
+# Fixture Seasonal Retail Co.: calendar fiscal year, seven years (2018-2024) of quarterly
+# revenue and net income for forecasting. Each 10-Q reports the discrete quarter (and the
+# year-to-date total for Q2 and Q3) with prior-year comparatives; each 10-K reports the year
+# and the prior year, so Q4 is derived as the year minus nine months. Q4 is the strong season.
+# Q1 2020 is a loss. The FY2022 10-K restates FY2021 revenue upward by 6,000,000, so a forecast
+# made before that filing saw the first-reported Q4 2021 and a later one sees the restated
+# value (a point-in-time test). Not in the ticker map: it is found by name or CIK.
+
+R_YEARS = range(2018, 2025)
+R_SEASON = (0.86, 0.95, 0.91, 1.28)
+R_WIGGLE = (3, -2, 1, -4, 2, 0, -3, 4, -1, 2, -2, 3, 0, -4, 1, 2, -3, 3, -1, 0, 4, -2, 1, -3, 2)
+R_MARGIN = (0.040, 0.055, 0.050, 0.085)
+R_RESTATED_YEAR = 2021
+R_RESTATEMENT = 6_000_000
+R_QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
+R_YTD_START = "01-01"
+
+
+def _retail_quarter_values() -> dict[tuple[int, int], tuple[int, int]]:
+    """(year, quarter) → (revenue, net income), in USD."""
+    values = {}
+    for i, (year, quarter) in enumerate((y, q) for y in R_YEARS for q in range(4)):
+        trend = 500_000_000 * 1.015**i
+        revenue = round(trend * R_SEASON[quarter] * (1 + R_WIGGLE[i % len(R_WIGGLE)] / 1000), -3)
+        income = round(revenue * R_MARGIN[quarter], -3)
+        if (year, quarter) == (2020, 0):
+            income = -12_000_000
+        values[(year, quarter)] = (int(revenue), int(income))
+    return values
+
+
+def _retail_filings() -> dict[str, tuple[str, int, str, str, str]]:
+    filings = {}
+    for year in R_YEARS:
+        filings[accn(RETAIL, year, 1)] = ("10-Q", year, "Q1", f"{year}-05-05", f"{year}-03-31")
+        filings[accn(RETAIL, year, 2)] = ("10-Q", year, "Q2", f"{year}-08-05", f"{year}-06-30")
+        filings[accn(RETAIL, year, 3)] = ("10-Q", year, "Q3", f"{year}-11-05", f"{year}-09-30")
+        filings[accn(RETAIL, year + 1, 4)] = (
+            "10-K",
+            year,
+            "FY",
+            f"{year + 1}-02-25",
+            f"{year}-12-31",
+        )
+    return filings
+
+
+R_FILINGS = _retail_filings()
+
+
+def _retail_period(year: int, first: int, last: int) -> tuple[str, str]:
+    start = (
+        f"{year}-{R_YTD_START}"
+        if first == 0
+        else f"{year}-{('04-01', '07-01', '10-01')[first - 1]}"
+    )
+    return (start, f"{year}-{R_QUARTER_ENDS[last]}")
+
+
+def retail_facts() -> dict[str, Any]:
+    values = _retail_quarter_values()
+    f = R_FILINGS
+    revenue: list[dict[str, Any]] = []
+    income: list[dict[str, Any]] = []
+
+    def total(year: int, last: int, column: int) -> int:
+        return sum(values[(year, q)][column] for q in range(last + 1))
+
+    for year in R_YEARS:
+        years = [year] + ([year - 1] if year - 1 in R_YEARS else [])
+        for quarter in range(3):
+            filing = accn(RETAIL, year, quarter + 1)
+            for reported in years:
+                period = _retail_period(reported, quarter, quarter)
+                revenue.append(fact(f, filing, values[(reported, quarter)][0], period))
+                income.append(fact(f, filing, values[(reported, quarter)][1], period))
+                if quarter:
+                    ytd = _retail_period(reported, 0, quarter)
+                    revenue.append(fact(f, filing, total(reported, quarter, 0), ytd))
+                    income.append(fact(f, filing, total(reported, quarter, 1), ytd))
+        annual = accn(RETAIL, year + 1, 4)
+        for reported in years:
+            period = _retail_period(reported, 0, 3)
+            value = total(reported, 3, 0)
+            if reported == R_RESTATED_YEAR and year == R_RESTATED_YEAR + 1:
+                value += R_RESTATEMENT  # the FY2022 10-K restates FY2021 revenue
+            revenue.append(fact(f, annual, value, period))
+            income.append(fact(f, annual, total(reported, 3, 1), period))
+    us_gaap = {
+        "RevenueFromContractWithCustomerExcludingAssessedTax": concept(
+            "Revenue from Contract with Customer, Excluding Assessed Tax", {"USD": revenue}
+        ),
+        "NetIncomeLoss": concept("Net Income (Loss) Attributable to Parent", {"USD": income}),
+    }
+    return {
+        "_fixture": NOTICE,
+        "cik": int(RETAIL),
+        "entityName": "Fixture Seasonal Retail Co. (SYNTHETIC)",
+        "facts": {"us-gaap": us_gaap},
+    }
+
+
+def retail_submissions() -> dict[str, Any]:
+    rows = [
+        (accession, form, filed, report, f"fxsr-{report.replace('-', '')}.htm")
+        for accession, (form, _, _, filed, report) in sorted(
+            R_FILINGS.items(), key=lambda item: item[1][3], reverse=True
+        )
+    ]
+    return submissions(
+        RETAIL,
+        "Fixture Seasonal Retail Co. (SYNTHETIC)",
+        sic="5331",
+        sic_description="Retail-Variety Stores",
+        fiscal_year_end="1231",
+        tickers=[],
+        exchanges=[],
+        filings=rows,
+    )
+
+
 def tickers() -> dict[str, Any]:
     return {
         "_fixture": NOTICE,
@@ -455,6 +578,8 @@ FILES = {
     f"SYNTHETIC_submissions_CIK{INDUSTRIAL}.json": industrial_submissions,
     f"SYNTHETIC_companyfacts_CIK{INDUSTRIAL}.json": industrial_facts,
     f"SYNTHETIC_submissions_CIK{SHELL}.json": shell_submissions,
+    f"SYNTHETIC_submissions_CIK{RETAIL}.json": retail_submissions,
+    f"SYNTHETIC_companyfacts_CIK{RETAIL}.json": retail_facts,
     "SYNTHETIC_company_tickers_exchange.json": tickers,
 }
 

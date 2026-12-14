@@ -1,6 +1,73 @@
 {
   "components": {
     "schemas": {
+      "AccuracyRow": {
+        "properties": {
+          "bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bias"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae"
+          },
+          "realized": {
+            "description": "Forecast steps with a known actual",
+            "title": "Realized",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "model",
+              "baseline"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "revenue",
+              "net_income",
+              "log_return"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "series",
+          "role",
+          "runs",
+          "realized",
+          "mae",
+          "bias"
+        ],
+        "title": "AccuracyRow",
+        "type": "object"
+      },
       "AlignmentWarning": {
         "properties": {
           "ciks": {
@@ -94,6 +161,81 @@
           "scope_note"
         ],
         "title": "ApiHealth",
+        "type": "object"
+      },
+      "Assumptions": {
+        "properties": {
+          "bear_growth_pp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bear Growth Pp"
+          },
+          "bull_growth_pp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bull Growth Pp"
+          },
+          "interval_level": {
+            "title": "Interval Level",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bull_growth_pp",
+          "bear_growth_pp",
+          "interval_level"
+        ],
+        "title": "Assumptions",
+        "type": "object"
+      },
+      "BacktestRecordOut": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "number"
+          },
+          "forecast": {
+            "title": "Forecast",
+            "type": "number"
+          },
+          "origin_label": {
+            "title": "Origin Label",
+            "type": "string"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "target_label": {
+            "title": "Target Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series",
+          "origin_label",
+          "target_label",
+          "step",
+          "forecast",
+          "actual"
+        ],
+        "title": "BacktestRecordOut",
         "type": "object"
       },
       "BenchmarkOut": {
@@ -1907,6 +2049,111 @@
         "title": "DrawdownOut",
         "type": "object"
       },
+      "Evaluation": {
+        "properties": {
+          "bias": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean of forecast \u2212 actual",
+            "title": "Bias"
+          },
+          "forecasts": {
+            "title": "Forecasts",
+            "type": "integer"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae"
+          },
+          "mape": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mape"
+          },
+          "mape_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mape Note"
+          },
+          "mase": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mase"
+          },
+          "origins": {
+            "title": "Origins",
+            "type": "integer"
+          },
+          "rmse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rmse"
+          },
+          "role": {
+            "enum": [
+              "model",
+              "baseline"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series",
+          "role",
+          "forecasts",
+          "origins",
+          "mae",
+          "rmse",
+          "bias",
+          "mase",
+          "mape",
+          "mape_note"
+        ],
+        "title": "Evaluation",
+        "type": "object"
+      },
       "FactLineage": {
         "properties": {
           "attribution": {
@@ -2263,6 +2510,669 @@
         "title": "FindingOut",
         "type": "object"
       },
+      "ForecastAccuracy": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccuracyRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "statement": {
+            "default": "Realized errors of stored forecasts against current data. Few realized steps say little about future accuracy.",
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ForecastAccuracy",
+        "type": "object"
+      },
+      "ForecastCatalog": {
+        "properties": {
+          "statement": {
+            "default": "Estimate, not a reported figure, a guarantee or investment advice.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetInfo"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "title": "ForecastCatalog",
+        "type": "object"
+      },
+      "ForecastInputs": {
+        "properties": {
+          "fiscal_year_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year End"
+          },
+          "history": {
+            "description": "The series the model was trained on: quarterly values in the as-of vintage, or past non-overlapping H-day log returns ending on the last price",
+            "items": {
+              "$ref": "#/components/schemas/HistoryPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "last_price_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Price Date"
+          },
+          "price_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "adjusted_close",
+                  "close"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Basis"
+          },
+          "price_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "restated_periods": {
+            "description": "Quarters whose value in the as-of vintage differs from when first filed",
+            "items": {
+              "type": "string"
+            },
+            "title": "Restated Periods",
+            "type": "array"
+          },
+          "vintages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Distinct filing dates replayed for point-in-time backtest origins",
+            "title": "Vintages"
+          }
+        },
+        "required": [
+          "history",
+          "vintages"
+        ],
+        "title": "ForecastInputs",
+        "type": "object"
+      },
+      "ForecastPointOut": {
+        "properties": {
+          "lower": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empirical interval low (None: too few errors)",
+            "title": "Lower"
+          },
+          "point": {
+            "title": "Point",
+            "type": "number"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "target_label": {
+            "title": "Target Label",
+            "type": "string"
+          },
+          "target_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Expected period end (quarters) or last price date + horizon (None for returns: trading days are not calendar days)",
+            "title": "Target Period End"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          }
+        },
+        "required": [
+          "step",
+          "target_label",
+          "target_period_end",
+          "point",
+          "lower",
+          "upper"
+        ],
+        "title": "ForecastPointOut",
+        "type": "object"
+      },
+      "ForecastRunCreate": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Point-in-time cutoff: only filings accepted, or prices dated, on or before this date are used (default: today)",
+            "title": "As Of"
+          },
+          "bear_growth_pp": {
+            "default": -5.0,
+            "description": "Bear scenario: growth adjustment in percentage points per year",
+            "maximum": 50.0,
+            "minimum": -50.0,
+            "title": "Bear Growth Pp",
+            "type": "number"
+          },
+          "bull_growth_pp": {
+            "default": 5.0,
+            "description": "Bull scenario: growth adjustment in percentage points per year",
+            "maximum": 50.0,
+            "minimum": -50.0,
+            "title": "Bull Growth Pp",
+            "type": "number"
+          },
+          "cik": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Company CIK (revenue and net_income)",
+            "title": "Cik"
+          },
+          "horizon": {
+            "description": "Quarters (1\u20138) or trading days (5, 21 or 63)",
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "model": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Security symbol (log_return)",
+            "title": "Symbol"
+          },
+          "target": {
+            "enum": [
+              "revenue",
+              "net_income",
+              "log_return"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "model",
+          "horizon"
+        ],
+        "title": "ForecastRunCreate",
+        "type": "object"
+      },
+      "ForecastRunDetail": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/Assumptions"
+          },
+          "backtest": {
+            "items": {
+              "$ref": "#/components/schemas/BacktestRecordOut"
+            },
+            "title": "Backtest",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evaluations": {
+            "items": {
+              "$ref": "#/components/schemas/Evaluation"
+            },
+            "title": "Evaluations",
+            "type": "array"
+          },
+          "frequency": {
+            "enum": [
+              "quarterly",
+              "daily"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "horizon_unit": {
+            "enum": [
+              "quarters",
+              "trading_days"
+            ],
+            "title": "Horizon Unit",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ForecastInputs"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_description": {
+            "title": "Model Description",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "realized": {
+            "description": "Forecast steps whose actual is now known, compared with current data",
+            "items": {
+              "$ref": "#/components/schemas/RealizedPoint"
+            },
+            "title": "Realized",
+            "type": "array"
+          },
+          "sensitivity": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SensitivityRowOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One-way table of the model path under growth adjustments (fundamentals)",
+            "title": "Sensitivity"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastSeries"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "statement": {
+            "default": "Estimate, not a reported figure, a guarantee or investment advice.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectRef"
+          },
+          "target": {
+            "enum": [
+              "revenue",
+              "net_income",
+              "log_return"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "train_end": {
+            "format": "date",
+            "title": "Train End",
+            "type": "string"
+          },
+          "train_start": {
+            "format": "date",
+            "title": "Train Start",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "beats_baselines",
+              "does_not_beat_baseline",
+              "not_enough_evaluation"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "verdict_detail": {
+            "$ref": "#/components/schemas/VerdictOut"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "subject",
+          "model",
+          "horizon",
+          "horizon_unit",
+          "as_of",
+          "train_start",
+          "train_end",
+          "verdict",
+          "created_at",
+          "model_version",
+          "model_description",
+          "unit",
+          "frequency",
+          "observations",
+          "params",
+          "assumptions",
+          "inputs",
+          "series",
+          "evaluations",
+          "verdict_detail",
+          "backtest",
+          "sensitivity",
+          "realized",
+          "limitations",
+          "methodology"
+        ],
+        "title": "ForecastRunDetail",
+        "type": "object"
+      },
+      "ForecastRunList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastRunSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ForecastRunList",
+        "type": "object"
+      },
+      "ForecastRunSummary": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "horizon_unit": {
+            "enum": [
+              "quarters",
+              "trading_days"
+            ],
+            "title": "Horizon Unit",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "statement": {
+            "default": "Estimate, not a reported figure, a guarantee or investment advice.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectRef"
+          },
+          "target": {
+            "enum": [
+              "revenue",
+              "net_income",
+              "log_return"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "train_end": {
+            "format": "date",
+            "title": "Train End",
+            "type": "string"
+          },
+          "train_start": {
+            "format": "date",
+            "title": "Train Start",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "beats_baselines",
+              "does_not_beat_baseline",
+              "not_enough_evaluation"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "subject",
+          "model",
+          "horizon",
+          "horizon_unit",
+          "as_of",
+          "train_start",
+          "train_end",
+          "verdict",
+          "created_at"
+        ],
+        "title": "ForecastRunSummary",
+        "type": "object"
+      },
+      "ForecastSeries": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "model",
+              "baseline"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "scenario": {
+            "enum": [
+              "base",
+              "bull",
+              "bear"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series",
+          "role",
+          "scenario",
+          "description",
+          "points"
+        ],
+        "title": "ForecastSeries",
+        "type": "object"
+      },
+      "ForecasterInfo": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "min_observations": {
+            "description": "Fewest observations the forecaster needs (quarters, or daily returns at the default horizon)",
+            "title": "Min Observations",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "model",
+              "baseline"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "description",
+          "min_observations"
+        ],
+        "title": "ForecasterInfo",
+        "type": "object"
+      },
       "Freshness": {
         "properties": {
           "data_source": {
@@ -2333,6 +3243,30 @@
           "is_stale"
         ],
         "title": "Freshness",
+        "type": "object"
+      },
+      "HistoryPoint": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "period_end",
+          "value"
+        ],
+        "title": "HistoryPoint",
         "type": "object"
       },
       "HoldingOut": {
@@ -5789,6 +6723,54 @@
         "title": "RawFactOut",
         "type": "object"
       },
+      "RealizedPoint": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "number"
+          },
+          "error": {
+            "description": "point \u2212 actual",
+            "title": "Error",
+            "type": "number"
+          },
+          "point": {
+            "title": "Point",
+            "type": "number"
+          },
+          "role": {
+            "enum": [
+              "model",
+              "baseline"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "target_label": {
+            "title": "Target Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "series",
+          "role",
+          "step",
+          "target_label",
+          "point",
+          "actual",
+          "error"
+        ],
+        "title": "RealizedPoint",
+        "type": "object"
+      },
       "RecordCounts": {
         "properties": {
           "companies": {
@@ -6308,6 +7290,31 @@
         "title": "SecurityRisk",
         "type": "object"
       },
+      "SensitivityRowOut": {
+        "properties": {
+          "final_value": {
+            "description": "The last step of the horizon",
+            "title": "Final Value",
+            "type": "number"
+          },
+          "growth_pp": {
+            "title": "Growth Pp",
+            "type": "number"
+          },
+          "total": {
+            "description": "The sum over the horizon",
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "growth_pp",
+          "final_value",
+          "total"
+        ],
+        "title": "SensitivityRowOut",
+        "type": "object"
+      },
       "SourceDocumentRef": {
         "properties": {
           "document_type": {
@@ -6652,6 +7659,150 @@
           "notes"
         ],
         "title": "StatementTable",
+        "type": "object"
+      },
+      "SubjectRef": {
+        "properties": {
+          "cik": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cik"
+          },
+          "kind": {
+            "enum": [
+              "company",
+              "security"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          }
+        },
+        "required": [
+          "kind",
+          "cik",
+          "symbol",
+          "name"
+        ],
+        "title": "SubjectRef",
+        "type": "object"
+      },
+      "TargetInfo": {
+        "properties": {
+          "baselines": {
+            "items": {
+              "$ref": "#/components/schemas/ForecasterInfo"
+            },
+            "title": "Baselines",
+            "type": "array"
+          },
+          "default_horizon": {
+            "title": "Default Horizon",
+            "type": "integer"
+          },
+          "frequency": {
+            "enum": [
+              "quarterly",
+              "daily"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "horizon_unit": {
+            "enum": [
+              "quarters",
+              "trading_days"
+            ],
+            "title": "Horizon Unit",
+            "type": "string"
+          },
+          "horizons": {
+            "description": "Allowed horizons",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Horizons",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ForecasterInfo"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "scenarios": {
+            "description": "True when bull and bear scenarios apply",
+            "title": "Scenarios",
+            "type": "boolean"
+          },
+          "subject": {
+            "enum": [
+              "company",
+              "security"
+            ],
+            "title": "Subject",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "revenue",
+              "net_income",
+              "log_return"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "label",
+          "subject",
+          "unit",
+          "frequency",
+          "horizon_unit",
+          "horizons",
+          "default_horizon",
+          "scenarios",
+          "models",
+          "baselines"
+        ],
+        "title": "TargetInfo",
         "type": "object"
       },
       "TransactionIn": {
@@ -7108,6 +8259,37 @@
           "created_at"
         ],
         "title": "ValidationResultOut",
+        "type": "object"
+      },
+      "VerdictOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "not_beaten": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Beaten",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "beats_baselines",
+              "does_not_beat_baseline",
+              "not_enough_evaluation"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "detail",
+          "not_beaten"
+        ],
+        "title": "VerdictOut",
         "type": "object"
       },
       "VoidRequest": {
@@ -8319,6 +9501,456 @@
         "summary": "Registered data sources with configuration and ingestion status",
         "tags": [
           "data sources"
+        ]
+      }
+    },
+    "/api/v1/forecasts/accuracy": {
+      "get": {
+        "operationId": "accuracy_api_v1_forecasts_accuracy_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "revenue",
+                    "net_income",
+                    "log_return"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastAccuracy"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Realized errors of stored forecasts, per target and series",
+        "tags": [
+          "forecasting"
+        ]
+      }
+    },
+    "/api/v1/forecasts/models": {
+      "get": {
+        "operationId": "models_api_v1_forecasts_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastCatalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Forecast targets, models, baselines and allowed horizons",
+        "tags": [
+          "forecasting"
+        ]
+      }
+    },
+    "/api/v1/forecasts/runs": {
+      "get": {
+        "operationId": "list_runs_api_v1_forecasts_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "revenue",
+                    "net_income",
+                    "log_return"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cik",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 10,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cik"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbol"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastRunList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Stored runs",
+        "tags": [
+          "forecasting"
+        ]
+      },
+      "post": {
+        "operationId": "create_run_api_v1_forecasts_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRunCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Run a model with its baselines, walk-forward, and store the forecast",
+        "tags": [
+          "forecasting"
+        ]
+      }
+    },
+    "/api/v1/forecasts/runs/{run_id}": {
+      "delete": {
+        "operationId": "delete_run_api_v1_forecasts_runs__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Run Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Delete a stored run",
+        "tags": [
+          "forecasting"
+        ]
+      },
+      "get": {
+        "operationId": "get_run_api_v1_forecasts_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Run Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "One run: forecasts, evaluation, scenarios, sensitivity and realized errors",
+        "tags": [
+          "forecasting"
         ]
       }
     },
