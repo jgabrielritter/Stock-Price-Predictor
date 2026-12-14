@@ -202,3 +202,40 @@ def test_status_lists_coverage_per_source(url: str, tmp_path: Path) -> None:
             "last": "2024-01-05",
         }
     ]
+
+
+def test_e2e_seed_risk_data_gives_available_measures_from_user_provided_rows(db: Engine) -> None:
+    """The risk e2e flow depends on these SYNTHETIC series covering a full measure window."""
+    from sqlalchemy.orm import Session
+
+    from app.services.risk import security_risk
+    from tests.e2e_seed import RISK_DAYS, RISK_FREE_SERIES, RISK_SERIES, seed_risk_data
+
+    seed_risk_data(db)
+    with db.connect() as connection:
+        prices = connection.execute(
+            text(
+                "SELECT s.symbol, d.code, count(*) FROM market_prices p "
+                "JOIN securities s ON s.id = p.security_id "
+                "JOIN data_sources d ON d.id = p.data_source_id GROUP BY 1, 2 ORDER BY 1"
+            )
+        ).all()
+        rates = connection.execute(
+            text(
+                "SELECT r.series_code, d.code, count(*) FROM reference_rate_observations r "
+                "JOIN data_sources d ON d.id = r.data_source_id GROUP BY 1, 2"
+            )
+        ).all()
+    assert [tuple(r) for r in prices] == [
+        (symbol, "price_csv_import", RISK_DAYS) for symbol in sorted(RISK_SERIES)
+    ]
+    # One date carries no value and is not stored.
+    assert [tuple(r) for r in rates] == [(RISK_FREE_SERIES, "rate_csv_import", RISK_DAYS - 1)]
+
+    with Session(db) as session:
+        risk = security_risk(session, "FXDV", 252, "SYNTH-MKT", None)
+    assert risk.window.observations == RISK_DAYS - 1
+    assert risk.risk_free.source is not None and risk.risk_free.source.user_provided
+    for measure in (risk.measures.volatility, risk.measures.sharpe, risk.measures.beta):
+        assert measure.status == "available", measure.reason
+    assert risk.measures.beta.value is not None and 1.3 < float(risk.measures.beta.value) < 1.7

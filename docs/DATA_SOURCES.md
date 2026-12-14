@@ -1,6 +1,6 @@
 # Data Sources and Licensing
 
-Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is registered in the database (`data_sources.code = 'sec_edgar'`, enabled by migration `0002`). The Phase 2 ingestion pipeline is built and tested offline against synthetic SEC-format fixtures. **It has not yet been run against the live SEC**: it needs the owner's `SEC_USER_AGENT` contact and network access to the SEC hosts, and the client refuses to make any request without that contact ([SEC_INGESTION.md](SEC_INGESTION.md)). **No paid market-data provider will be used for now**, and nothing may assume market prices are available. Phase 4 implemented two price sources (decided 2026-12-14): a **CSV import of prices you supply**, labelled user-provided, and a **Tiingo** adapter that stays off until you configure your own key. Tiingo has **not** been called live. Details: [MARKET_DATA.md](MARKET_DATA.md). Terms below were checked on **2026-12-09** from provider pages and secondary sources (links at the end). Provider terms change, so **re-verify each before enabling it**, and record the check date here.
+Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is registered in the database (`data_sources.code = 'sec_edgar'`, enabled by migration `0002`). The Phase 2 ingestion pipeline is built and tested offline against synthetic SEC-format fixtures. **It has not yet been run against the live SEC**: it needs the owner's `SEC_USER_AGENT` contact and network access to the SEC hosts, and the client refuses to make any request without that contact ([SEC_INGESTION.md](SEC_INGESTION.md)). **No paid market-data provider will be used for now**, and nothing may assume market prices are available. Phase 4 implemented two price sources (decided 2026-12-14): a **CSV import of prices you supply**, labelled user-provided, and a **Tiingo** adapter that stays off until you configure your own key. Tiingo has **not** been called live. Phase 5 added the risk-free rate the same way (decided 2026-12-14): a **CSV import of rates you supply**, labelled user-provided, and a **FRED** adapter that stays off until you set your own `FRED_API_KEY`. FRED has **not** been called live either. Details: [MARKET_DATA.md](MARKET_DATA.md). Terms below were checked on **2026-12-09** from provider pages and secondary sources (links at the end). Provider terms change, so **re-verify each before enabling it**, and record the check date here.
 
 > FinSight is not a licensed redistributor of market data. Until a licensing decision is made (see [Open decisions](#open-decisions)), any market prices shown in a *shared or public* deployment must come from a source whose terms allow it.
 
@@ -16,7 +16,8 @@ Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is r
 | Daily prices (alternative) | Alpha Vantage | Not implemented | As Tiingo |
 | Daily prices (legacy only) | Yahoo via `yfinance` | Not implemented, by decision | Unofficial; personal use |
 | Benchmark | ETF proxy (e.g. SPY), its prices imported or refreshed like any security | Implemented (Phase 4) | Index levels (S&P DJI etc.) are licensed separately |
-| Risk-free rate | FRED series `DTB3` (3-month T-bill) or U.S. Treasury daily rates | Recommended | Treasury and Fed rate data are public; FRED requires a free API key |
+| Risk-free rate | **Your own CSV file** (`rate_csv_import`), e.g. DTB3 downloaded from the FRED website | Implemented (Phase 5); labelled user-provided, unverified | Whatever terms apply to where you got the file |
+| Risk-free rate | **FRED** series `DTB3` (`fred`, your own key) | Implemented (Phase 5), off until configured; not verified live | Fed rate data are public; FRED requires a free API key and its terms of use; attribution shown |
 
 ## 1. SEC EDGAR
 
@@ -77,7 +78,7 @@ It must also surface rate-limit and authorization failures as typed errors; they
 ## 3. Benchmarks and risk-free rate
 
 * **Benchmark:** use a liquid ETF (SPY for US large-cap) as a total-return proxy via adjusted close, from the same price provider. Index levels themselves are licensed by index providers. ETF expense ratios make the proxy slightly understate the index; this is documented in the UI.
-* **Risk-free rate:** FRED `DTB3` (3-month Treasury bill, secondary market, percent, daily). It needs a free FRED API key (`FRED_API_KEY`). Alternative: the U.S. Treasury daily Treasury bill rates (no key). Attribution: "Source: Board of Governors of the Federal Reserve System via FRED".
+* **Risk-free rate:** FRED `DTB3` (3-month Treasury bill, secondary market, percent, daily). Implemented in Phase 5 as two sources: a CSV file you supply (labelled user-provided), and the FRED API with your own free key (`FRED_API_KEY`, kept only in the environment). Attribution: "Source: Board of Governors of the Federal Reserve System via FRED". Without stored rates covering a window, Sharpe ratio and beta are reported as unavailable; no rate is ever assumed. Alternative not implemented: the U.S. Treasury daily Treasury bill rates (no key). Details: [MARKET_DATA.md §7](MARKET_DATA.md#7-reference-rates).
 
 ## 4. Data integrity checks
 
@@ -107,12 +108,23 @@ Results go to `validation_results`, keyed by run and CIK, and are shown on the c
 
 Results go to `validation_results` with `security_id` set ([MARKET_DATA.md §4](MARKET_DATA.md#4-price-checks)).
 
+### Reference rates (implemented in Phase 5)
+
+| Check | Severity |
+|---|---|
+| Value outside −5% to 30%, or a future date | failed → row excluded |
+| Change of more than 1 percentage point from the previous observation | warning, row stored and flagged |
+| More than 5 consecutive weekdays without a value | warning, nothing filled in |
+| Latest value more than 5 weekdays before the run | warning |
+
+Results go to `validation_results` ([MARKET_DATA.md §7.3](MARKET_DATA.md#73-rate-checks)).
+
 ## Open decisions
 
 1. ~~Price provider for development~~ — decided in Phase 4: CSV import plus Tiingo with your own key, kept only in the environment ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)). Live Tiingo verification is still pending.
 2. **Deployment visibility:** private (owner only), or a public portfolio demo. A public demo needs a provider license that permits display, or must restrict itself to SEC-derived fundamentals.
 3. **SEC contact string** for `SEC_USER_AGENT`. Still open: it blocks the first live ingestion. Format and setup: [SEC_INGESTION.md §1](SEC_INGESTION.md#1-configuration).
-4. **Network access** for cloud development sessions: `data.sec.gov`, `www.sec.gov`, the chosen price provider's API host, and `api.stlouisfed.org` are **blocked** in the cloud development environment (still true during Phase 4; `api.tiingo.com` is blocked too). Live SEC verification needs an environment that allows the two SEC hosts.
+4. **Network access** for cloud development sessions: `data.sec.gov`, `www.sec.gov`, the chosen price provider's API host, and `api.stlouisfed.org` are **blocked** in the cloud development environment (still true during Phases 4 and 5; `api.tiingo.com` is blocked too). Live SEC verification needs an environment that allows the two SEC hosts.
 
 ## Sources consulted (2026-12-09)
 * SEC — [Accessing EDGAR Data](https://www.sec.gov/os/accessing-edgar-data); [EDGAR API documentation](https://www.sec.gov/edgar/sec-api-documentation); [Developer resources](https://www.sec.gov/developer); [Rate control limits announcement](https://www.sec.gov/filergroup/announcements-old/new-rate-control-limits)

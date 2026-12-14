@@ -55,6 +55,22 @@ export type Holding = Schemas["HoldingOut"];
 export type PortfolioWarning = Schemas["PortfolioWarning"];
 export type PortfolioPerformance = Schemas["Performance"];
 export type PerformancePoint = Schemas["PerformancePoint"];
+export type RateSeriesList = Schemas["RateSeriesList"];
+export type RateSeriesCoverage = Schemas["RateSeriesCoverage"];
+export type RateImportRequest = Schemas["RateImportRequest"];
+export type RateImportResult = Schemas["RateImportResult"];
+export type SecurityRisk = Schemas["SecurityRisk"];
+export type PortfolioRisk = Schemas["PortfolioRisk"];
+export type CorrelationMatrix = Schemas["CorrelationMatrix"];
+export type RiskMeasure = Schemas["RiskMeasure"];
+export type ReturnMeasures = Schemas["ReturnMeasures"];
+export type RiskWindow = Schemas["RiskWindow"];
+export type RiskFreeRef = Schemas["RiskFreeRef"];
+export type BenchmarkRef = Schemas["BenchmarkRef"];
+export type RiskWarning = Schemas["RiskWarning"];
+export type ConcentrationOut = Schemas["ConcentrationOut"];
+export type SecurityRiskQuery = { symbol: string; window: number; benchmark: string };
+export type CorrelationQuery = { symbols: string[]; window: number };
 export type ComparisonQuery = {
   ciks: string[];
   view: AnalyticsView;
@@ -290,5 +306,33 @@ export const fetchPerformance = (id: number) =>
   request(() =>
     api.GET("/api/v1/portfolios/{portfolio_id}/performance", {
       params: { path: { portfolio_id: id } },
+    }),
+  );
+
+// ----------------------------------------------------------------------- Phase 5 (local only)
+
+export const fetchRates = () => request(() => api.GET("/api/v1/reference-rates"));
+
+export const importRates = (body: RateImportRequest) =>
+  request(() => api.POST("/api/v1/reference-rates/imports", { body }));
+
+export const fetchSecurityRisk = ({ symbol, window, benchmark }: SecurityRiskQuery) =>
+  request(() =>
+    api.GET("/api/v1/risk/securities/{symbol}", {
+      params: { path: { symbol }, query: { window, benchmark } },
+    }),
+  );
+
+export const fetchPortfolioRisk = (id: number, window: number) =>
+  request(() =>
+    api.GET("/api/v1/risk/portfolios/{portfolio_id}", {
+      params: { path: { portfolio_id: id }, query: { window } },
+    }),
+  );
+
+export const fetchCorrelation = ({ symbols, window }: CorrelationQuery) =>
+  request(() =>
+    api.GET("/api/v1/risk/correlation", {
+      params: { query: { symbols: symbols.join(","), window } },
     }),
   );

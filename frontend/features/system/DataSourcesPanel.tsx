@@ -18,6 +18,7 @@ function Collection({ status }: { status: DataSource["status"] }) {
   const health = retrievalHealthLabel(status.retrieval_health);
   const counts = status.record_counts;
   const prices = status.price_counts;
+  const rates = status.rate_counts;
   const issues = status.open_validation_issues;
   return (
     <div className="space-y-3">
@@ -99,6 +100,28 @@ function Collection({ status }: { status: DataSource["status"] }) {
             <dt className="text-faint">Date range</dt>
             <dd className="mt-1 text-ink">
               {prices.first_date ? `${formatDate(prices.first_date)} to ${formatDate(prices.last_date)}` : "—"}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
+      {rates ? (
+        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4" aria-label="Stored rates">
+          <div>
+            <dt className="text-faint">Series</dt>
+            <dd className="mt-1 text-ink">{rates.series.length > 0 ? rates.series.join(", ") : "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-faint">Observations</dt>
+            <dd className="mt-1 tabular-nums text-ink">{formatCount(rates.observations)}</dd>
+          </div>
+          <div>
+            <dt className="text-faint">Rows with warnings</dt>
+            <dd className="mt-1 tabular-nums text-ink">{formatCount(rates.warning_rows)}</dd>
+          </div>
+          <div>
+            <dt className="text-faint">Date range</dt>
+            <dd className="mt-1 text-ink">
+              {rates.first_date ? `${formatDate(rates.first_date)} to ${formatDate(rates.last_date)}` : "—"}
             </dd>
           </div>
         </dl>

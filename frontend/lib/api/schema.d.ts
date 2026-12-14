@@ -399,6 +399,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reference-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stored reference-rate series (the risk-free rate) per source */
+        get: operations["list_rates_api_v1_reference_rates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference-rates/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a CSV of daily rates you supply (stored as user-provided, run-tracked) */
+        post: operations["import_rates_api_v1_reference_rates_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference/sec-mappings": {
         parameters: {
             query?: never;
@@ -408,6 +442,57 @@ export interface paths {
         };
         /** Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each */
         get: operations["get_sec_mappings_api_v1_reference_sec_mappings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/risk/correlation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pairwise return correlations for 2 to 10 securities */
+        get: operations["correlation_api_v1_risk_correlation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/risk/portfolios/{portfolio_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historical risk and concentration for one portfolio */
+        get: operations["portfolio_risk_api_v1_risk_portfolios__portfolio_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/risk/securities/{symbol}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historical risk measures for one security */
+        get: operations["security_risk_api_v1_risk_securities__symbol__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -509,6 +594,19 @@ export interface components {
             symbol: string;
             /** Total Return */
             total_return: string | null;
+        };
+        /** BenchmarkRef */
+        BenchmarkRef: {
+            /** Basis */
+            basis: ("adjusted_close" | "close") | null;
+            /**
+             * Reason
+             * @description Why beta and correlation are unavailable, if so
+             */
+            reason: string | null;
+            source: components["schemas"]["PriceSourceRef"] | null;
+            /** Symbol */
+            symbol: string;
         };
         /** ClosedPositionOut */
         ClosedPositionOut: {
@@ -714,6 +812,34 @@ export interface components {
             cik: string;
             result: components["schemas"]["MetricResultOut"];
         };
+        /** ConcentrationOut */
+        ConcentrationOut: {
+            /** Detail */
+            detail: string | null;
+            /**
+             * Effective N
+             * @description 1 / HHI
+             */
+            effective_n: string | null;
+            /**
+             * Hhi
+             * @description Herfindahl–Hirschman index, Σ weight²
+             */
+            hhi: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Top 1 */
+            top_1: string | null;
+            /** Top 1 Name */
+            top_1_name: string | null;
+            /** Top 5 */
+            top_5: string | null;
+        };
         /** ConceptMappingOut */
         ConceptMappingOut: {
             /** Accounting Meaning */
@@ -762,6 +888,46 @@ export interface components {
              * @enum {string}
              */
             status: "complete" | "incomplete";
+        };
+        /** CorrelationCell */
+        CorrelationCell: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Observations */
+            observations: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Value */
+            value: string | null;
+        };
+        /** CorrelationMatrix */
+        CorrelationMatrix: {
+            /**
+             * Cells
+             * @description Every unordered pair once, a < b
+             */
+            cells: components["schemas"]["CorrelationCell"][];
+            /** Methodology */
+            methodology: string;
+            /** Price Sources */
+            price_sources: components["schemas"]["PriceSourceRef"][];
+            /**
+             * Statement
+             * @default Historical measures; not a forecast.
+             */
+            statement: string;
+            /** Symbols */
+            symbols: string[];
+            /** Warnings */
+            warnings: components["schemas"]["RiskWarning"][];
+            window: components["schemas"]["RiskWindow"];
         };
         /** DataQualityReport */
         DataQualityReport: {
@@ -884,6 +1050,8 @@ export interface components {
             open_validation_issues: components["schemas"]["OpenValidationIssues"] | null;
             /** @description Stored prices; null for sources that are not price sources */
             price_counts?: components["schemas"]["PriceCounts"] | null;
+            /** @description Stored reference rates; null for sources that are not rate sources */
+            rate_counts?: components["schemas"]["RateCounts"] | null;
             /** Recent Errors */
             recent_errors: components["schemas"]["RunError"][];
             /** @description Stored records; null for sources without stored data tables */
@@ -939,6 +1107,49 @@ export interface components {
          * @enum {string}
          */
         DisplayFormat: "percent" | "multiple" | "currency";
+        /** DownsideOut */
+        DownsideOut: {
+            /** Detail */
+            detail: string | null;
+            /** Observations */
+            observations: number;
+            /**
+             * Quantile 5
+             * @description Historical 5% quantile of daily simple returns (linear interpolation)
+             */
+            quantile_5: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /**
+             * Worst 21 Day
+             * @description Worst return over 21 consecutive observations
+             */
+            worst_21_day: string | null;
+            /** Worst 21 Day End */
+            worst_21_day_end: string | null;
+            /** Worst Day */
+            worst_day: string | null;
+            /** Worst Day Date */
+            worst_day_date: string | null;
+        };
+        /** DrawdownOut */
+        DrawdownOut: {
+            measure: components["schemas"]["RiskMeasure"];
+            /** Peak Date */
+            peak_date: string | null;
+            /**
+             * Recovered On
+             * @description First later date back at the peak, if any
+             */
+            recovered_on: string | null;
+            /** Trough Date */
+            trough_date: string | null;
+        };
         /** FactLineage */
         FactLineage: {
             /** Attribution */
@@ -1115,6 +1326,24 @@ export interface components {
              */
             weight: string | null;
         };
+        /** HoldingWeight */
+        HoldingWeight: {
+            /** Division */
+            division: string | null;
+            /** Division Name */
+            division_name: string | null;
+            /** Market Value */
+            market_value: string;
+            /** Sic Code */
+            sic_code: string | null;
+            /** Symbol */
+            symbol: string;
+            /**
+             * Weight
+             * @description Share of priced holdings' market value (no cash)
+             */
+            weight: string;
+        };
         /** Holdings */
         Holdings: {
             /**
@@ -1257,7 +1486,7 @@ export interface components {
              */
             records_skipped: number;
             /** Run Type */
-            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh" | "price_import" | "price_refresh") | null;
+            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh" | "price_import" | "price_refresh" | "rate_import" | "rate_refresh") | null;
             /**
              * Started At
              * Format: date-time
@@ -1326,7 +1555,7 @@ export interface components {
              */
             records_skipped: number;
             /** Run Type */
-            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh" | "price_import" | "price_refresh") | null;
+            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh" | "price_import" | "price_refresh" | "rate_import" | "rate_refresh") | null;
             /**
              * Started At
              * Format: date-time
@@ -1900,6 +2129,37 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** PortfolioRisk */
+        PortfolioRisk: {
+            /**
+             * As Of
+             * @description Holdings date for concentration (the window end)
+             */
+            as_of: string | null;
+            /** Base Currency */
+            base_currency: string;
+            benchmark: components["schemas"]["BenchmarkRef"] | null;
+            concentration: components["schemas"]["ConcentrationOut"];
+            /** Holdings */
+            holdings: components["schemas"]["HoldingWeight"][];
+            measures: components["schemas"]["ReturnMeasures"];
+            /** Methodology */
+            methodology: string;
+            /** Portfolio Id */
+            portfolio_id: number;
+            /** Price Sources */
+            price_sources: components["schemas"]["PriceSourceRef"][];
+            risk_free: components["schemas"]["RiskFreeRef"];
+            sector_concentration: components["schemas"]["SectorConcentrationOut"];
+            /**
+             * Statement
+             * @default Historical measures; not a forecast.
+             */
+            statement: string;
+            /** Warnings */
+            warnings: components["schemas"]["RiskWarning"][];
+            window: components["schemas"]["RiskWindow"];
+        };
         /** PortfolioWarning */
         PortfolioWarning: {
             /**
@@ -2093,7 +2353,7 @@ export interface components {
             instance?: string | null;
             /**
              * Problems
-             * @description Every problem found in a rejected price file, with lines
+             * @description Every problem found in a rejected price or rate file, with lines
              */
             problems?: string[] | null;
             /** Request Id */
@@ -2107,6 +2367,143 @@ export interface components {
              * @example urn:finsight:problem:not-found
              */
             type: string;
+        };
+        /** RateCounts */
+        RateCounts: {
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
+            /** Observations */
+            observations: number;
+            /**
+             * Series
+             * @description Series codes with at least one stored observation
+             */
+            series: string[];
+            /**
+             * Warning Rows
+             * @description Stored rows flagged by a validation warning
+             */
+            warning_rows: number;
+        };
+        /** RateImportRequest */
+        RateImportRequest: {
+            /**
+             * Csv
+             * @description The file content: a date column (date or observation_date) and a value column (value, rate, value_percent or the series code), in percent per year. An empty cell or '.' means no value for that date.
+             */
+            csv: string;
+            /**
+             * File Name
+             * @description Recorded on the run for traceability
+             */
+            file_name?: string | null;
+            /**
+             * Series
+             * @default DTB3
+             */
+            series: string;
+        };
+        /** RateImportResult */
+        RateImportResult: {
+            /** Error Summary */
+            error_summary: string | null;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
+            /** Rows Excluded */
+            rows_excluded: number;
+            /** Rows Inserted */
+            rows_inserted: number;
+            /**
+             * Rows Missing
+             * @description Dates listed without a value; not stored
+             */
+            rows_missing: number;
+            /** Rows Received */
+            rows_received: number;
+            /** Rows Stored */
+            rows_stored: number;
+            /** Rows Unchanged */
+            rows_unchanged: number;
+            /** Rows Updated */
+            rows_updated: number;
+            /** Run Id */
+            run_id: number;
+            /** Series */
+            series: string;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "succeeded" | "partial" | "failed";
+            /** Validation Failures */
+            validation_failures: number;
+            /** Validation Warnings */
+            validation_warnings: number;
+        };
+        /** RateSeriesCoverage */
+        RateSeriesCoverage: {
+            /**
+             * First Date
+             * Format: date
+             */
+            first_date: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /**
+             * Latest Value Percent
+             * @description Percent per year, as published
+             */
+            latest_value_percent: string;
+            /** Observations */
+            observations: number;
+            /** Series Code */
+            series_code: string;
+            source: components["schemas"]["RateSourceRef"];
+            /**
+             * Used For Risk
+             * @description True for the one source per series that risk analytics reads: the source with the most recent observation (ties: the earlier-registered source)
+             */
+            used_for_risk: boolean;
+            /**
+             * Warnings
+             * @description Stored rows flagged by a validation warning
+             */
+            warnings: number;
+        };
+        /** RateSeriesList */
+        RateSeriesList: {
+            /** Items */
+            items: components["schemas"]["RateSeriesCoverage"][];
+            /**
+             * Risk Free Series
+             * @description The series Sharpe ratios and beta use
+             */
+            risk_free_series: string;
+        };
+        /** RateSourceRef */
+        RateSourceRef: {
+            /** Attribution */
+            attribution: string | null;
+            /** Code */
+            code: string;
+            /** Source Name */
+            source_name: string;
+            /**
+             * User Provided
+             * @description True for rates the owner supplied (CSV import). FinSight has not verified them against the publisher.
+             */
+            user_provided: boolean;
         };
         /** RawFactOut */
         RawFactOut: {
@@ -2177,6 +2574,85 @@ export interface components {
             /** Ticker Map Entries */
             ticker_map_entries: number;
         };
+        /** ReturnMeasures */
+        ReturnMeasures: {
+            beta: components["schemas"]["RiskMeasure"];
+            /** @description With the benchmark, daily simple returns */
+            correlation: components["schemas"]["RiskMeasure"];
+            downside: components["schemas"]["DownsideOut"];
+            max_drawdown: components["schemas"]["DrawdownOut"];
+            sharpe: components["schemas"]["RiskMeasure"];
+            /** @description Annualized, from daily log returns */
+            volatility: components["schemas"]["RiskMeasure"];
+        };
+        /** RiskFreeRef */
+        RiskFreeRef: {
+            /** Conversion */
+            conversion: string;
+            /**
+             * Mean Annual Percent
+             * @description Average rate over the window's return dates, percent per year
+             */
+            mean_annual_percent: string | null;
+            /** Series */
+            series: string;
+            source: components["schemas"]["RateSourceRef"] | null;
+        };
+        /** RiskMeasure */
+        RiskMeasure: {
+            /** Detail */
+            detail: string | null;
+            /**
+             * Observations
+             * @description Daily return observations the value is based on
+             */
+            observations: number;
+            /**
+             * Reason
+             * @description Why the measure is unavailable: insufficient_data, no_risk_free_rate, no_benchmark_prices, currency_mismatch, zero_variance, or the portfolio's own reason
+             */
+            reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Value */
+            value: string | null;
+        };
+        /** RiskWarning */
+        RiskWarning: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** RiskWindow */
+        RiskWindow: {
+            /** End */
+            end: string | null;
+            /**
+             * Frequency
+             * @default daily
+             * @constant
+             */
+            frequency: "daily";
+            /**
+             * Observations
+             * @description Daily returns actually in the window
+             */
+            observations: number;
+            /**
+             * Requested Observations
+             * @description Daily returns asked for (window)
+             */
+            requested_observations: number;
+            /**
+             * Start
+             * @description Date of the first level (the base of the first return)
+             */
+            start: string | null;
+        };
         /** RunError */
         RunError: {
             /** Completed At */
@@ -2190,6 +2666,25 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "succeeded" | "partial" | "failed";
+        };
+        /** SectorConcentrationOut */
+        SectorConcentrationOut: {
+            /** Classification */
+            classification: string;
+            concentration: components["schemas"]["ConcentrationOut"];
+            /** Divisions */
+            divisions: components["schemas"]["SectorWeight"][];
+            /** Unclassified Weight */
+            unclassified_weight: string;
+        };
+        /** SectorWeight */
+        SectorWeight: {
+            /** Division */
+            division: string;
+            /** Division Name */
+            division_name: string;
+            /** Weight */
+            weight: string;
         };
         /** SecurityList */
         SecurityList: {
@@ -2221,6 +2716,29 @@ export interface components {
              * @description The one source used to value this security: the source with the most recent price (ties: the earlier-registered source). Sources are never blended.
              */
             valuation_source: string | null;
+        };
+        /** SecurityRisk */
+        SecurityRisk: {
+            benchmark: components["schemas"]["BenchmarkRef"];
+            /** Currency */
+            currency: string | null;
+            measures: components["schemas"]["ReturnMeasures"];
+            /** Methodology */
+            methodology: string;
+            /** Price Basis */
+            price_basis: ("adjusted_close" | "close") | null;
+            price_source: components["schemas"]["PriceSourceRef"] | null;
+            risk_free: components["schemas"]["RiskFreeRef"];
+            /**
+             * Statement
+             * @default Historical measures; not a forecast.
+             */
+            statement: string;
+            /** Symbol */
+            symbol: string;
+            /** Warnings */
+            warnings: components["schemas"]["RiskWarning"][];
+            window: components["schemas"]["RiskWindow"];
         };
         /** SourceDocumentRef */
         SourceDocumentRef: {
@@ -3259,7 +3777,7 @@ export interface operations {
                     "application/json": components["schemas"]["PortfolioList"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3319,7 +3837,7 @@ export interface operations {
                     "application/json": components["schemas"]["PortfolioOut"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3386,7 +3904,7 @@ export interface operations {
                     "application/json": components["schemas"]["PortfolioOut"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3442,7 +3960,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3504,7 +4022,7 @@ export interface operations {
                     "application/json": components["schemas"]["PortfolioOut"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3573,7 +4091,7 @@ export interface operations {
                     "application/json": components["schemas"]["Holdings"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3633,7 +4151,7 @@ export interface operations {
                     "application/json": components["schemas"]["Performance"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3693,7 +4211,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionList"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3755,7 +4273,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionOut"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3818,7 +4336,7 @@ export interface operations {
                     "application/json": components["schemas"]["TransactionOut"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3887,7 +4405,105 @@ export interface operations {
                     "application/json": components["schemas"]["PriceImportResult"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_rates_api_v1_reference_rates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateSeriesList"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    import_rates_api_v1_reference_rates_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateImportResult"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3936,6 +4552,196 @@ export interface operations {
             };
         };
     };
+    correlation_api_v1_risk_correlation_get: {
+        parameters: {
+            query: {
+                /** @description Comma-separated symbols */
+                symbols: string;
+                /** @description Daily return observations (252 ≈ one year). At least 60 are needed for any measure. */
+                window?: number;
+                /** @description Last date of the window (default: latest) */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationMatrix"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    portfolio_risk_api_v1_risk_portfolios__portfolio_id__get: {
+        parameters: {
+            query?: {
+                /** @description Daily return observations (252 ≈ one year). At least 60 are needed for any measure. */
+                window?: number;
+                /** @description Last date of the window (default: latest) */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioRisk"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    security_risk_api_v1_risk_securities__symbol__get: {
+        parameters: {
+            query?: {
+                /** @description Daily return observations (252 ≈ one year). At least 60 are needed for any measure. */
+                window?: number;
+                benchmark?: string;
+                /** @description Last date of the window (default: latest) */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityRisk"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     list_securities_api_v1_securities_get: {
         parameters: {
             query?: never;
@@ -3954,7 +4760,7 @@ export interface operations {
                     "application/json": components["schemas"]["SecurityList"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4008,7 +4814,7 @@ export interface operations {
                     "application/json": components["schemas"]["PriceHistory"];
                 };
             };
-            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
             403: {
                 headers: {
                     [name: string]: unknown;

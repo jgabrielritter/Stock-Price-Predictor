@@ -12,7 +12,15 @@ import {
   type PortfolioPatch,
   type PriceImportRequest,
   type TransactionInput,
+  type CorrelationQuery,
+  type RateImportRequest,
+  type SecurityRiskQuery,
   addTransaction,
+  fetchCorrelation,
+  fetchPortfolioRisk,
+  fetchRates,
+  fetchSecurityRisk,
+  importRates,
   createPortfolio,
   deletePortfolio,
   fetchApiHealth,
@@ -65,6 +73,10 @@ export const queryKeys = {
   transactions: (id: number) => ["portfolio", id, "transactions"] as const,
   holdings: (id: number) => ["portfolio", id, "holdings"] as const,
   performance: (id: number) => ["portfolio", id, "performance"] as const,
+  portfolioRisk: (id: number, window: number) => ["portfolio", id, "risk", window] as const,
+  rates: ["reference-rates"] as const,
+  securityRisk: (query: SecurityRiskQuery) => ["risk", "security", query] as const,
+  correlation: (query: CorrelationQuery) => ["risk", "correlation", query] as const,
 };
 
 export const useApiHealth = () =>
@@ -178,16 +190,19 @@ export const useHoldings = (id: number) =>
 export const usePerformance = (id: number) =>
   useQuery({ queryKey: queryKeys.performance(id), queryFn: () => fetchPerformance(id), enabled: id > 0 });
 
-/** Anything priced or valued may change after a price import or a ledger change. */
+/**
+ * Anything priced or valued may change after a price import or a ledger change. The refetches
+ * run in the background: the mutation counts as done once the server has stored the change, so a
+ * form can clear itself at once instead of after the slowest refetch (risk), when the owner may
+ * already be typing the next entry.
+ */
 function useInvalidateValuations() {
   const client = useQueryClient();
-  return () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: queryKeys.securities }),
-      client.invalidateQueries({ queryKey: queryKeys.portfolios }),
-      client.invalidateQueries({ queryKey: ["portfolio"] }),
-      client.invalidateQueries({ queryKey: queryKeys.dataSources }),
-    ]);
+  return () => {
+    for (const queryKey of [queryKeys.securities, queryKeys.portfolios, ["portfolio"], queryKeys.dataSources, ["risk"]]) {
+      void client.invalidateQueries({ queryKey });
+    }
+  };
 }
 
 export const useImportPrices = () => {
@@ -236,5 +251,47 @@ export const useVoidTransaction = (id: number) => {
     mutationFn: ({ transactionId, reason }: { transactionId: number; reason: string }) =>
       voidTransaction(id, transactionId, reason),
     onSuccess: invalidate,
+  });
+};
+
+// ----------------------------------------------------------------------- Phase 5 (local only)
+
+export const useRates = () => useQuery({ queryKey: queryKeys.rates, queryFn: fetchRates });
+
+export const useSecurityRisk = (query: SecurityRiskQuery) =>
+  useQuery({
+    queryKey: queryKeys.securityRisk(query),
+    queryFn: () => fetchSecurityRisk(query),
+    enabled: query.symbol.length > 0,
+    placeholderData: keepPreviousData,
+  });
+
+export const usePortfolioRisk = (id: number, window: number) =>
+  useQuery({
+    queryKey: queryKeys.portfolioRisk(id, window),
+    queryFn: () => fetchPortfolioRisk(id, window),
+    enabled: id > 0,
+    placeholderData: keepPreviousData,
+  });
+
+export const useCorrelation = (query: CorrelationQuery) =>
+  useQuery({
+    queryKey: queryKeys.correlation(query),
+    queryFn: () => fetchCorrelation(query),
+    enabled: query.symbols.length >= 2,
+    placeholderData: keepPreviousData,
+  });
+
+export const useImportRates = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RateImportRequest) => importRates(body),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.rates }),
+        client.invalidateQueries({ queryKey: ["risk"] }),
+        client.invalidateQueries({ queryKey: ["portfolio"] }),
+        client.invalidateQueries({ queryKey: queryKeys.dataSources }),
+      ]),
   });
 };

@@ -86,10 +86,26 @@ Delivered (details in [ARCHITECTURE.md §13](ARCHITECTURE.md#13-what-phase-4-imp
 
 **Deviations:** authentication was deferred by the owner. Portfolios are gated to local environments instead, and the table has no `owner_id` ([DATA_DICTIONARY.md](DATA_DICTIONARY.md#portfolios--implemented-phase-4)). There is no `yfinance_dev` adapter, and gaps are counted in weekdays because there is no exchange calendar yet.
 
-**Exit criteria:** the ledger, holdings and returns match hand-computed values in the API and in the browser. **Met for SYNTHETIC prices** (`backend/tests/unit/test_portfolio_accounting.py`, `frontend/e2e/portfolios.seeded.spec.ts`). A **live Tiingo refresh** checked against Tiingo's own closes is **not met yet**: no key is configured and `api.tiingo.com` is blocked in the development environment (open decision 3). Accounts are required before any shared deployment (open decision 4).
+**Exit criteria:** the ledger, holdings and returns match hand-computed values in the API and in the browser. **Met for SYNTHETIC prices** (`backend/tests/unit/test_portfolio_accounting.py`, `frontend/e2e/portfolios.seeded.spec.ts`). A **live Tiingo refresh** checked against Tiingo's own closes is **not met yet**: no key is configured and `api.tiingo.com` is blocked in the development environment (open decision 3). Accounts are required before any shared deployment (open decision 5).
 
-## Phase 5 — Risk analytics
-Volatility, drawdown, beta, correlation matrix, Sharpe (FRED DTB3), concentration (holding and SIC sector), downside stats, for securities and portfolios.
+## Phase 5 — Risk analytics — built, local only; live FRED pending
+**Goal:** historical volatility, drawdown, beta, correlation, Sharpe ratio, concentration and downside for securities and portfolios, each traceable to its prices, benchmark and risk-free rate.
+
+Owner decision for this phase (2026-12-14): the risk-free rate comes from a **CSV import plus a FRED adapter** that stays off until `FRED_API_KEY` is set; Sharpe and beta say they are unavailable until stored rates cover the window.
+
+Delivered (details in [ARCHITECTURE.md §14](ARCHITECTURE.md#14-what-phase-5-implements) and [MARKET_DATA.md §7](MARKET_DATA.md#7-reference-rates)):
+
+1. Migration `0004`: `reference_rate_observations` (one row per series, date and source), the run types `rate_import`/`rate_refresh`, and the `rate_csv_import` and `fred` sources.
+2. `RateProvider` protocol with two sources: a strict **CSV import** (a FRED download imports as is; blanks and `.` are missing values, never zero) labelled user-provided, and a **FRED** adapter that needs the owner's own key, sends it only as FRED's query parameter and redacts it from logs.
+3. Run-tracked imports and refreshes with rate checks (implausible values, large changes, gaps, staleness) and a CLI: `python -m app.cli rates import-csv | refresh | status`.
+4. Risk calculators ([FINANCIAL_METHODOLOGY.md §5](FINANCIAL_METHODOLOGY.md#5-risk-analytics)): annualized volatility, maximum drawdown with dates, Sharpe ratio and beta on excess returns, pairwise correlation, worst day, worst 21 days and 5% quantile, HHI concentration by holding and by SIC division. At least 60 observations, or the measure is unavailable with its reason. Hand-computed tests are in `backend/tests/unit/test_risk_calculators.py`.
+5. API ([API_CONTRACTS.md §6](API_CONTRACTS.md#6-phase-5-endpoints-risk-analytics-and-reference-rates-implemented)): security risk, portfolio risk, correlation matrix, stored rates and the rate import, all local-only. Every response states its window, benchmark, risk-free source and "Historical measures; not a forecast."
+6. UI: the Risk analytics page (security risk, correlation matrix, risk-free rate panel with the CSV import) and a Risk panel on each portfolio page. Data Sources shows rate counts.
+7. Tests: unit tests for the rate parser, rate checks, the FRED adapter (fake transport, log redaction) and the calculators; integration tests for the rate pipeline and schema; API tests on closed-form synthetic series, including missing rates, currency mismatch and local-only gating; Vitest for the risk screens; seeded Playwright flows for a security, a correlation matrix and a portfolio.
+
+**Deviations:** the window counts stored daily returns (no exchange calendar); FRED is optional, as decided.
+
+**Exit criteria:** risk measures match hand-computed values in the API and the browser shows exactly the API's values, saying why a measure is unavailable. **Met for SYNTHETIC prices and rates** (`backend/tests/unit/test_risk_calculators.py`, `backend/tests/api/test_risk.py`, `frontend/e2e/risk.seeded.spec.ts`). A **live FRED refresh** checked against FRED's own DTB3 values is **not met yet**: no key is configured and `api.stlouisfed.org` is not reachable from the development environment (open decision 4).
 
 ## Phase 6 — Forecasting
 Walk-forward framework, baselines, revenue and earnings forecasts (seasonal naive, ETS, regularized regression on lags), return forecasts with honest baseline comparison, scenarios and sensitivity, accuracy tracking. A write-up compares against the legacy method using `legacy/audit/`. Then retire `legacy/`.
@@ -120,6 +136,7 @@ Performance (query plans, caching), security review (threat model, dependency au
 | 1 | **`SEC_USER_AGENT` contact email** (blocks live Phase 2 verification; FinSight will not invent one) | Phase 2 exit | A dedicated project address you control, not a personal one |
 | 2 | **Cloud session network access** to `data.sec.gov` and `www.sec.gov` (still blocked) | Phase 2 exit | Add both hosts to the environment allowlist, or run the live checklist from a machine that can reach them. CI does not need them. |
 | 3 | **Live Tiingo verification**: an owner key, and network access to `api.tiingo.com` | Phase 4 exit | Create a key in your own Tiingo account, set it in `.env`, refresh one ETF and compare a few closes with Tiingo's site ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)). A public demo must not show Tiingo prices without a redistribution licence. |
-| 4 | **Authentication** approach (deferred from Phase 4) | Before any shared deployment | Server-side sessions with per-user portfolio ownership (`owner_id` checked on every query) |
-| 5 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |
-| 6 | Fate of `legacy/` after Phase 6 | Phase 6 | Remove; the audit document preserves the findings |
+| 4 | **Live FRED verification**: an owner key, and network access to `api.stlouisfed.org` | Phase 5 exit | Request a free key in your own FRED account, set `FRED_API_KEY` in `.env`, refresh DTB3 for a recent month and compare a few values with the FRED series page ([MARKET_DATA.md §7.2](MARKET_DATA.md#72-fred)) |
+| 5 | **Authentication** approach (deferred from Phase 4) | Before any shared deployment | Server-side sessions with per-user portfolio ownership (`owner_id` checked on every query) |
+| 6 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |
+| 7 | Fate of `legacy/` after Phase 6 | Phase 6 | Remove; the audit document preserves the findings |

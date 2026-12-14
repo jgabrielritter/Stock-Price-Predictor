@@ -22,7 +22,7 @@ sec_source_documents 1─* sec_raw_facts ; xbrl_concepts ; sec_ticker_map
 metric + concept mapping registry: version-controlled code, not tables (app/reference/sec_mappings.py)
 companies 0..1─* securities 1─* market_prices ; securities 1─* corporate_actions   (implemented, Phase 4)
 portfolios 1─* portfolio_transactions *─1 securities ; portfolios *─0..1 securities (benchmark)
-reference_rate_observation (risk-free rate)
+data_sources 1─* reference_rate_observations (risk-free rate)            (implemented, Phase 5)
 forecast_run 1─* forecast_point ; forecast_run 1─* forecast_evaluation
 generated_report
 ```
@@ -95,7 +95,7 @@ No rows are seeded. Only ingestion jobs write runs; nothing fabricates history.
 | message | text | Human-readable summary |
 | details | jsonb object, default `{}` | Observed vs expected, tolerance, entity identifiers |
 | cik | text null FK → `companies.cik` | Phase 2. `ON DELETE CASCADE`; null for run-level checks such as the ticker map |
-| subject_type | text null | Phase 2. `company` · `filing` · `raw_fact` · `normalized_fact` · `source_document`; Phase 4 adds `security` · `market_price` |
+| subject_type | text null | Phase 2. `company` · `filing` · `raw_fact` · `normalized_fact` · `source_document`; Phase 4 adds `security` · `market_price`; Phase 5 adds `reference_rate` |
 | security_id | bigint null FK → `securities.id` | Phase 4. `ON DELETE CASCADE`; set by price checks |
 | created_at | timestamptz, default `now()` | |
 
@@ -300,8 +300,23 @@ Re-importing a date from the same source replaces that row; other sources' rows 
 
 Recorded from the `dividend` / `split_ratio` CSV columns or Tiingo's `divCash` / `splitFactor`. The large-move check uses them. Portfolio splits and dividends are **not** applied from here automatically: the owner records them as ledger transactions, so the ledger stays the only source of truth.
 
-### `reference_rate_observation` — Phase 5
-(`series_code` e.g. `DTB3`, `obs_date`, `value_percent`, provenance). PK (series_code, obs_date). The risk-free rate is used for Sharpe ratios.
+## Reference rates — implemented (Phase 5)
+
+Migration `0004`. Sources, the CSV format and the checks are in [MARKET_DATA.md §7](MARKET_DATA.md#7-reference-rates). `ingestion_runs.run_type` gained `rate_import` and `rate_refresh`. `data_sources` gained `rate_csv_import` and `fred` (`source_type = 'reference_rates'`).
+
+### `reference_rate_observations`
+| Column | Type | Notes |
+|---|---|---|
+| series_code | text | Upper case, 1–32 letters, digits or `_` (e.g. `DTB3`) |
+| obs_date | date | Observation date as published |
+| data_source_id | FK → `data_sources.id` | `ON DELETE RESTRICT`; `rate_csv_import` or `fred` |
+| value_percent | numeric(9,4) | Percent per year as published (`5.24` = 5.24%). Check: between −5 and 30. Dates without a value are not stored |
+| validation_status | text, default `valid` | `valid` · `warning` (rows failing a hard check are never stored) |
+| ingestion_run_id | FK null → `ingestion_runs.id` | `ON DELETE SET NULL`; the run that last wrote the row |
+| retrieved_at | timestamptz | |
+| | | PK: (series_code, obs_date, data_source_id). Index (data_source_id, obs_date) |
+
+Re-importing a date from the same source replaces that row. Risk analytics read DTB3 from one source ([FINANCIAL_METHODOLOGY.md §5](FINANCIAL_METHODOLOGY.md#5-risk-analytics)). Risk measures themselves are computed on read and not stored.
 
 ---
 
