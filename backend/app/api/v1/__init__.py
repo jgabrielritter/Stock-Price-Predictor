@@ -10,6 +10,7 @@ from app.api.v1 import (
     pipeline,
     portfolios,
     reference,
+    risk,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -22,3 +23,4 @@ api_router.include_router(pipeline.router)
 api_router.include_router(reference.router)
 api_router.include_router(market.router)
 api_router.include_router(portfolios.router)
+api_router.include_router(risk.router)

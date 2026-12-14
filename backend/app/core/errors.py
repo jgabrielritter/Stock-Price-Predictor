@@ -69,9 +69,14 @@ class PriceFileRejectedError(FinSightError):
         self.problems = problems
 
 
+class RateFileRejectedError(PriceFileRejectedError):
+    slug = "rate-file-rejected"
+    title = "The rate file was rejected"
+
+
 class LocalOnlyFeatureError(FinSightError):
-    """Portfolios and raw prices have no login yet, so they are served only when FINSIGHT_ENV
-    is development or test (docs/ARCHITECTURE.md §13)."""
+    """Portfolios, raw prices, rates and risk have no login yet, so they are served only when
+    FINSIGHT_ENV is development or test (docs/ARCHITECTURE.md §13)."""
 
     status_code = 403
     slug = "local-only-feature"
