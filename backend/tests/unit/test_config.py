@@ -51,3 +51,22 @@ def test_cors_wildcard_is_rejected() -> None:
 def test_database_url_is_secret_in_repr() -> None:
     settings = make_settings(database_url="postgresql+psycopg://u:hunter2@db/x")
     assert "hunter2" not in repr(settings)
+
+
+def test_fred_key_is_optional_and_unset_is_only_a_rate_issue() -> None:
+    settings = make_settings(fred_api_key="  ")
+    assert settings.fred_api_key is None
+    assert [i.setting for i in settings.reference_rate_issues()] == ["FRED_API_KEY"]
+    assert "FRED_API_KEY" not in {i.setting for i in settings.configuration_issues()}
+
+
+def test_malformed_fred_key_is_reported_without_echoing_it() -> None:
+    settings = make_settings(fred_api_key="Not-A-Key")
+    issues = [i for i in settings.configuration_issues() if i.setting == "FRED_API_KEY"]
+    assert len(issues) == 1
+    assert "Not-A-Key" not in issues[0].message
+    assert "Not-A-Key" not in repr(settings)
+
+
+def test_well_formed_fred_key_has_no_issue() -> None:
+    assert make_settings(fred_api_key="a" * 32).reference_rate_issues() == []

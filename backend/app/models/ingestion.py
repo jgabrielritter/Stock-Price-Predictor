@@ -32,6 +32,8 @@ RUN_TYPES = (
     "ticker_map_refresh",
     "price_import",
     "price_refresh",
+    "rate_import",
+    "rate_refresh",
 )
 # Phase 2 counters on ingestion_runs. Each is a non-negative integer, default 0.
 RUN_COUNTERS = (
@@ -75,7 +77,7 @@ class IngestionRun(Base):
         CheckConstraint(
             "run_type IS NULL OR run_type IN ('company_ingest', 'metadata_refresh', "
             "'facts_refresh', 'reprocess', 'ticker_map_refresh', 'price_import', "
-            "'price_refresh')",
+            "'price_refresh', 'rate_import', 'rate_refresh')",
             name="run_type_allowed",
         ),
         CheckConstraint(
@@ -133,7 +135,8 @@ class ValidationResult(Base):
         Index("ix_validation_results_security_status", "security_id", "status"),
         CheckConstraint(
             "subject_type IS NULL OR subject_type IN ('company', 'filing', 'raw_fact', "
-            "'normalized_fact', 'source_document', 'security', 'market_price')",
+            "'normalized_fact', 'source_document', 'security', 'market_price', "
+            "'reference_rate')",
             name="subject_type_allowed",
         ),
     )

@@ -24,6 +24,9 @@ _PLACEHOLDER_DOMAINS = re.compile(
     re.IGNORECASE,
 )
 
+# FRED API keys are 32 lower-case alphanumeric characters.
+_FRED_KEY = re.compile(r"^[a-z0-9]{32}$")
+
 Severity = Literal["warning", "error"]
 
 
@@ -68,6 +71,11 @@ class Settings(BaseSettings):
     tiingo_request_timeout_seconds: float = Field(default=30, gt=0, le=300)
     tiingo_max_retries: int = Field(default=2, ge=0, le=5)
 
+    # Reference rates (Phase 5). Unset means no FRED refresh; CSV rate import works either way.
+    fred_api_key: SecretStr | None = None
+    fred_request_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    fred_max_retries: int = Field(default=2, ge=0, le=5)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -88,6 +96,7 @@ class Settings(BaseSettings):
         "finsight_build_sha",
         "market_data_provider",
         "tiingo_api_key",
+        "fred_api_key",
         mode="before",
     )
     @classmethod
@@ -156,6 +165,33 @@ class Settings(BaseSettings):
             )
         return issues
 
+    def reference_rate_issues(self) -> list[ConfigurationIssue]:
+        """What blocks FRED rate refresh. CSV rate import needs none of these settings."""
+        required_for = "FRED risk-free rate refresh"
+        key = self.fred_api_key
+        if key is None:
+            return [
+                ConfigurationIssue(
+                    "FRED_API_KEY",
+                    "warning",
+                    "Not set. Request a free key in your own FRED account and set it in the "
+                    "environment; it is never stored in the database. CSV rate import still "
+                    "works.",
+                    required_for,
+                )
+            ]
+        if not _FRED_KEY.match(key.get_secret_value()):
+            return [
+                ConfigurationIssue(
+                    "FRED_API_KEY",
+                    "warning",
+                    "Does not look like a FRED key (32 lower-case letters and digits), so no "
+                    "request is sent with it.",
+                    required_for,
+                )
+            ]
+        return []
+
     def configuration_issues(self) -> list[ConfigurationIssue]:
         issues: list[ConfigurationIssue] = []
         if self.database_url is None:
@@ -173,6 +209,9 @@ class Settings(BaseSettings):
         # Only an inconsistent market-data setup is an issue here: prices are optional.
         if self.market_data_provider == "tiingo" and self.tiingo_api_key is None:
             issues.extend(i for i in self.market_data_issues() if i.setting == "TIINGO_API_KEY")
+        # A FRED key that is set but malformed is a mistake worth surfacing; an unset key is not.
+        if self.fred_api_key is not None:
+            issues.extend(self.reference_rate_issues())
         return issues
 
 

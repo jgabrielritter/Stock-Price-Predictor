@@ -19,6 +19,7 @@ from app.models import (
     IngestionRun,
     MarketPrice,
     NormalizedFact,
+    ReferenceRateObservation,
     SecFiling,
     SecRawFact,
     SecSourceDocument,
@@ -32,6 +33,7 @@ from app.schemas.data_sources import (
     LastRun,
     OpenValidationIssues,
     PriceCounts,
+    RateCounts,
     RecordCounts,
     RunError,
     SourceFreshness,
@@ -170,10 +172,34 @@ def _price_counts(session: Session, source_id: int) -> PriceCounts:
     )
 
 
+def _rate_counts(session: Session, source_id: int) -> RateCounts:
+    observations, first, last, warnings = session.execute(
+        select(
+            func.count(),
+            func.min(ReferenceRateObservation.obs_date),
+            func.max(ReferenceRateObservation.obs_date),
+            func.sum(case((ReferenceRateObservation.validation_status == "warning", 1), else_=0)),
+        ).where(ReferenceRateObservation.data_source_id == source_id)
+    ).one()
+    series = session.scalars(
+        select(ReferenceRateObservation.series_code)
+        .where(ReferenceRateObservation.data_source_id == source_id)
+        .distinct()
+        .order_by(ReferenceRateObservation.series_code)
+    ).all()
+    return RateCounts(
+        series=list(series),
+        observations=observations,
+        first_date=first,
+        last_date=last,
+        warning_rows=int(warnings or 0),
+    )
+
+
 def _status(session: Session, source: DataSource, settings: Settings) -> DataSourceStatus:
     required = {str(name) for name in source.configuration.get("required_settings", [])}
     issues = {i.setting: i for i in settings.configuration_issues()}
-    for issue in settings.market_data_issues():
+    for issue in [*settings.market_data_issues(), *settings.reference_rate_issues()]:
         issues.setdefault(issue.setting, issue)
     messages = [
         f"{issue.setting}: {issue.message}"
@@ -214,11 +240,15 @@ def _status(session: Session, source: DataSource, settings: Settings) -> DataSou
     last_retrieval = None
     has_data = False
     price_counts = None
+    rate_counts = None
     if source.code == "sec_edgar":
         counts, open_issues, freshness, last_retrieval, has_data = _sec_details(session, settings)
     elif source.source_type == "market_prices":
         price_counts = _price_counts(session, source.id)
         has_data = price_counts.prices > 0
+    elif source.source_type == "reference_rates":
+        rate_counts = _rate_counts(session, source.id)
+        has_data = rate_counts.observations > 0
     return DataSourceStatus(
         ingestion=ingestion,
         configuration="incomplete" if messages else "complete",
@@ -243,6 +273,7 @@ def _status(session: Session, source: DataSource, settings: Settings) -> DataSou
         open_validation_issues=open_issues,
         freshness=freshness,
         price_counts=price_counts,
+        rate_counts=rate_counts,
         recent_errors=[
             RunError(
                 run_id=run.id,
