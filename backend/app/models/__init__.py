@@ -2,6 +2,8 @@
 
 from app.models.data_source import DataSource
 from app.models.ingestion import IngestionRun, ValidationResult
+from app.models.market import CorporateAction, MarketPrice, Security
+from app.models.portfolio import Portfolio, PortfolioTransaction
 from app.models.sec import (
     Company,
     CompanyIdentifier,
@@ -17,14 +19,19 @@ from app.models.sec import (
 __all__ = [
     "Company",
     "CompanyIdentifier",
+    "CorporateAction",
     "DataSource",
     "IngestionRun",
+    "MarketPrice",
     "NormalizedFact",
     "NormalizedFactSource",
+    "Portfolio",
+    "PortfolioTransaction",
     "SecFiling",
     "SecRawFact",
     "SecSourceDocument",
     "SecTickerMapEntry",
+    "Security",
     "ValidationResult",
     "XbrlConcept",
 ]

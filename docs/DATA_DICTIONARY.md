@@ -20,9 +20,9 @@ companies 1─* company_identifiers                                     (impleme
 companies 1─* sec_filings 1─* sec_raw_facts *─* normalized_facts      (via normalized_fact_sources)
 sec_source_documents 1─* sec_raw_facts ; xbrl_concepts ; sec_ticker_map
 metric + concept mapping registry: version-controlled code, not tables (app/reference/sec_mappings.py)
-companies 1─* security 1─* market_price                               (proposed, Phase 4)
+companies 0..1─* securities 1─* market_prices ; securities 1─* corporate_actions   (implemented, Phase 4)
+portfolios 1─* portfolio_transactions *─1 securities ; portfolios *─0..1 securities (benchmark)
 reference_rate_observation (risk-free rate)
-portfolio 1─* portfolio_transaction *─1 security
 forecast_run 1─* forecast_point ; forecast_run 1─* forecast_evaluation
 generated_report
 ```
@@ -33,8 +33,8 @@ Tables from the brief that are deliberately **not** created:
 |---|---|
 | `financial_statements` | A statement is a grouping of metrics (`MetricDefinition.statement`). A table would duplicate `normalized_facts`. |
 | `financial_metrics` | Ratios are computed on read from `normalized_facts` by versioned pure functions (Phase 3). Add a cache table later only if needed. |
-| `portfolio_positions` | Derived from the transaction ledger. Storing balances invites drift. A snapshot cache may come in Phase 4 if performance requires it. |
-| `benchmarks` | A benchmark is a `security` (e.g. an ETF) with `is_benchmark = true`. |
+| `portfolio_positions` | Derived from the transaction ledger on every request (Phase 4). Storing balances invites drift; no snapshot cache was needed. |
+| `benchmarks` | A benchmark is an ordinary `securities` row (e.g. an ETF) chosen per portfolio in `portfolios.benchmark_security_id`. No `is_benchmark` flag: any security can be one. |
 | `securities` / `companies` | Kept, as `securities` / `companies` (plural, matching the implemented tables). |
 
 ---
@@ -95,10 +95,11 @@ No rows are seeded. Only ingestion jobs write runs; nothing fabricates history.
 | message | text | Human-readable summary |
 | details | jsonb object, default `{}` | Observed vs expected, tolerance, entity identifiers |
 | cik | text null FK → `companies.cik` | Phase 2. `ON DELETE CASCADE`; null for run-level checks such as the ticker map |
-| subject_type | text null | Phase 2. `company` · `filing` · `raw_fact` · `normalized_fact` · `source_document` |
+| subject_type | text null | Phase 2. `company` · `filing` · `raw_fact` · `normalized_fact` · `source_document`; Phase 4 adds `security` · `market_price` |
+| security_id | bigint null FK → `securities.id` | Phase 4. `ON DELETE CASCADE`; set by price checks |
 | created_at | timestamptz, default `now()` | |
 
-Indexes: `ix_validation_results_type_status (validation_type, status)` and `ix_validation_results_cik_status (cik, status)`. The check types written by the SEC pipeline are listed in [SEC_INGESTION.md §6](SEC_INGESTION.md#6-validation).
+Indexes: `ix_validation_results_type_status (validation_type, status)`, `ix_validation_results_cik_status (cik, status)` and `ix_validation_results_security_status (security_id, status)`. The check types written by the SEC pipeline are listed in [SEC_INGESTION.md §6](SEC_INGESTION.md#6-validation).
 
 Differences from the Phase 0 proposal:
 
@@ -250,60 +251,98 @@ Statements, ratios and comparisons are calculated on request from `normalized_fa
 
 ---
 
-## Market data
+## Market data — implemented (Phase 4)
 
-### `market_price` — Phase 2/4
+Sources, the CSV format and the checks are in [MARKET_DATA.md](MARKET_DATA.md). `ingestion_runs.run_type` gained `price_import` and `price_refresh`.
+
+### `securities`
 | Column | Type | Notes |
 |---|---|---|
-| security_id | FK | |
-| price_date | date | Exchange trading date |
-| open / high / low / close | numeric | **Unadjusted**, as provided |
-| adj_close | numeric null | Provider's split- and dividend-adjusted close |
-| volume | bigint | |
-| data_source_id, ingestion_run_id, retrieved_at | | |
-| | | PK: (security_id, price_date, data_source_id) |
+| id | bigint PK | |
+| symbol | text unique | `^[A-Z0-9][A-Z0-9.\-]{0,15}$`, upper-cased on input |
+| name, exchange | text null | Recorded from the first import or provider metadata; never invented |
+| currency | text null | ISO 4217. Null until a price import states it; later imports in another currency are refused |
+| security_type | text, default `other` | `stock` · `etf` · `fund` · `other` |
+| cik | text null FK → `companies.cik` | `ON DELETE SET NULL`. Not filled in automatically yet |
+| created_at, updated_at | timestamptz | |
 
-Adjusted closes change retroactively after each distribution. Re-ingestion updates `adj_close` and records the run, and return calculations always use one consistent pull.
+A symbol typed into a portfolio transaction creates a bare row (symbol only), so a holding can exist before any price does. It then shows as unpriced.
 
-### `corporate_action` — Phase 4 (if the provider supplies it)
-(`security_id`, `ex_date`, `action_type` = `split`·`cash_dividend`, `ratio` or `amount`, provenance). Needed to apply splits to portfolio quantities.
+### `market_prices`
+| Column | Type | Notes |
+|---|---|---|
+| security_id | FK → `securities.id` | `ON DELETE CASCADE` |
+| price_date | date | Trading date as supplied |
+| data_source_id | FK → `data_sources.id` | `price_csv_import` or `tiingo` |
+| open, high, low | numeric(20,6) null | As supplied. Checks: positive, high ≥ low, open within [low, high] |
+| close | numeric(20,6) | **Unadjusted**, positive, within [low, high] |
+| adj_close | numeric(20,6) null | The source's split- and dividend-adjusted close; only stored if supplied |
+| volume | bigint null | ≥ 0 |
+| currency | text | ISO 4217 |
+| validation_status | text, default `valid` | `valid` · `warning` (rows failing a hard check are never stored) |
+| ingestion_run_id | FK null → `ingestion_runs.id` | `ON DELETE SET NULL`; the run that last wrote the row |
+| retrieved_at | timestamptz | |
+| | | PK: (security_id, price_date, data_source_id). Index (data_source_id, price_date) |
+
+Re-importing a date from the same source replaces that row; other sources' rows are never touched. Valuation uses one source per security ([MARKET_DATA.md §1](MARKET_DATA.md#1-sources)).
+
+### `corporate_actions`
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| security_id, data_source_id | FK | |
+| action_type | text | `split` (needs `split_ratio` > 0) · `cash_dividend` (needs `cash_amount` > 0); the other value must be null |
+| ex_date | date | |
+| split_ratio | numeric(20,10) null | New shares per old share |
+| cash_amount | numeric(20,6) null | Per share |
+| ingestion_run_id, retrieved_at | | Provenance |
+| | | Unique: (security_id, data_source_id, action_type, ex_date) |
+
+Recorded from the `dividend` / `split_ratio` CSV columns or Tiingo's `divCash` / `splitFactor`. The large-move check uses them. Portfolio splits and dividends are **not** applied from here automatically: the owner records them as ledger transactions, so the ledger stays the only source of truth.
 
 ### `reference_rate_observation` — Phase 5
 (`series_code` e.g. `DTB3`, `obs_date`, `value_percent`, provenance). PK (series_code, obs_date). The risk-free rate is used for Sharpe ratios.
 
 ---
 
-## Portfolios
+## Portfolios — implemented (Phase 4)
 
-### `portfolio` — Phase 4
+Rules: [FINANCIAL_METHODOLOGY.md §4](FINANCIAL_METHODOLOGY.md#4-portfolio-accounting). Nothing derived (positions, cash, P&L, returns) is stored.
+
+### `portfolios`
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| owner_id | bigint null | Null until auth exists; required before multi-user deployment |
-| name | text | |
-| base_currency | char(3) | `USD` only, initially |
-| cost_basis_method | text | `fifo` (default) · `average_cost` |
-| benchmark_security_id | FK null | |
-| is_demo | boolean | Demo portfolios are labelled everywhere and excluded from aggregate stats |
+| name | text | 1–100 characters after trimming; unique case-insensitively (`lower(name)` index) |
+| description | text null | ≤ 500 |
+| base_currency | text, default `USD` | `USD` only for now (check constraint) |
+| cost_basis_method | text, default `fifo` | `fifo` · `average_cost` |
+| benchmark_security_id | FK null → `securities.id` | `ON DELETE SET NULL` |
+| is_demo | boolean, default false | Demo portfolios are labelled in the UI |
+| created_at, updated_at | timestamptz | |
 
-### `portfolio_transaction` (ledger, append-mostly) — Phase 4
+**No `owner_id`.** The Phase 0 proposal had a nullable one. There are no accounts yet, and a column nobody checks would suggest protection that doesn't exist, so it was left out. The API serves portfolios only in development and test ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts must add the column, and an ownership check on every query, before any shared deployment.
+
+### `portfolio_transactions` (ledger)
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| portfolio_id | FK | |
-| security_id | FK null | Null for cash-only rows |
-| txn_type | text | `buy` · `sell` · `dividend` · `deposit` · `withdrawal` · `fee` · `split` |
-| trade_date | date | |
-| quantity | numeric null | Positive; direction comes from `txn_type` |
-| price | numeric null | Per unit, in `currency` |
-| fees | numeric not null default 0 | |
-| amount | numeric | Signed cash effect on the portfolio |
-| currency | char(3) | |
-| split_ratio | numeric null | For `split` |
-| note | text null | |
-| voided_at | timestamptz null | Corrections void and re-enter; rows are not edited in place |
+| portfolio_id | FK → `portfolios.id` | `ON DELETE CASCADE` |
+| txn_type | text | `deposit` · `withdrawal` · `buy` · `sell` · `dividend` · `fee` · `split` |
+| trade_date | date | Not in the future (checked by the API) |
+| security_id | FK null → `securities.id` | `ON DELETE RESTRICT`. Required for buy, sell, dividend and split; null otherwise |
+| quantity | numeric(24,8) null | > 0. Buy and sell only |
+| price | numeric(20,6) null | > 0, per share. Buy and sell only |
+| fees | numeric(20,6), default 0 | ≥ 0. Non-zero only on buy and sell |
+| amount | numeric(20,6) null | > 0. Deposit, withdrawal, dividend and fee only |
+| split_ratio | numeric(20,10) null | > 0 and ≠ 1. Split only |
+| currency | text, default `USD` | |
+| note | text null | ≤ 500 |
+| voided_at, void_reason | timestamptz null, text null | Both null or both set. Corrections void and re-enter; rows are never edited |
+| created_at | timestamptz | |
+| | | Index (portfolio_id, trade_date, id): the replay order |
 
-Check constraints enforce, per `txn_type`, which fields are required and their sign.
+**Amounts are unsigned.** The type gives the direction, and the API derives the signed `cash_effect`. This differs from the Phase 0 proposal (a signed `amount`), which allowed contradictory rows such as a deposit with a negative amount. The `columns_match_type` check constraint enforces, per type, which columns are required and which must be null.
 
 ---
 

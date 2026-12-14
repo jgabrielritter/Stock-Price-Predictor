@@ -18,7 +18,8 @@ describe("AppShell", () => {
     expect(links).toHaveLength(9);
     expect(within(nav).getByRole("link", { name: /Data sources/ })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: /Companies/ })).not.toHaveAttribute("aria-current");
-    expect(within(nav).getByRole("link", { name: /Portfolios/ })).toHaveTextContent("Phase 4");
+    expect(within(nav).getByRole("link", { name: /Risk analytics/ })).toHaveTextContent("Phase 5");
+    expect(within(nav).getByRole("link", { name: /Portfolios/ })).not.toHaveTextContent("Phase");
     expect(screen.getByText("content")).toBeInTheDocument();
   });
 

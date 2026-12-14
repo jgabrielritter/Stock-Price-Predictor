@@ -17,6 +17,7 @@ function stringValue(config: Record<string, unknown>, key: string): string | und
 function Collection({ status }: { status: DataSource["status"] }) {
   const health = retrievalHealthLabel(status.retrieval_health);
   const counts = status.record_counts;
+  const prices = status.price_counts;
   const issues = status.open_validation_issues;
   return (
     <div className="space-y-3">
@@ -80,6 +81,28 @@ function Collection({ status }: { status: DataSource["status"] }) {
           ) : null}
         </dl>
       ) : null}
+      {prices ? (
+        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-4" aria-label="Stored prices">
+          <div>
+            <dt className="text-faint">Securities</dt>
+            <dd className="mt-1 tabular-nums text-ink">{formatCount(prices.securities)}</dd>
+          </div>
+          <div>
+            <dt className="text-faint">Daily prices</dt>
+            <dd className="mt-1 tabular-nums text-ink">{formatCount(prices.prices)}</dd>
+          </div>
+          <div>
+            <dt className="text-faint">Rows with warnings</dt>
+            <dd className="mt-1 tabular-nums text-ink">{formatCount(prices.warning_rows)}</dd>
+          </div>
+          <div>
+            <dt className="text-faint">Date range</dt>
+            <dd className="mt-1 text-ink">
+              {prices.first_date ? `${formatDate(prices.first_date)} to ${formatDate(prices.last_date)}` : "—"}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
       {status.freshness?.latest_period_end ? (
         <p className="text-sm text-muted">
           Latest reported period end: {formatDate(status.freshness.latest_period_end)}
@@ -108,12 +131,20 @@ function SourceEntry({ source }: { source: DataSource }) {
   const documentation = stringValue(config, "documentation_url");
   const attribution = stringValue(config, "attribution");
   const license = stringValue(config, "license_summary");
+  const userProvided = config["user_provided"] === true;
   return (
     <article aria-label={source.source_name} className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-ink">{source.source_name}</h3>
-          <p className="text-sm text-muted">{source.provider}</p>
+          <p className="text-sm text-muted">
+            {source.provider}
+            {userProvided ? (
+              <span className="ml-2 inline-flex items-center rounded-sm border border-warn/40 px-1.5 py-0.5 text-xs text-warn">
+                User-provided, not verified
+              </span>
+            ) : null}
+          </p>
         </div>
         <code className="font-mono text-xs text-faint">{source.code}</code>
       </div>
@@ -186,7 +217,7 @@ export function DataSourcesPanel() {
       {query.isError ? <ErrorNotice error={query.error} onRetry={() => void query.refetch()} /> : null}
       {query.data && query.data.items.length === 0 ? (
         <EmptyNotice title="No data sources registered">
-          Run the database migrations to register the SEC EDGAR source.
+          Run the database migrations to register the SEC EDGAR and price sources.
         </EmptyNotice>
       ) : null}
       {query.data && query.data.items.length > 0 ? (

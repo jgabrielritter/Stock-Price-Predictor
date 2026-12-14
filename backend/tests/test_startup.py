@@ -29,6 +29,24 @@ EXPECTED_PATHS = {
     "/api/v1/companies/{cik}/metrics",
     "/api/v1/comparisons",
     "/api/v1/reference/sec-mappings",
+    # Phase 4
+    "/api/v1/securities",
+    "/api/v1/securities/{symbol}/prices",
+    "/api/v1/prices/imports",
+    "/api/v1/portfolios",
+    "/api/v1/portfolios/{portfolio_id}",
+    "/api/v1/portfolios/{portfolio_id}/transactions",
+    "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void",
+    "/api/v1/portfolios/{portfolio_id}/holdings",
+    "/api/v1/portfolios/{portfolio_id}/performance",
+}
+# Every other path is read-only. Writes exist only for prices and portfolios (Phase 4).
+WRITE_METHODS = {
+    "/api/v1/prices/imports": {"post"},
+    "/api/v1/portfolios": {"get", "post"},
+    "/api/v1/portfolios/{portfolio_id}": {"get", "patch", "delete"},
+    "/api/v1/portfolios/{portfolio_id}/transactions": {"get", "post"},
+    "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void": {"post"},
 }
 
 
@@ -42,7 +60,8 @@ def test_openapi_documents_exactly_the_implemented_endpoints() -> None:
         document = client.get("/api/v1/openapi.json").json()
         assert client.get("/api/v1/docs").status_code == 200
     assert set(document["paths"]) == EXPECTED_PATHS
-    assert all(set(ops) == {"get"} for ops in document["paths"].values())
+    for path, ops in document["paths"].items():
+        assert set(ops) == WRITE_METHODS.get(path, {"get"}), path
 
 
 def test_openapi_export_is_deterministic() -> None:
@@ -68,7 +87,8 @@ def test_openapi_documents_errors_as_problem_json() -> None:
     error_responses = [
         (path, code, response)
         for path, ops in document["paths"].items()
-        for code, response in ops["get"]["responses"].items()
+        for operation in ops.values()
+        for code, response in operation["responses"].items()
         if int(code) >= 400
     ]
     assert error_responses

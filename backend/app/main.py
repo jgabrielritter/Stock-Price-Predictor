@@ -79,7 +79,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET"],
+        # Writes exist only for the local-only portfolio and price-import features; a shared
+        # deployment stays read-only to browsers.
+        allow_methods=["GET", "POST", "PATCH", "DELETE"]
+        if settings.local_features_enabled
+        else ["GET"],
         allow_headers=["Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID"],
     )

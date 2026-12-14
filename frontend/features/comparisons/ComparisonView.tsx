@@ -25,7 +25,7 @@ import { ViewToggle } from "../analytics/ViewToggle";
 const MAX_COMPANIES = 6;
 const QUARTERS = ["Q1", "Q2", "Q3", "Q4"] as const;
 type Quarter = (typeof QUARTERS)[number];
-const INPUT = "mt-1 rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-sm text-ink";
+const INPUT = "mt-1 rounded-sm border border-line-strong bg-base px-3 py-1.5 text-sm text-ink";
 
 /** CIKs from the address bar: digits only, zero-padded to ten, unique, at most six. */
 export function parseCikList(raw: string | null): string[] {

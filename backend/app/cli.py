@@ -1,9 +1,10 @@
 """FinSight command-line jobs.
 
     uv run python -m app.cli sec --help
+    uv run python -m app.cli prices --help
 
 Exit codes: 0 succeeded · 1 failed · 2 usage error · 3 configuration error ·
-4 partially succeeded (some companies or steps failed; see the summary).
+4 partially succeeded (some companies, steps or price rows failed; see the summary).
 """
 
 from __future__ import annotations
@@ -25,6 +26,13 @@ from app.ingestion.sec.client import SecClient
 from app.ingestion.sec.errors import SecConfigurationError
 from app.ingestion.sec.parsers import normalize_cik
 from app.ingestion.sec.pipeline import RunSummary, SecPipeline, TickerResolutionError
+from app.market_data.cli import (
+    ProviderFactory,
+    add_price_commands,
+    report_price_runs,
+    run_price_command,
+)
+from app.market_data.errors import MarketDataConfigurationError, PriceFileError
 from app.models import (
     Company,
     DataSource,
@@ -111,6 +119,8 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.add_argument("--cik", help="Show one company")
     cmd.add_argument("--limit", type=int, default=10, help="Recent runs to list (default 10)")
     json_flag(cmd)
+
+    add_price_commands(groups)
     return parser
 
 
@@ -120,6 +130,7 @@ def main(
     settings: Settings | None = None,
     client: SecClient | None = None,
     stdout: TextIO | None = None,
+    price_provider_factory: ProviderFactory | None = None,
 ) -> int:
     out = stdout or sys.stdout
     parser = build_parser()
@@ -132,10 +143,24 @@ def main(
     try:
         engine = _engine(settings)
         factory = sessionmaker(bind=engine, expire_on_commit=False)
+        if args.group == "prices":
+            summaries = run_price_command(args, settings, factory, out, price_provider_factory)
+            if summaries is None:
+                return EXIT_SUCCEEDED
+            report_price_runs(summaries, args.json, out)
+            statuses = {s.status for s in summaries}
+            if statuses == {"succeeded"}:
+                return EXIT_SUCCEEDED
+            if statuses == {"failed"}:
+                return EXIT_FAILED
+            return EXIT_PARTIAL
         return _dispatch(args, settings, factory, client, out)
-    except (ConfigurationProblem, SecConfigurationError) as exc:
+    except (ConfigurationProblem, SecConfigurationError, MarketDataConfigurationError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return EXIT_CONFIGURATION
+    except PriceFileError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return EXIT_FAILED
     except (TickerResolutionError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return EXIT_USAGE
@@ -321,7 +346,10 @@ def _status(factory: sessionmaker[Session], args: argparse.Namespace, out: TextI
     with factory() as session:
         source = session.scalars(select(DataSource).where(DataSource.code == "sec_edgar")).first()
         runs = session.scalars(
-            select(IngestionRun).order_by(IngestionRun.started_at.desc()).limit(args.limit)
+            select(IngestionRun)
+            .where(IngestionRun.data_source_id == (source.id if source else None))
+            .order_by(IngestionRun.started_at.desc())
+            .limit(args.limit)
         ).all()
         counts = {
             "companies": session.scalar(select(func.count()).select_from(Company)) or 0,

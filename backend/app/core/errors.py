@@ -44,6 +44,40 @@ class InvalidRequestError(FinSightError):
     title = "Request validation failed"
 
 
+class ConflictError(FinSightError):
+    status_code = 409
+    slug = "conflict"
+    title = "Conflicts with the current state"
+
+
+class LedgerConflictError(FinSightError):
+    """A transaction (or voiding one) would leave the ledger impossible to replay, such as a
+    sale of more shares than are held on that date."""
+
+    status_code = 422
+    slug = "ledger-conflict"
+    title = "The ledger would become inconsistent"
+
+
+class PriceFileRejectedError(FinSightError):
+    status_code = 422
+    slug = "price-file-rejected"
+    title = "The price file was rejected"
+
+    def __init__(self, detail: str, problems: list[str]) -> None:
+        super().__init__(detail)
+        self.problems = problems
+
+
+class LocalOnlyFeatureError(FinSightError):
+    """Portfolios and raw prices have no login yet, so they are served only when FINSIGHT_ENV
+    is development or test (docs/ARCHITECTURE.md §13)."""
+
+    status_code = 403
+    slug = "local-only-feature"
+    title = "Available only in a local development environment"
+
+
 class DatabaseNotConfiguredError(FinSightError):
     status_code = 503
     slug = "database-not-configured"
@@ -85,8 +119,14 @@ def problem_response(
 
 async def _finsight_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, FinSightError)
+    extra = {"problems": exc.problems} if isinstance(exc, PriceFileRejectedError) else None
     return problem_response(
-        request, status=exc.status_code, slug=exc.slug, title=exc.title, detail=exc.detail
+        request,
+        status=exc.status_code,
+        slug=exc.slug,
+        title=exc.title,
+        detail=exc.detail,
+        extra=extra,
     )
 
 

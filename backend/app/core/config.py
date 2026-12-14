@@ -61,6 +61,13 @@ class Settings(BaseSettings):
     # no new filings (SEC can republish companyfacts without a new filing).
     sec_facts_max_age_days: int = Field(default=7, ge=1, le=365)
 
+    # Market data (Phase 4). Only "tiingo" is implemented. Unset means no automatic price
+    # refresh; CSV price import works either way.
+    market_data_provider: Literal["tiingo"] | None = None
+    tiingo_api_key: SecretStr | None = None
+    tiingo_request_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    tiingo_max_retries: int = Field(default=2, ge=0, le=5)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -75,7 +82,14 @@ class Settings(BaseSettings):
             raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed")
         return value
 
-    @field_validator("database_url", "sec_user_agent", "finsight_build_sha", mode="before")
+    @field_validator(
+        "database_url",
+        "sec_user_agent",
+        "finsight_build_sha",
+        "market_data_provider",
+        "tiingo_api_key",
+        mode="before",
+    )
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
@@ -111,6 +125,37 @@ class Settings(BaseSettings):
             )
         return None
 
+    @property
+    def local_features_enabled(self) -> bool:
+        """Portfolio and raw-price features have no login yet, so they run only locally."""
+        return self.finsight_env in ("development", "test")
+
+    def market_data_issues(self) -> list[ConfigurationIssue]:
+        """What blocks automatic price refresh. CSV import needs none of these settings."""
+        required_for = "Tiingo price refresh"
+        issues: list[ConfigurationIssue] = []
+        if self.market_data_provider != "tiingo":
+            issues.append(
+                ConfigurationIssue(
+                    "MARKET_DATA_PROVIDER",
+                    "warning",
+                    "Not set to tiingo, so automatic price refresh is off. "
+                    "CSV price import still works.",
+                    required_for,
+                )
+            )
+        if self.tiingo_api_key is None:
+            issues.append(
+                ConfigurationIssue(
+                    "TIINGO_API_KEY",
+                    "warning",
+                    "Not set. Create a key in your own Tiingo account and set it in the "
+                    "environment; it is never stored in the database.",
+                    required_for,
+                )
+            )
+        return issues
+
     def configuration_issues(self) -> list[ConfigurationIssue]:
         issues: list[ConfigurationIssue] = []
         if self.database_url is None:
@@ -125,6 +170,9 @@ class Settings(BaseSettings):
         sec_issue = self.sec_user_agent_issue()
         if sec_issue is not None:
             issues.append(sec_issue)
+        # Only an inconsistent market-data setup is an issue here: prices are optional.
+        if self.market_data_provider == "tiingo" and self.tiingo_api_key is None:
+            issues.extend(i for i in self.market_data_issues() if i.setting == "TIINGO_API_KEY")
         return issues
 
 

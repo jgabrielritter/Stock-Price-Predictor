@@ -60,8 +60,33 @@ Delivered (details in [ARCHITECTURE.md §12](ARCHITECTURE.md#12-what-phase-3-imp
 
 **Exit criteria:** the Playwright flow search → company → statements → metric popover → compare two companies, with displayed values = API values = hand-checked values for two fixture companies — **met for the SYNTHETIC fixture companies** (`frontend/e2e/seeded.spec.ts`, CI job `e2e-seeded`). The same check on **real SEC data** is **not met yet**: it depends on Phase 2's live verification (open decisions 1 and 2). Phase 3 should not be marked ✅ until two real companies have been ingested and hand-checked against their filings.
 
-## Phase 4 — Market data and portfolios
-`MarketDataProvider` with the chosen provider adapter, `market_price` ingestion with validation, benchmark ETF. Portfolio ledger, FIFO/average cost, realized/unrealized P&L, TWR, XIRR, benchmark comparison. **Authentication before any shared deployment.**
+## Phase 4 — Market data and portfolios — built, local only; live price provider pending
+**Goal:** stored daily prices with their source, and portfolios whose holdings and returns are computed from a transaction ledger.
+
+Owner decisions for this phase (2026-12-14): prices from a **CSV import plus a Tiingo adapter** (no paid provider); **a single owner, local only**, with accounts deferred.
+
+Delivered (details in [ARCHITECTURE.md §13](ARCHITECTURE.md#13-what-phase-4-implements) and [MARKET_DATA.md](MARKET_DATA.md)):
+
+1. Migration `0003`: `securities`, `market_prices` (one row per security, date and source), `corporate_actions`, `portfolios`, `portfolio_transactions` (unsigned amounts, a per-type check constraint, void instead of edit), and price checks recorded in `validation_results` per security.
+2. `MarketDataProvider` protocol, with two sources:
+   * a strict **CSV import** that rejects a malformed file whole, with every problem and its line number, and labels its prices user-provided;
+   * a **Tiingo** adapter that needs `MARKET_DATA_PROVIDER=tiingo` and the owner's own `TIINGO_API_KEY`. The key never appears in logs or the database. The adapter retries, parses decimals exactly and refuses non-U.S. listings rather than guess a currency.
+3. Run-tracked imports and refreshes, with price checks (row exclusion, large moves, gaps, staleness) and a CLI: `python -m app.cli prices import-csv | refresh | status`.
+4. Portfolio accounting ([FINANCIAL_METHODOLOGY.md §4](FINANCIAL_METHODOLOGY.md#4-portfolio-accounting)): ledger replay, FIFO and average cost, splits, dividends and fees, realized and unrealized P&L, stale and unpriced positions, daily chain-linked TWR, XIRR (periods of at least 30 days), and a benchmark ETF on adjusted close. Hand-computed tests are in `backend/tests/unit/test_portfolio_accounting.py`.
+5. API ([API_CONTRACTS.md §5](API_CONTRACTS.md#5-phase-4-endpoints-market-data-and-portfolios-implemented)): securities, price history, CSV import, portfolio CRUD, transactions with void, holdings and performance. All are refused with 403 outside development and test, and browser writes are allowed only there.
+6. UI: the Portfolios module has these parts.
+   * The list and create form.
+   * Stored-price coverage and the CSV import.
+   * The portfolio page: summary, warnings, holdings with price source and staleness, and a two-series performance chart (validated palette, dashed benchmark, legend, end labels, keyboard tooltip, table view).
+   * The ledger, where you add and void transactions.
+   * Settings, where delete needs the typed name.
+
+   Data Sources shows price counts.
+7. Tests: unit tests for the CSV parser, validation, the Tiingo adapter (fake transport) and accounting. Integration tests for the price pipeline and schema, API tests including local-only gating and CORS, and Vitest for the portfolio screens. A seeded Playwright flow creates a portfolio in the browser and checks it against hand-computed values over SYNTHETIC prices.
+
+**Deviations:** authentication was deferred by the owner. Portfolios are gated to local environments instead, and the table has no `owner_id` ([DATA_DICTIONARY.md](DATA_DICTIONARY.md#portfolios--implemented-phase-4)). There is no `yfinance_dev` adapter, and gaps are counted in weekdays because there is no exchange calendar yet.
+
+**Exit criteria:** the ledger, holdings and returns match hand-computed values in the API and in the browser. **Met for SYNTHETIC prices** (`backend/tests/unit/test_portfolio_accounting.py`, `frontend/e2e/portfolios.seeded.spec.ts`). A **live Tiingo refresh** checked against Tiingo's own closes is **not met yet**: no key is configured and `api.tiingo.com` is blocked in the development environment (open decision 3). Accounts are required before any shared deployment (open decision 4).
 
 ## Phase 5 — Risk analytics
 Volatility, drawdown, beta, correlation matrix, Sharpe (FRED DTB3), concentration (holding and SIC sector), downside stats, for securities and portfolios.
@@ -85,6 +110,8 @@ Performance (query plans, caching), security review (threat model, dependency au
 | Project visibility | **Public portfolio project** | Phase 1 |
 | Initial data source | **SEC EDGAR** | Phase 1 |
 | Market data | **No paid provider for now**; nothing may assume market prices are available | Phase 1 |
+| Price sources | **CSV import of user-provided prices, plus a Tiingo adapter** off until the owner adds a key | Phase 4 |
+| Portfolio access | **Single owner, local only**; accounts deferred | Phase 4 |
 
 ## Open decisions
 
@@ -92,7 +119,7 @@ Performance (query plans, caching), security review (threat model, dependency au
 |---|---|---|---|
 | 1 | **`SEC_USER_AGENT` contact email** (blocks live Phase 2 verification; FinSight will not invent one) | Phase 2 exit | A dedicated project address you control, not a personal one |
 | 2 | **Cloud session network access** to `data.sec.gov` and `www.sec.gov` (still blocked) | Phase 2 exit | Add both hosts to the environment allowlist, or run the live checklist from a machine that can reach them. CI does not need them. |
-| 3 | **Market-data source** for Phase 4, within the no-paid-provider constraint | Phase 4 | Re-evaluate free tiers and their display/redistribution terms then; a public demo can show SEC fundamentals without any price data |
-| 4 | **Authentication** approach | Phase 4 | Server-side sessions with per-user portfolio ownership |
+| 3 | **Live Tiingo verification**: an owner key, and network access to `api.tiingo.com` | Phase 4 exit | Create a key in your own Tiingo account, set it in `.env`, refresh one ETF and compare a few closes with Tiingo's site ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)). A public demo must not show Tiingo prices without a redistribution licence. |
+| 4 | **Authentication** approach (deferred from Phase 4) | Before any shared deployment | Server-side sessions with per-user portfolio ownership (`owner_id` checked on every query) |
 | 5 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |
 | 6 | Fate of `legacy/` after Phase 6 | Phase 6 | Remove; the audit document preserves the findings |

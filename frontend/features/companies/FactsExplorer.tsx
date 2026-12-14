@@ -21,7 +21,7 @@ import {
 } from "./labels";
 
 const PAGE_SIZE = 50;
-const SELECT = "mt-1 rounded-sm border border-line-strong bg-canvas px-3 py-1.5 text-sm text-ink";
+const SELECT = "mt-1 rounded-sm border border-line-strong bg-base px-3 py-1.5 text-sm text-ink";
 
 type Filters = Omit<FactFilters, "page" | "pageSize">;
 

@@ -33,6 +33,8 @@ def make_settings(**overrides: Any) -> Settings:
         "log_level": "WARNING",
         "database_url": None,
         "sec_user_agent": None,
+        "market_data_provider": None,
+        "tiingo_api_key": None,
         "cors_origins": "http://localhost:3000",
     }
     values.update(overrides)
@@ -70,6 +72,7 @@ def engine(migrated_database: str) -> Iterator[Engine]:
 
 # Every table written by ingestion. data_sources reference rows are kept.
 INGESTION_TABLES = (
+    "portfolio_transactions, portfolios, market_prices, corporate_actions, securities, "
     "normalized_fact_sources, normalized_facts, sec_raw_facts, xbrl_concepts, sec_filings, "
     "company_identifiers, sec_ticker_map, sec_source_documents, companies, "
     "validation_results, ingestion_runs"
@@ -79,7 +82,7 @@ INGESTION_TABLES = (
 def reset_ingestion_tables(engine: Engine) -> None:
     with engine.begin() as connection:
         connection.execute(text(f"TRUNCATE {INGESTION_TABLES} RESTART IDENTITY"))
-        connection.execute(text("UPDATE data_sources SET enabled = true WHERE code = 'sec_edgar'"))
+        connection.execute(text("UPDATE data_sources SET enabled = true"))
 
 
 @pytest.fixture

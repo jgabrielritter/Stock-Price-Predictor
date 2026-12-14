@@ -151,7 +151,7 @@ Configuration uses `pydantic-settings`, read from environment variables; `.env` 
 * Outbound HTTP only to configured provider base URLs (no user-supplied URLs, so no SSRF surface).
 * Logging never includes API keys, the SEC contact email, or portfolio contents.
 * Dependency auditing in CI (`pip-audit`, `npm audit --omit=dev`), plus Dependabot. *Not yet in Phase 1 CI;* scheduled for Phase 8 hardening, or earlier if an advisory affects a dependency.
-* **Authentication:** none in Phases 1–3 (read-only public data). Before portfolios are exposed on a shared deployment (Phase 4), add server-side sessions with per-user ownership checks on every portfolio query. Decision recorded in [ROADMAP.md](ROADMAP.md#open-decisions).
+* **Authentication:** none yet. Phase 4 adds portfolios **without** accounts: they are served only when `FINSIGHT_ENV` is `development` or `test`, and refused with 403 elsewhere (§13.2). Server-side sessions with per-user ownership checks on every portfolio query must come before any shared deployment. Decision recorded in [ROADMAP.md](ROADMAP.md#open-decisions).
 
 ## 9. Coding conventions
 
@@ -343,3 +343,70 @@ The mapping registry gained short-term investments, receivables and inventory (`
 ### 12.4 End-to-end data
 
 `backend/tests/e2e_seed.py` is a **test-only** seeder. It migrates a database whose name must end in `_e2e`, empties its ingestion tables and ingests the three SYNTHETIC fixture companies through the real pipeline, with the in-memory test transport. Production code has no path to it. CI runs it in the `e2e-seeded` job, checks that the frontend's captured API fixtures (`scripts/capture-analytics-fixtures.sh`) still match, and runs `frontend/e2e/seeded.spec.ts` with `E2E_SEEDED=1`. The default Playwright suite keeps running against the fresh, empty Compose stack.
+
+## 13. What Phase 4 implements
+
+Phase 4 adds stored daily prices and portfolios built from a transaction ledger. Price sources, the CSV format and the checks are in [MARKET_DATA.md](MARKET_DATA.md); accounting rules are in [FINANCIAL_METHODOLOGY.md §4](FINANCIAL_METHODOLOGY.md#4-portfolio-accounting); endpoints are in [API_CONTRACTS.md §5](API_CONTRACTS.md#5-phase-4-endpoints-market-data-and-portfolios-implemented); tables are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
+
+### 13.1 Backend layout added
+
+```text
+backend/app/
+├── market_data/
+│   ├── provider.py      # MarketDataProvider protocol, PriceBar/PriceFrame, symbol rules
+│   ├── csv_prices.py    # strict CSV parser and CsvPriceProvider (source price_csv_import)
+│   ├── tiingo.py        # Tiingo EOD adapter (source tiingo); unusable without the owner's key
+│   ├── validation.py    # hard checks (row excluded) and warnings
+│   ├── pipeline.py      # run-tracked import/refresh, upsert by (security, date, source)
+│   ├── errors.py, cli.py
+├── portfolio/accounting.py   # pure Decimal ledger replay, valuation, TWR, XIRR, benchmark
+├── models/market.py, models/portfolio.py
+├── schemas/market.py, schemas/portfolios.py
+├── services/market.py, services/portfolios.py
+└── api/v1/market.py, api/v1/portfolios.py
+```
+
+Migration `0003` adds `securities`, `market_prices`, `corporate_actions`, `portfolios` and `portfolio_transactions`; it also adds `validation_results.security_id`, the run types `price_import`/`price_refresh`, and registers the `price_csv_import` and `tiingo` sources.
+
+### 13.2 Single owner, local only
+
+There are no accounts yet, so there is no owner column: every portfolio belongs to the one person running the app. To stop that from leaking into a shared deployment:
+
+* Every portfolio, security, price and import endpoint depends on `require_local_features`, which raises `403 local-only-feature` unless `FINSIGHT_ENV` is `development` or `test`. The detail names the setting, and the UI shows an explanation instead of an error.
+* CORS allows `POST`, `PATCH` and `DELETE` only in those same environments. A production deployment stays read-only to browsers.
+* Compose binds the API and web ports to `127.0.0.1`.
+* The UI states the limitation on the Portfolios page.
+
+Accounts (server-side sessions, an `owner_id` on `portfolios` checked by every query) are the first item before any shared deployment ([ROADMAP.md](ROADMAP.md#open-decisions)).
+
+### 13.3 Frontend added
+
+`features/portfolios/` holds the following, plus labels and form fields:
+
+* the portfolio list and create form;
+* the Prices panel: stored coverage per source, and the CSV import form;
+* the portfolio page: summary, warnings, holdings with price source and staleness, performance, ledger with add and void, and settings with a delete that needs the typed name;
+* `PerformanceChart.tsx`.
+
+The `app/portfolios/[id]` route uses `export const instant = false`, like the company route. Data Sources shows price counts for the price sources and marks the CSV source as user-provided.
+
+The performance chart is hand-built SVG, like the trend chart. It has two series: the portfolio in `#338ced` (solid) and the benchmark in `#e76624` (dashed). The two colours were validated together on the dark panel: CVD ΔE 27.5, normal-vision ΔE 33.3, both at least 3:1 contrast. The chart also has a legend, end labels, a crosshair tooltip that follows the arrow keys, and a table view.
+
+### 13.4 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| One provider adapter (Tiingo or Alpha Vantage) | CSV import that works with no key, plus a Tiingo adapter that is off until configured | No paid provider, and no key or network access to `api.tiingo.com` in development. The CSV path makes the portfolio features usable and testable today; Tiingo is tested only against a fake transport. |
+| Authentication in Phase 4 | Single implicit owner, local-only gating (§13.2) | Owner decision for this phase; accounts are deferred and are required before a shared deployment. |
+| `yfinance_dev` adapter | Not built | Unofficial source; the CSV import covers the development need without one. |
+| Exchange calendar for gap checks | Weekdays | No calendar dependency yet; holidays count as one-weekday gaps and are not warned about. |
+
+### 13.5 End-to-end data
+
+`backend/tests/e2e_seed.py` also imports two SYNTHETIC price series, `SYNTH-A` and `SYNTH-IDX`, through the real CSV pipeline. `frontend/e2e/portfolios.seeded.spec.ts` creates a portfolio in the browser and checks displayed values = API values = hand-computed values:
+
+* holdings, cash, unrealized and realized gains;
+* TWR +4.95% against the benchmark's +5.00%;
+* an oversell refused;
+* a void, and a delete.
+

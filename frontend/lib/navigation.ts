@@ -70,7 +70,7 @@ export const MODULES: readonly ModuleEntry[] = [
       "Transaction ledgers, cost basis, realized and unrealized gains, and benchmark-relative returns.",
     group: "Investing",
     phase: 4,
-    available: false,
+    available: true,
   },
   {
     id: "risk",

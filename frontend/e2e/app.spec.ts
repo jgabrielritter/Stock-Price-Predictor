@@ -21,7 +21,11 @@ test("overview separates healthy infrastructure from absent financial data", asy
 
   const data = page.getByRole("region", { name: "Financial data" });
   await expect(data.getByText("None ingested yet")).toBeVisible();
-  await expect(data.getByText("Ingestion needs configuration")).toBeVisible();
+  // SEC EDGAR needs a contact address and Tiingo a key; neither is set in a fresh clone.
+  for (const setting of ["SEC_USER_AGENT", "TIINGO_API_KEY"]) {
+    const source = data.getByRole("definition").filter({ hasText: setting });
+    await expect(source.getByText("Ingestion needs configuration")).toBeVisible();
+  }
   await expect(data.getByText("None recorded")).toBeVisible();
 });
 
@@ -38,10 +42,18 @@ test("every navigation destination opens with its title", async ({ page }) => {
 });
 
 test("unbuilt modules say so instead of showing data", async ({ page }) => {
-  for (const path of ["/portfolios", "/risk", "/forecasting", "/reports"]) {
+  for (const path of ["/risk", "/forecasting", "/reports"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
   }
+});
+
+test("portfolios start empty in a fresh local stack, with no invented prices", async ({ page }) => {
+  await page.goto("/portfolios");
+  await expect(page.getByText("No portfolios yet")).toBeVisible();
+  await expect(page.getByText("No prices stored")).toBeVisible();
+  await expect(page.getByRole("form", { name: "Create a portfolio" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Stored prices by security and source" })).toHaveCount(0);
 });
 
 test("data sources lists SEC EDGAR from the database with an empty run history", async ({ page }) => {

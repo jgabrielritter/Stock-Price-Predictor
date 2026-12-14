@@ -30,6 +30,8 @@ RUN_TYPES = (
     "facts_refresh",
     "reprocess",
     "ticker_map_refresh",
+    "price_import",
+    "price_refresh",
 )
 # Phase 2 counters on ingestion_runs. Each is a non-negative integer, default 0.
 RUN_COUNTERS = (
@@ -72,7 +74,8 @@ class IngestionRun(Base):
         ),
         CheckConstraint(
             "run_type IS NULL OR run_type IN ('company_ingest', 'metadata_refresh', "
-            "'facts_refresh', 'reprocess', 'ticker_map_refresh')",
+            "'facts_refresh', 'reprocess', 'ticker_map_refresh', 'price_import', "
+            "'price_refresh')",
             name="run_type_allowed",
         ),
         CheckConstraint(
@@ -127,9 +130,10 @@ class ValidationResult(Base):
         CheckConstraint("jsonb_typeof(details) = 'object'", name="details_is_object"),
         Index("ix_validation_results_type_status", "validation_type", "status"),
         Index("ix_validation_results_cik_status", "cik", "status"),
+        Index("ix_validation_results_security_status", "security_id", "status"),
         CheckConstraint(
             "subject_type IS NULL OR subject_type IN ('company', 'filing', 'raw_fact', "
-            "'normalized_fact', 'source_document')",
+            "'normalized_fact', 'source_document', 'security', 'market_price')",
             name="subject_type_allowed",
         ),
     )
@@ -145,6 +149,9 @@ class ValidationResult(Base):
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     cik: Mapped[str | None] = mapped_column(Text, ForeignKey("companies.cik", ondelete="CASCADE"))
     subject_type: Mapped[str | None] = mapped_column(Text)
+    security_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("securities.id", ondelete="CASCADE")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     ingestion_run: Mapped[IngestionRun] = relationship(back_populates="validation_results")

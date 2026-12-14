@@ -44,6 +44,12 @@ Every error except the database health check (which reports its state in its own
 | `database-not-configured` | 503 | `DATABASE_URL` is not set and the endpoint needs the database |
 | `database-unavailable` | 503 | The database could not be reached or rejected the request |
 | `internal-error` | 500 | Anything unexpected. Details are logged with the request id, not returned. |
+| `local-only-feature` | 403 | A portfolio, security, price or import endpoint called outside `FINSIGHT_ENV=development`/`test` (Phase 4, §5) |
+| `conflict` | 409 | A portfolio name already in use (case-insensitive), or a transaction already voided |
+| `ledger-conflict` | 422 | A transaction (or a void) that would make the ledger impossible to replay, e.g. selling more than is held |
+| `price-file-rejected` | 422 | A malformed price CSV. The body adds `problems: ["line 4: close is not a number", …]`, every problem in the file |
+
+Request bodies that fail validation answer `validation-error` with `loc` starting at `body`.
 
 ## 2. Phase 1 endpoints (implemented)
 
@@ -201,17 +207,30 @@ Built on `normalized_facts`; nothing is computed from data that was not ingested
 
 Deviations from the Phase 0 plan: statement keys are the normalized statement names (`income_statement`, not `income`); the period selector is named `view` (it is not a single period); comparisons take `fiscal_period` alongside `fiscal_year`; values carry `value_exact`; and a statement cell links fact ids instead of embedding one source, because TTM values have four.
 
-## 5. Later phases (shapes to be finalized in their phase)
+## 5. Phase 4 endpoints (market data and portfolios, implemented)
+
+**Local only.** Every endpoint in this section answers `403 local-only-feature` unless the API runs with `FINSIGHT_ENV=development` or `test`. There are no accounts yet, so portfolios belong to one implicit owner ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Money and quantities are exact decimal strings (never scientific notation). Ratios and returns are fractions (`"0.0495000000"` = 4.95%).
+
+| Method | Path | Body / query | Response |
+|---|---|---|---|
+| GET | `/securities` | — | `SecurityList`: each security's symbol, name, exchange, currency, type, `coverage[]` per source (`source` with `user_provided`, attribution and adjustment basis; count, first and last date, latest close, warning rows), and `valuation_source` |
+| GET | `/securities/{symbol}/prices` | `source` (code; default the valuation source), `start`, `end` | `PriceHistory`: OHLC, `adj_close`, volume and `validation_status` per day from one source. `404` for an unknown symbol or a source without prices |
+| POST | `/prices/imports` | `PriceImportRequest`: `symbol`, `currency` (required, never guessed), `csv` (≤ 5 MiB), optional `name`, `exchange`, `security_type`, `file_name` | `201 PriceImportResult`: run id and status, row counts (received, stored, inserted, updated, unchanged, excluded), date range, `findings[]`. A malformed file → `422 price-file-rejected` with every problem |
+| GET | `/portfolios` | — | `PortfolioList`: `items[]` plus `owner_note` (the single-owner limitation) |
+| POST | `/portfolios` | `PortfolioIn`: `name` (1–100), `description`, `cost_basis_method` ∈ `fifo`·`average_cost`, `benchmark_symbol` | `201 PortfolioOut` (with `transaction_count`, `first_trade_date`, `benchmark_symbol`). Duplicate name → `409` |
+| GET · PATCH · DELETE | `/portfolios/{id}` | PATCH: any of the `PortfolioIn` fields; `benchmark_symbol: null` removes the benchmark | `PortfolioOut`; DELETE → `204` (the transactions go too; stored prices stay) |
+| GET | `/portfolios/{id}/transactions` | `include_voided` (default `true`) | `TransactionList` in (trade date, id) order, each with its signed `cash_effect` |
+| POST | `/portfolios/{id}/transactions` | `TransactionIn`: `txn_type`, `trade_date`, and the fields that type takes ([FINANCIAL_METHODOLOGY.md §4](FINANCIAL_METHODOLOGY.md#4-portfolio-accounting)); a field the type does not take is a `422`, as is a future date | `201 TransactionOut`, or `422 ledger-conflict` if the ledger could not be replayed with it |
+| POST | `/portfolios/{id}/transactions/{txn_id}/void` | `{reason}` (1–500) | `TransactionOut` with `voided_at` and `void_reason`. `409` if already voided, `422 ledger-conflict` if removing it breaks a later transaction |
+| GET | `/portfolios/{id}/holdings` | `as_of` (default today) | `Holdings`: `holdings[]` (quantity, average cost, basis, price, price date, `price_source`, `price_stale`, market value, unrealized P&L and return, weight, realized P&L, dividends), `closed_positions[]`, `totals`, `warnings[]` (`unpriced_position`, `stale_price`, `user_provided_prices`, `negative_cash`, `currency_mismatch`, `price_warnings`) |
+| GET | `/portfolios/{id}/performance` | `end` (default: the latest day every held security has a price) | `Performance`: `status` `available` or `unavailable` with `reason` and `detail`; `start`, `end`, `twr`, `twr_annualized` (≥ 1 year only), `xirr` or `xirr_note` (≥ 30 days only), `end_value`, `net_external_flows`, `benchmark` (`symbol`, `basis`, `total_return`, `source`, `note`) or `benchmark_reason`, `stale_price_days`, daily `points[]`, `price_sources[]`, `methodology` |
+
+Deviations from the Phase 0 plan: `positions` is named `holdings`; prices are addressed by `symbol` with an explicit `source` instead of `adjusted=true` (both `close` and `adj_close` are returned); the benchmark is a portfolio setting, not a query parameter; performance takes only `end` (the start is the first transaction); and a price import endpoint was added for the CSV source. Tiingo refreshes run from the CLI only.
+
+## 6. Later phases (shapes to be finalized in their phase)
 
 | Phase | Method | Path |
 |---|---|---|
-| 4 | GET | `/securities/{ticker}/prices?from=&to=&adjusted=true` |
-| 4 | GET/POST | `/portfolios` |
-| 4 | GET/PATCH/DELETE | `/portfolios/{id}` |
-| 4 | GET/POST | `/portfolios/{id}/transactions` |
-| 4 | POST | `/portfolios/{id}/transactions/{txn_id}/void` |
-| 4 | GET | `/portfolios/{id}/positions?as_of=` |
-| 4 | GET | `/portfolios/{id}/performance?from=&to=&benchmark=SPY` (TWR, XIRR, benchmark TWR, daily series) |
 | 5 | GET | `/risk/securities/{ticker}?window=252&benchmark=SPY` |
 | 5 | GET | `/risk/portfolios/{id}?window=252` |
 | 5 | GET | `/risk/correlation?tickers=A,B,C&window=252` |
@@ -221,4 +240,4 @@ Deviations from the Phase 0 plan: statement keys are the normalized statement na
 | 7 | POST | `/reports` (type, params, format `csv`·`xlsx`·`pdf`) → 202 with report id |
 | 7 | GET | `/reports/{id}`, `/reports/{id}/download` |
 
-Portfolio endpoints require authentication before any shared deployment (see [ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-baseline)).
+All portfolio endpoints need accounts before any shared deployment ([ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-baseline)).

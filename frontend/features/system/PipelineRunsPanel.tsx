@@ -17,6 +17,8 @@ const RUN_TYPE_LABELS: Record<NonNullable<IngestionRun["run_type"]>, string> = {
   facts_refresh: "Facts refresh",
   reprocess: "Reprocess",
   ticker_map_refresh: "Ticker map refresh",
+  price_import: "Price import (CSV)",
+  price_refresh: "Price refresh",
 };
 
 const RUN_TONE: Record<IngestionRun["status"], Tone> = {

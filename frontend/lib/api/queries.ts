@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   type AnalyticsView,
@@ -8,7 +8,23 @@ import {
   type ComparisonQuery,
   type StatementKey,
   type FactFilters,
+  type PortfolioInput,
+  type PortfolioPatch,
+  type PriceImportRequest,
+  type TransactionInput,
+  addTransaction,
+  createPortfolio,
+  deletePortfolio,
   fetchApiHealth,
+  fetchHoldings,
+  fetchPerformance,
+  fetchPortfolio,
+  fetchPortfolios,
+  fetchSecurities,
+  fetchTransactions,
+  importPrices,
+  updatePortfolio,
+  voidTransaction,
   fetchCompanies,
   fetchCompany,
   fetchCompanyMetrics,
@@ -43,6 +59,12 @@ export const queryKeys = {
     ["company", cik, "statement", statement, view] as const,
   companyMetrics: (cik: string, view: AnalyticsView) => ["company", cik, "metrics", view] as const,
   comparison: (query: ComparisonQuery) => ["comparison", query] as const,
+  securities: ["securities"] as const,
+  portfolios: ["portfolios"] as const,
+  portfolio: (id: number) => ["portfolio", id] as const,
+  transactions: (id: number) => ["portfolio", id, "transactions"] as const,
+  holdings: (id: number) => ["portfolio", id, "holdings"] as const,
+  performance: (id: number) => ["portfolio", id, "performance"] as const,
 };
 
 export const useApiHealth = () =>
@@ -135,3 +157,84 @@ export const useComparison = (query: ComparisonQuery) =>
     enabled: query.ciks.length >= 2,
     placeholderData: keepPreviousData,
   });
+
+// ----------------------------------------------------------------------- Phase 4 (local only)
+
+export const useSecurities = () =>
+  useQuery({ queryKey: queryKeys.securities, queryFn: fetchSecurities });
+
+export const usePortfolios = () =>
+  useQuery({ queryKey: queryKeys.portfolios, queryFn: fetchPortfolios });
+
+export const usePortfolio = (id: number) =>
+  useQuery({ queryKey: queryKeys.portfolio(id), queryFn: () => fetchPortfolio(id), enabled: id > 0 });
+
+export const useTransactions = (id: number) =>
+  useQuery({ queryKey: queryKeys.transactions(id), queryFn: () => fetchTransactions(id), enabled: id > 0 });
+
+export const useHoldings = (id: number) =>
+  useQuery({ queryKey: queryKeys.holdings(id), queryFn: () => fetchHoldings(id), enabled: id > 0 });
+
+export const usePerformance = (id: number) =>
+  useQuery({ queryKey: queryKeys.performance(id), queryFn: () => fetchPerformance(id), enabled: id > 0 });
+
+/** Anything priced or valued may change after a price import or a ledger change. */
+function useInvalidateValuations() {
+  const client = useQueryClient();
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: queryKeys.securities }),
+      client.invalidateQueries({ queryKey: queryKeys.portfolios }),
+      client.invalidateQueries({ queryKey: ["portfolio"] }),
+      client.invalidateQueries({ queryKey: queryKeys.dataSources }),
+    ]);
+}
+
+export const useImportPrices = () => {
+  const invalidate = useInvalidateValuations();
+  return useMutation({
+    mutationFn: (body: PriceImportRequest) => importPrices(body),
+    onSuccess: invalidate,
+  });
+};
+
+export const useCreatePortfolio = () => {
+  const invalidate = useInvalidateValuations();
+  return useMutation({
+    mutationFn: (body: PortfolioInput) => createPortfolio(body),
+    onSuccess: invalidate,
+  });
+};
+
+export const useUpdatePortfolio = (id: number) => {
+  const invalidate = useInvalidateValuations();
+  return useMutation({
+    mutationFn: (body: PortfolioPatch) => updatePortfolio(id, body),
+    onSuccess: invalidate,
+  });
+};
+
+export const useDeletePortfolio = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => deletePortfolio(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.portfolios }),
+  });
+};
+
+export const useAddTransaction = (id: number) => {
+  const invalidate = useInvalidateValuations();
+  return useMutation({
+    mutationFn: (body: TransactionInput) => addTransaction(id, body),
+    onSuccess: invalidate,
+  });
+};
+
+export const useVoidTransaction = (id: number) => {
+  const invalidate = useInvalidateValuations();
+  return useMutation({
+    mutationFn: ({ transactionId, reason }: { transactionId: number; reason: string }) =>
+      voidTransaction(id, transactionId, reason),
+    onSuccess: invalidate,
+  });
+};

@@ -96,6 +96,87 @@
         "title": "ApiHealth",
         "type": "object"
       },
+      "BenchmarkOut": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "adjusted_close",
+                  "close"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "note": {
+            "description": "An ETF's adjusted close is a total-return proxy for its index; the fund's fees make it trail the index slightly.",
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "total_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Return"
+          }
+        },
+        "required": [
+          "symbol",
+          "basis",
+          "total_return",
+          "source",
+          "note"
+        ],
+        "title": "BenchmarkOut",
+        "type": "object"
+      },
+      "ClosedPositionOut": {
+        "properties": {
+          "dividends": {
+            "title": "Dividends",
+            "type": "string"
+          },
+          "realized_pnl": {
+            "title": "Realized Pnl",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "realized_pnl",
+          "dividends"
+        ],
+        "title": "ClosedPositionOut",
+        "type": "object"
+      },
       "CompanyMetrics": {
         "properties": {
           "cik": {
@@ -1210,6 +1291,17 @@
               }
             ]
           },
+          "price_counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored prices; null for sources that are not price sources"
+          },
           "recent_errors": {
             "items": {
               "$ref": "#/components/schemas/RunError"
@@ -1698,6 +1790,39 @@
         "title": "FilingPage",
         "type": "object"
       },
+      "FindingOut": {
+        "properties": {
+          "affected_records": {
+            "title": "Affected Records",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "warning",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "validation_type": {
+            "title": "Validation Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "validation_type",
+          "status",
+          "message",
+          "affected_records"
+        ],
+        "title": "FindingOut",
+        "type": "object"
+      },
       "Freshness": {
         "properties": {
           "data_source": {
@@ -1768,6 +1893,278 @@
           "is_stale"
         ],
         "title": "Freshness",
+        "type": "object"
+      },
+      "HoldingOut": {
+        "properties": {
+          "average_cost": {
+            "title": "Average Cost",
+            "type": "string"
+          },
+          "cost_basis": {
+            "description": "Remaining basis, including buy fees",
+            "title": "Cost Basis",
+            "type": "string"
+          },
+          "dividends": {
+            "title": "Dividends",
+            "type": "string"
+          },
+          "market_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when unpriced; excluded from totals",
+            "title": "Market Value"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest unadjusted close on or before as_of",
+            "title": "Price"
+          },
+          "price_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Date"
+          },
+          "price_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceSourceRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_stale": {
+            "description": "The price is more than 7 days older than as_of",
+            "title": "Price Stale",
+            "type": "boolean"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "realized_pnl": {
+            "title": "Realized Pnl",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "unrealized_pnl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unrealized Pnl"
+          },
+          "unrealized_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unrealized Return"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of priced market value plus cash",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "symbol",
+          "name",
+          "quantity",
+          "cost_basis",
+          "average_cost",
+          "price",
+          "price_date",
+          "price_source",
+          "price_stale",
+          "market_value",
+          "unrealized_pnl",
+          "unrealized_return",
+          "weight",
+          "realized_pnl",
+          "dividends"
+        ],
+        "title": "HoldingOut",
+        "type": "object"
+      },
+      "Holdings": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "base_currency": {
+            "title": "Base Currency",
+            "type": "string"
+          },
+          "closed_positions": {
+            "items": {
+              "$ref": "#/components/schemas/ClosedPositionOut"
+            },
+            "title": "Closed Positions",
+            "type": "array"
+          },
+          "cost_basis_method": {
+            "enum": [
+              "fifo",
+              "average_cost"
+            ],
+            "title": "Cost Basis Method",
+            "type": "string"
+          },
+          "holdings": {
+            "items": {
+              "$ref": "#/components/schemas/HoldingOut"
+            },
+            "title": "Holdings",
+            "type": "array"
+          },
+          "portfolio_id": {
+            "title": "Portfolio Id",
+            "type": "integer"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/HoldingsTotals"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "portfolio_id",
+          "as_of",
+          "base_currency",
+          "cost_basis_method",
+          "holdings",
+          "closed_positions",
+          "totals",
+          "warnings"
+        ],
+        "title": "Holdings",
+        "type": "object"
+      },
+      "HoldingsTotals": {
+        "properties": {
+          "cash": {
+            "title": "Cash",
+            "type": "string"
+          },
+          "cost_basis": {
+            "description": "Of priced positions",
+            "title": "Cost Basis",
+            "type": "string"
+          },
+          "deposits": {
+            "title": "Deposits",
+            "type": "string"
+          },
+          "dividends": {
+            "title": "Dividends",
+            "type": "string"
+          },
+          "fees": {
+            "description": "Buy, sell and stand-alone fees",
+            "title": "Fees",
+            "type": "string"
+          },
+          "market_value": {
+            "description": "Priced positions only",
+            "title": "Market Value",
+            "type": "string"
+          },
+          "realized_pnl": {
+            "title": "Realized Pnl",
+            "type": "string"
+          },
+          "total_value": {
+            "description": "Cash plus priced positions",
+            "title": "Total Value",
+            "type": "string"
+          },
+          "unpriced_positions": {
+            "title": "Unpriced Positions",
+            "type": "integer"
+          },
+          "unrealized_pnl": {
+            "title": "Unrealized Pnl",
+            "type": "string"
+          },
+          "withdrawals": {
+            "title": "Withdrawals",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cash",
+          "market_value",
+          "total_value",
+          "cost_basis",
+          "unrealized_pnl",
+          "realized_pnl",
+          "dividends",
+          "fees",
+          "deposits",
+          "withdrawals",
+          "unpriced_positions"
+        ],
+        "title": "HoldingsTotals",
         "type": "object"
       },
       "IdentifierOut": {
@@ -1957,7 +2354,9 @@
                   "metadata_refresh",
                   "facts_refresh",
                   "reprocess",
-                  "ticker_map_refresh"
+                  "ticker_map_refresh",
+                  "price_import",
+                  "price_refresh"
                 ],
                 "type": "string"
               },
@@ -2131,7 +2530,9 @@
                   "metadata_refresh",
                   "facts_refresh",
                   "reprocess",
-                  "ticker_map_refresh"
+                  "ticker_map_refresh",
+                  "price_import",
+                  "price_refresh"
                 ],
                 "type": "string"
               },
@@ -3202,6 +3603,248 @@
         "title": "OpenValidationIssues",
         "type": "object"
       },
+      "Performance": {
+        "properties": {
+          "benchmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenchmarkOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "benchmark_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Reason"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "end_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Value"
+          },
+          "methodology": {
+            "description": "Daily valuation, chain-linked; flows at the start of the day (docs/FINANCIAL_METHODOLOGY.md \u00a74)",
+            "title": "Methodology",
+            "type": "string"
+          },
+          "net_external_flows": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net External Flows"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PerformancePoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "portfolio_id": {
+            "title": "Portfolio Id",
+            "type": "integer"
+          },
+          "price_sources": {
+            "items": {
+              "$ref": "#/components/schemas/PriceSourceRef"
+            },
+            "title": "Price Sources",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why performance is unavailable: no_transactions, missing_price, negative_cash, no_capital, negative_capital, ledger_error",
+            "title": "Reason"
+          },
+          "stale_price_days": {
+            "description": "Valuation days that used a price more than 7 days old",
+            "title": "Stale Price Days",
+            "type": "integer"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "twr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time-weighted return over the period",
+            "title": "Twr"
+          },
+          "twr_annualized": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for periods of a year or more",
+            "title": "Twr Annualized"
+          },
+          "xirr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Money-weighted annual return",
+            "title": "Xirr"
+          },
+          "xirr_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xirr Note"
+          }
+        },
+        "required": [
+          "portfolio_id",
+          "status",
+          "reason",
+          "detail",
+          "start",
+          "end",
+          "twr",
+          "twr_annualized",
+          "xirr",
+          "xirr_note",
+          "end_value",
+          "net_external_flows",
+          "benchmark",
+          "benchmark_reason",
+          "stale_price_days",
+          "points",
+          "price_sources",
+          "methodology"
+        ],
+        "title": "Performance",
+        "type": "object"
+      },
+      "PerformancePoint": {
+        "properties": {
+          "benchmark_cumulative_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Cumulative Return"
+          },
+          "cumulative_return": {
+            "description": "Time-weighted, since the start",
+            "title": "Cumulative Return",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "net_flow": {
+            "description": "Deposits minus withdrawals that day",
+            "title": "Net Flow",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "value",
+          "net_flow",
+          "cumulative_return",
+          "benchmark_cumulative_return"
+        ],
+        "title": "PerformancePoint",
+        "type": "object"
+      },
       "PeriodOut": {
         "properties": {
           "fiscal_period": {
@@ -3247,6 +3890,739 @@
         "title": "PeriodOut",
         "type": "object"
       },
+      "PortfolioIn": {
+        "properties": {
+          "benchmark_symbol": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. SPY; its prices are imported separately",
+            "title": "Benchmark Symbol"
+          },
+          "cost_basis_method": {
+            "default": "fifo",
+            "enum": [
+              "fifo",
+              "average_cost"
+            ],
+            "title": "Cost Basis Method",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PortfolioIn",
+        "type": "object"
+      },
+      "PortfolioList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "owner_note": {
+            "description": "FinSight has no accounts yet: portfolios belong to the one local owner.",
+            "title": "Owner Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "owner_note"
+        ],
+        "title": "PortfolioList",
+        "type": "object"
+      },
+      "PortfolioOut": {
+        "properties": {
+          "base_currency": {
+            "title": "Base Currency",
+            "type": "string"
+          },
+          "benchmark_symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark Symbol"
+          },
+          "cost_basis_method": {
+            "enum": [
+              "fifo",
+              "average_cost"
+            ],
+            "title": "Cost Basis Method",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "first_trade_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Trade Date"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "transaction_count": {
+            "description": "Transactions that are not voided",
+            "title": "Transaction Count",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "base_currency",
+          "cost_basis_method",
+          "benchmark_symbol",
+          "is_demo",
+          "transaction_count",
+          "first_trade_date",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PortfolioOut",
+        "type": "object"
+      },
+      "PortfolioPatch": {
+        "properties": {
+          "benchmark_symbol": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Send null to remove the benchmark",
+            "title": "Benchmark Symbol"
+          },
+          "cost_basis_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fifo",
+                  "average_cost"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Basis Method"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "PortfolioPatch",
+        "type": "object"
+      },
+      "PortfolioWarning": {
+        "properties": {
+          "code": {
+            "enum": [
+              "unpriced_position",
+              "stale_price",
+              "user_provided_prices",
+              "negative_cash",
+              "currency_mismatch",
+              "price_warnings"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PortfolioWarning",
+        "type": "object"
+      },
+      "PriceCounts": {
+        "properties": {
+          "first_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "prices": {
+            "title": "Prices",
+            "type": "integer"
+          },
+          "securities": {
+            "description": "Securities with at least one price from this source",
+            "title": "Securities",
+            "type": "integer"
+          },
+          "warning_rows": {
+            "description": "Stored rows flagged by a validation warning",
+            "title": "Warning Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "securities",
+          "prices",
+          "first_date",
+          "last_date",
+          "warning_rows"
+        ],
+        "title": "PriceCounts",
+        "type": "object"
+      },
+      "PriceCoverage": {
+        "properties": {
+          "first_date": {
+            "format": "date",
+            "title": "First Date",
+            "type": "string"
+          },
+          "last_date": {
+            "format": "date",
+            "title": "Last Date",
+            "type": "string"
+          },
+          "latest_close": {
+            "title": "Latest Close",
+            "type": "string"
+          },
+          "prices": {
+            "title": "Prices",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PriceSourceRef"
+          },
+          "warnings": {
+            "description": "Stored rows flagged by a validation warning",
+            "title": "Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "prices",
+          "first_date",
+          "last_date",
+          "latest_close",
+          "warnings"
+        ],
+        "title": "PriceCoverage",
+        "type": "object"
+      },
+      "PriceHistory": {
+        "properties": {
+          "available_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Available Sources",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PriceRow"
+            },
+            "title": "Prices",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PriceSourceRef"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "currency",
+          "source",
+          "available_sources",
+          "prices"
+        ],
+        "title": "PriceHistory",
+        "type": "object"
+      },
+      "PriceImportRequest": {
+        "properties": {
+          "csv": {
+            "description": "The file content. Header row required; date and close columns required; optional open, high, low, adj_close, volume, dividend, split_ratio.",
+            "maxLength": 5242880,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          },
+          "currency": {
+            "description": "ISO code of the prices in the file; never guessed",
+            "pattern": "^[A-Za-z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recorded on the run for traceability",
+            "title": "File Name"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "security_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stock",
+                  "etf",
+                  "fund",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security Type"
+          },
+          "symbol": {
+            "examples": [
+              "SPY"
+            ],
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "currency",
+          "csv"
+        ],
+        "title": "PriceImportRequest",
+        "type": "object"
+      },
+      "PriceImportResult": {
+        "properties": {
+          "error_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Summary"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "first_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "last_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Date"
+          },
+          "rows_excluded": {
+            "title": "Rows Excluded",
+            "type": "integer"
+          },
+          "rows_inserted": {
+            "title": "Rows Inserted",
+            "type": "integer"
+          },
+          "rows_received": {
+            "title": "Rows Received",
+            "type": "integer"
+          },
+          "rows_stored": {
+            "title": "Rows Stored",
+            "type": "integer"
+          },
+          "rows_unchanged": {
+            "title": "Rows Unchanged",
+            "type": "integer"
+          },
+          "rows_updated": {
+            "title": "Rows Updated",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "succeeded",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "validation_failures": {
+            "title": "Validation Failures",
+            "type": "integer"
+          },
+          "validation_warnings": {
+            "title": "Validation Warnings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "source",
+          "symbol",
+          "rows_received",
+          "rows_stored",
+          "rows_inserted",
+          "rows_updated",
+          "rows_unchanged",
+          "rows_excluded",
+          "first_date",
+          "last_date",
+          "validation_warnings",
+          "validation_failures",
+          "error_summary",
+          "findings"
+        ],
+        "title": "PriceImportResult",
+        "type": "object"
+      },
+      "PriceRow": {
+        "properties": {
+          "adj_close": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The source's own adjusted close",
+            "title": "Adj Close"
+          },
+          "close": {
+            "description": "Unadjusted close, as traded",
+            "title": "Close",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "validation_status": {
+            "enum": [
+              "valid",
+              "warning"
+            ],
+            "title": "Validation Status",
+            "type": "string"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          }
+        },
+        "required": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "adj_close",
+          "volume",
+          "validation_status"
+        ],
+        "title": "PriceRow",
+        "type": "object"
+      },
+      "PriceSourceRef": {
+        "properties": {
+          "adjustment_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustment Basis"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "user_provided": {
+            "description": "True for prices the owner supplied (CSV import). FinSight has not verified them against any market.",
+            "title": "User Provided",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "source_name",
+          "user_provided",
+          "attribution",
+          "adjustment_basis"
+        ],
+        "title": "PriceSourceRef",
+        "type": "object"
+      },
       "Problem": {
         "description": "RFC 9457 problem details. Served with media type application/problem+json.",
         "properties": {
@@ -3285,6 +4661,21 @@
               }
             ],
             "title": "Instance"
+          },
+          "problems": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Every problem found in a rejected price file, with lines",
+            "title": "Problems"
           },
           "request_id": {
             "anyOf": [
@@ -3543,6 +4934,104 @@
           "error_summary"
         ],
         "title": "RunError",
+        "type": "object"
+      },
+      "SecurityList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SecurityOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SecurityList",
+        "type": "object"
+      },
+      "SecurityOut": {
+        "properties": {
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/PriceCoverage"
+            },
+            "title": "Coverage",
+            "type": "array"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null until a price source states it",
+            "title": "Currency"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "security_type": {
+            "enum": [
+              "stock",
+              "etf",
+              "fund",
+              "other"
+            ],
+            "title": "Security Type",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "valuation_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one source used to value this security: the source with the most recent price (ties: the earlier-registered source). Sources are never blended.",
+            "title": "Valuation Source"
+          }
+        },
+        "required": [
+          "symbol",
+          "name",
+          "exchange",
+          "currency",
+          "security_type",
+          "coverage",
+          "valuation_source"
+        ],
+        "title": "SecurityOut",
         "type": "object"
       },
       "SourceDocumentRef": {
@@ -3891,6 +5380,301 @@
         "title": "StatementTable",
         "type": "object"
       },
+      "TransactionIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cash amount for dividend, deposit, withdrawal and fee. Always positive; the type gives the direction.",
+            "title": "Amount"
+          },
+          "fees": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Fees"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "split_ratio": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New shares per old share: 2 for a 2-for-1 split, 0.1 for 1-for-10",
+            "title": "Split Ratio"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "trade_date": {
+            "format": "date",
+            "title": "Trade Date",
+            "type": "string"
+          },
+          "txn_type": {
+            "enum": [
+              "buy",
+              "sell",
+              "dividend",
+              "deposit",
+              "withdrawal",
+              "fee",
+              "split"
+            ],
+            "title": "Txn Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "txn_type",
+          "trade_date"
+        ],
+        "title": "TransactionIn",
+        "type": "object"
+      },
+      "TransactionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TransactionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "TransactionList",
+        "type": "object"
+      },
+      "TransactionOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "cash_effect": {
+            "description": "Signed change in cash: buys negative, sells positive",
+            "title": "Cash Effect",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "fees": {
+            "title": "Fees",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "split_ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split Ratio"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "trade_date": {
+            "format": "date",
+            "title": "Trade Date",
+            "type": "string"
+          },
+          "txn_type": {
+            "enum": [
+              "buy",
+              "sell",
+              "dividend",
+              "deposit",
+              "withdrawal",
+              "fee",
+              "split"
+            ],
+            "title": "Txn Type",
+            "type": "string"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          }
+        },
+        "required": [
+          "id",
+          "txn_type",
+          "trade_date",
+          "symbol",
+          "quantity",
+          "price",
+          "fees",
+          "amount",
+          "split_ratio",
+          "currency",
+          "cash_effect",
+          "note",
+          "voided_at",
+          "void_reason",
+          "created_at"
+        ],
+        "title": "TransactionOut",
+        "type": "object"
+      },
       "UnmappedConcept": {
         "properties": {
           "concept": {
@@ -4050,6 +5834,21 @@
           "created_at"
         ],
         "title": "ValidationResultOut",
+        "type": "object"
+      },
+      "VoidRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "VoidRequest",
         "type": "object"
       }
     }
@@ -5582,6 +7381,882 @@
         ]
       }
     },
+    "/api/v1/portfolios": {
+      "get": {
+        "operationId": "list_portfolios_api_v1_portfolios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "All portfolios",
+        "tags": [
+          "portfolios"
+        ]
+      },
+      "post": {
+        "operationId": "create_portfolio_api_v1_portfolios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Create a portfolio",
+        "tags": [
+          "portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolio_id}": {
+      "delete": {
+        "operationId": "delete_portfolio_api_v1_portfolios__portfolio_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Delete a portfolio and its ledger",
+        "tags": [
+          "portfolios"
+        ]
+      },
+      "get": {
+        "operationId": "get_portfolio_api_v1_portfolios__portfolio_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Get Portfolio",
+        "tags": [
+          "portfolios"
+        ]
+      },
+      "patch": {
+        "operationId": "update_portfolio_api_v1_portfolios__portfolio_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Rename, or change the cost basis method or benchmark",
+        "tags": [
+          "portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolio_id}/holdings": {
+      "get": {
+        "operationId": "get_holdings_api_v1_portfolios__portfolio_id__holdings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Holdings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Positions, cash and P&L at the latest close on or before as_of (default today)",
+        "tags": [
+          "portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolio_id}/performance": {
+      "get": {
+        "operationId": "get_performance_api_v1_portfolios__portfolio_id__performance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Performance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Daily value, time-weighted return, XIRR and benchmark comparison",
+        "tags": [
+          "portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolio_id}/transactions": {
+      "get": {
+        "operationId": "list_transactions_api_v1_portfolios__portfolio_id__transactions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_voided",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Voided",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "The ledger in replay order (trade date, then entry order)",
+        "tags": [
+          "portfolios"
+        ]
+      },
+      "post": {
+        "operationId": "add_transaction_api_v1_portfolios__portfolio_id__transactions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Record a transaction (refused if the ledger would no longer replay)",
+        "tags": [
+          "portfolios"
+        ]
+      }
+    },
+    "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void": {
+      "post": {
+        "operationId": "void_transaction_api_v1_portfolios__portfolio_id__transactions__transaction_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "portfolio_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Portfolio Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Transaction Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Void a transaction. It stays in the ledger, marked void; re-enter a correction.",
+        "tags": [
+          "portfolios"
+        ]
+      }
+    },
+    "/api/v1/prices/imports": {
+      "post": {
+        "operationId": "import_prices_api_v1_prices_imports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Import a CSV of daily prices you supply (stored as user-provided, run-tracked)",
+        "tags": [
+          "market data"
+        ]
+      }
+    },
     "/api/v1/reference/sec-mappings": {
       "get": {
         "operationId": "get_sec_mappings_api_v1_reference_sec_mappings_get",
@@ -5600,6 +8275,187 @@
         "summary": "Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each",
         "tags": [
           "reference"
+        ]
+      }
+    },
+    "/api/v1/securities": {
+      "get": {
+        "operationId": "list_securities_api_v1_securities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Recorded securities with their stored price coverage per source",
+        "tags": [
+          "market data"
+        ]
+      }
+    },
+    "/api/v1/securities/{symbol}/prices": {
+      "get": {
+        "operationId": "get_prices_api_v1_securities__symbol__prices_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "examples": [
+                "SPY"
+              ],
+              "maxLength": 16,
+              "minLength": 1,
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: the valuation source",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9_]{2,64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the valuation source",
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio and price features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Stored daily prices for one security from one source",
+        "tags": [
+          "market data"
         ]
       }
     }

@@ -9,7 +9,7 @@ from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.core.errors import DatabaseNotConfiguredError
+from app.core.errors import DatabaseNotConfiguredError, LocalOnlyFeatureError
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -30,3 +30,15 @@ def get_db_session(request: Request) -> Iterator[Session]:
 
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 SessionDep = Annotated[Session, Depends(get_db_session)]
+
+
+def require_local_features(request: Request) -> None:
+    """Portfolio and raw-price endpoints have no authentication yet: refuse them unless the
+    API runs in a development or test environment."""
+    settings: Settings = request.app.state.settings
+    if not settings.local_features_enabled:
+        raise LocalOnlyFeatureError(
+            "Portfolios and stored prices are served only when FINSIGHT_ENV is development or "
+            "test, because FinSight has no login yet. This instance runs with "
+            f"FINSIGHT_ENV={settings.finsight_env}."
+        )

@@ -2,7 +2,7 @@
 
 **FinSight** is a financial analytics and investment-intelligence platform under development. It turns public company filings and market data into explainable financial analysis: statements, ratios, comparisons, portfolio performance, risk and forecasts. Every number can be traced to its source and formula.
 
-> **Status: Phase 3 built (company statements, ratios and comparisons) on the Phase 2 SEC pipeline; no live SEC run performed yet.** The pipeline ingests SEC EDGAR submissions and XBRL company facts, keeps the raw facts exactly as published, normalizes them with lineage, and validates them. The API and web app show what has been ingested, and compute statements, ratios and comparisons from it. Both phases have been tested **only against synthetic, clearly labelled SEC-format fixtures**: no live SEC request has been made, because a contact address for the SEC User-Agent has not been configured and the development environment blocks SEC hosts. A fresh install contains no company data until an operator runs the ingestion CLI ([SEC ingestion](docs/SEC_INGESTION.md)). This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
+> **Status: Phase 4 built (stored prices and local-only portfolios) on Phases 2–3 (SEC pipeline, company analytics); no live SEC or price-provider run performed yet.** Portfolios work today with prices you import from a CSV file; those are labelled user-provided. An optional Tiingo adapter stays off until you add your own key, and has only been tested against a fake. Portfolios have no login yet, so they are served only when the app runs locally in development mode. The pipeline ingests SEC EDGAR submissions and XBRL company facts, keeps the raw facts exactly as published, normalizes them with lineage, and validates them. The API and web app show what has been ingested, and compute statements, ratios and comparisons from it. Both phases have been tested **only against synthetic, clearly labelled SEC-format fixtures**: no live SEC request has been made, because a contact address for the SEC User-Agent has not been configured and the development environment blocks SEC hosts. A fresh install contains no company data until an operator runs the ingestion CLI ([SEC ingestion](docs/SEC_INGESTION.md)). This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
 
 ## Why
 
@@ -31,7 +31,8 @@ Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/doc
 * **SEC pipeline (Phase 2):** a fair-access EDGAR client (User-Agent required, ≤5 requests/s, retries with backoff, SEC hosts only); a company registry keyed on CIK with ticker and name history; raw source documents and facts stored unaltered with SHA-256 hashes; normalization of 27 metrics (53 concept mappings) through a versioned concept-mapping registry; fiscal period classification, derived quarters, and an amendment policy; validation statuses (`valid`, `warning`, `invalid`; unmapped and unavailable concepts reported, never dropped); idempotent, incremental runs. The CLI is `python -m app.cli sec …`.
 * **Company data in the API and web app:** company directory and profile, filings, normalized facts with a source view that traces each value to the raw SEC facts and filings, data-quality reports, and source and pipeline monitoring built from real run records only.
 * **Company analytics (Phase 3):** annual, quarterly and trailing-twelve-months statements; seventeen ratios (profitability, liquidity, leverage, efficiency, growth, cash flow) calculated with exact decimals, each with its formula, a reason when it cannot be calculated, and the inputs and SEC facts behind it; a "How is this calculated?" popover and trend charts; comparisons of two to six companies with fiscal-period alignment warnings. The Overview lists only ingested companies.
-* **Quality gates:** typed API client generated from the OpenAPI document, with CI failing on contract drift; pytest against a real PostgreSQL; Vitest; Playwright against the full Docker stack, including a database-outage check, and a seeded flow (search → company → statements → popover → comparison) over the synthetic fixtures.
+* **Market data and portfolios (Phase 4, local only):** daily prices from a CSV file you supply or from Tiingo with your own key, validated and stored per source. Portfolios are built from a transaction ledger (deposits, buys, sells, dividends, fees, splits, with void instead of edit). They support FIFO or average cost, realized and unrealized gains, and unpriced and stale-price warnings. Returns are time-weighted and money-weighted (XIRR), compared with a benchmark ETF, and shown as a chart and a table. Every figure says which price source it used.
+* **Quality gates:** typed API client generated from the OpenAPI document, with CI failing on contract drift; pytest against a real PostgreSQL; Vitest; Playwright against the full Docker stack, including a database-outage check, and seeded flows over synthetic fixtures and prices (search → company → statements → popover → comparison; prices → portfolio → ledger → returns).
 
 ## Modules
 
@@ -40,7 +41,7 @@ Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/doc
 | Foundation: API, database, web shell, CI | 1 | Done |
 | SEC financial data pipeline and data-quality monitoring | 2 | Built; verified offline with synthetic fixtures; live SEC verification pending |
 | Company analysis: statements, ratios, trends, comparisons | 3 | Built; verified with synthetic fixtures; check against real filings pending |
-| Portfolios: transaction ledger, cost basis, TWR/XIRR, benchmarks | 4 | Planned |
+| Portfolios: transaction ledger, cost basis, TWR/XIRR, benchmarks; CSV and Tiingo prices | 4 | Built, local only (no login yet); verified with synthetic prices; live Tiingo pending |
 | Risk analytics: volatility, drawdown, beta, correlation, Sharpe, concentration | 5 | Planned |
 | Forecasting and scenario analysis | 6 | Planned |
 | Reports and exports: CSV, Excel, PDF | 7 | Planned |
@@ -49,7 +50,7 @@ Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/doc
 
 In use: Python 3.12 · FastAPI · Pydantic · SQLAlchemy 2 · Alembic · PostgreSQL 16 · uv · Ruff · mypy | Next.js · React · TypeScript · Tailwind CSS · TanStack Query · openapi-typescript | pytest · Vitest · Testing Library · Playwright · GitHub Actions · Docker Compose
 
-Added in later phases: scikit-learn (Phase 6). Phase 3 computes ratios with exact decimals and draws its trend chart as plain SVG, so neither pandas nor Recharts was needed ([ARCHITECTURE.md §12.3](docs/ARCHITECTURE.md#123-deviations-from-the-phase-0-plan)).
+Added in later phases: scikit-learn (Phase 6). Phases 3–4 compute with exact decimals and draw charts as plain SVG, so neither pandas nor Recharts was needed ([ARCHITECTURE.md §12.3](docs/ARCHITECTURE.md#123-deviations-from-the-phase-0-plan)).
 
 ## Documentation
 
@@ -57,9 +58,10 @@ Added in later phases: scikit-learn (Phase 6). Phase 3 computes ratios with exac
 |---|---|
 | [Project audit](docs/PROJECT_AUDIT.md) | What the original repository contained, what was verified by running it, and its defects |
 | [Architecture](docs/ARCHITECTURE.md) | System design, layer rules, technology decisions, security baseline, coding conventions |
-| [Data dictionary](docs/DATA_DICTIONARY.md) | Implemented provenance and SEC pipeline tables, and the proposed schema for later phases |
+| [Data dictionary](docs/DATA_DICTIONARY.md) | Implemented provenance, SEC, market-data and portfolio tables, and the proposed schema for later phases |
 | [SEC ingestion](docs/SEC_INGESTION.md) | Configuring and running the SEC pipeline, what a run does, normalization and validation rules, live verification checklist |
-| [Data sources](docs/DATA_SOURCES.md) | SEC EDGAR (chosen), market-data evaluation for later, licensing, integrity checks |
+| [Data sources](docs/DATA_SOURCES.md) | SEC EDGAR, price sources, licensing, integrity checks |
+| [Market data](docs/MARKET_DATA.md) | CSV price import, the Tiingo adapter and its setup, price checks, runs and exit codes |
 | [Financial methodology](docs/FINANCIAL_METHODOLOGY.md) | Formulas and edge-case rules for every metric, portfolio, risk and forecast calculation |
 | [API contracts](docs/API_CONTRACTS.md) | v1 conventions, implemented endpoints and planned ones |
 | [Roadmap](docs/ROADMAP.md) | Phases, exit criteria, open decisions |

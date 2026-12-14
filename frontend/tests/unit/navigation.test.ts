@@ -27,6 +27,7 @@ describe("navigation", () => {
       "overview",
       "companies",
       "comparisons",
+      "portfolios",
       "data-sources",
       "settings",
     ]);

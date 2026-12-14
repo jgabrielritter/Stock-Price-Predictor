@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -17,6 +17,7 @@ from app.models import (
     Company,
     DataSource,
     IngestionRun,
+    MarketPrice,
     NormalizedFact,
     SecFiling,
     SecRawFact,
@@ -30,6 +31,7 @@ from app.schemas.data_sources import (
     DataSourceStatus,
     LastRun,
     OpenValidationIssues,
+    PriceCounts,
     RecordCounts,
     RunError,
     SourceFreshness,
@@ -149,11 +151,33 @@ def _sec_details(
     )
 
 
+def _price_counts(session: Session, source_id: int) -> PriceCounts:
+    securities, prices, first, last, warnings = session.execute(
+        select(
+            func.count(func.distinct(MarketPrice.security_id)),
+            func.count(),
+            func.min(MarketPrice.price_date),
+            func.max(MarketPrice.price_date),
+            func.sum(case((MarketPrice.validation_status == "warning", 1), else_=0)),
+        ).where(MarketPrice.data_source_id == source_id)
+    ).one()
+    return PriceCounts(
+        securities=securities,
+        prices=prices,
+        first_date=first,
+        last_date=last,
+        warning_rows=int(warnings or 0),
+    )
+
+
 def _status(session: Session, source: DataSource, settings: Settings) -> DataSourceStatus:
     required = {str(name) for name in source.configuration.get("required_settings", [])}
+    issues = {i.setting: i for i in settings.configuration_issues()}
+    for issue in settings.market_data_issues():
+        issues.setdefault(issue.setting, issue)
     messages = [
         f"{issue.setting}: {issue.message}"
-        for issue in settings.configuration_issues()
+        for issue in issues.values()
         if issue.setting in required
     ]
     if source.code not in IMPLEMENTED_INGESTION:
@@ -186,11 +210,15 @@ def _status(session: Session, source: DataSource, settings: Settings) -> DataSou
     ).all()
     health, reason = _health(last_completed)
 
-    counts = issues = freshness = None
+    counts = open_issues = freshness = None
     last_retrieval = None
     has_data = False
+    price_counts = None
     if source.code == "sec_edgar":
-        counts, issues, freshness, last_retrieval, has_data = _sec_details(session, settings)
+        counts, open_issues, freshness, last_retrieval, has_data = _sec_details(session, settings)
+    elif source.source_type == "market_prices":
+        price_counts = _price_counts(session, source.id)
+        has_data = price_counts.prices > 0
     return DataSourceStatus(
         ingestion=ingestion,
         configuration="incomplete" if messages else "complete",
@@ -212,8 +240,9 @@ def _status(session: Session, source: DataSource, settings: Settings) -> DataSou
         last_attempted_retrieval_at=last_attempt.started_at if last_attempt else None,
         last_successful_retrieval_at=last_retrieval,
         record_counts=counts,
-        open_validation_issues=issues,
+        open_validation_issues=open_issues,
         freshness=freshness,
+        price_counts=price_counts,
         recent_errors=[
             RunError(
                 run_id=run.id,
