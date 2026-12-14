@@ -9,7 +9,13 @@ from app.schemas.common import PageMeta
 
 RunStatus = Literal["running", "succeeded", "partial", "failed"]
 RunType = Literal[
-    "company_ingest", "metadata_refresh", "facts_refresh", "reprocess", "ticker_map_refresh"
+    "company_ingest",
+    "metadata_refresh",
+    "facts_refresh",
+    "reprocess",
+    "ticker_map_refresh",
+    "price_import",
+    "price_refresh",
 ]
 ValidationStatus = Literal["passed", "warning", "failed"]
 

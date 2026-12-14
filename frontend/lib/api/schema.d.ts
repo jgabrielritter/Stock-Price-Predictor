@@ -276,6 +276,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portfolios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All portfolios */
+        get: operations["list_portfolios_api_v1_portfolios_get"];
+        put?: never;
+        /** Create a portfolio */
+        post: operations["create_portfolio_api_v1_portfolios_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolios/{portfolio_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Portfolio */
+        get: operations["get_portfolio_api_v1_portfolios__portfolio_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a portfolio and its ledger */
+        delete: operations["delete_portfolio_api_v1_portfolios__portfolio_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename, or change the cost basis method or benchmark */
+        patch: operations["update_portfolio_api_v1_portfolios__portfolio_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/portfolios/{portfolio_id}/holdings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Positions, cash and P&L at the latest close on or before as_of (default today) */
+        get: operations["get_holdings_api_v1_portfolios__portfolio_id__holdings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolios/{portfolio_id}/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily value, time-weighted return, XIRR and benchmark comparison */
+        get: operations["get_performance_api_v1_portfolios__portfolio_id__performance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolios/{portfolio_id}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ledger in replay order (trade date, then entry order) */
+        get: operations["list_transactions_api_v1_portfolios__portfolio_id__transactions_get"];
+        put?: never;
+        /** Record a transaction (refused if the ledger would no longer replay) */
+        post: operations["add_transaction_api_v1_portfolios__portfolio_id__transactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a transaction. It stays in the ledger, marked void; re-enter a correction. */
+        post: operations["void_transaction_api_v1_portfolios__portfolio_id__transactions__transaction_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prices/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a CSV of daily prices you supply (stored as user-provided, run-tracked) */
+        post: operations["import_prices_api_v1_prices_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reference/sec-mappings": {
         parameters: {
             query?: never;
@@ -285,6 +408,40 @@ export interface paths {
         };
         /** Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each */
         get: operations["get_sec_mappings_api_v1_reference_sec_mappings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/securities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recorded securities with their stored price coverage per source */
+        get: operations["list_securities_api_v1_securities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/securities/{symbol}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stored daily prices for one security from one source */
+        get: operations["get_prices_api_v1_securities__symbol__prices_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -337,6 +494,30 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** BenchmarkOut */
+        BenchmarkOut: {
+            /** Basis */
+            basis: ("adjusted_close" | "close") | null;
+            /**
+             * Note
+             * @description An ETF's adjusted close is a total-return proxy for its index; the fund's fees make it trail the index slightly.
+             */
+            note: string;
+            source: components["schemas"]["PriceSourceRef"] | null;
+            /** Symbol */
+            symbol: string;
+            /** Total Return */
+            total_return: string | null;
+        };
+        /** ClosedPositionOut */
+        ClosedPositionOut: {
+            /** Dividends */
+            dividends: string;
+            /** Realized Pnl */
+            realized_pnl: string;
+            /** Symbol */
+            symbol: string;
         };
         /** CompanyMetrics */
         CompanyMetrics: {
@@ -701,6 +882,8 @@ export interface components {
             /** Last Successful Run At */
             last_successful_run_at: string | null;
             open_validation_issues: components["schemas"]["OpenValidationIssues"] | null;
+            /** @description Stored prices; null for sources that are not price sources */
+            price_counts?: components["schemas"]["PriceCounts"] | null;
             /** Recent Errors */
             recent_errors: components["schemas"]["RunError"][];
             /** @description Stored records; null for sources without stored data tables */
@@ -849,6 +1032,20 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** FindingOut */
+        FindingOut: {
+            /** Affected Records */
+            affected_records: number;
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "warning" | "failed";
+            /** Validation Type */
+            validation_type: string;
+        };
         /** Freshness */
         Freshness: {
             /**
@@ -870,6 +1067,114 @@ export interface components {
             latest_period_end: string | null;
             /** Metadata Retrieved At */
             metadata_retrieved_at: string | null;
+        };
+        /** HoldingOut */
+        HoldingOut: {
+            /** Average Cost */
+            average_cost: string;
+            /**
+             * Cost Basis
+             * @description Remaining basis, including buy fees
+             */
+            cost_basis: string;
+            /** Dividends */
+            dividends: string;
+            /**
+             * Market Value
+             * @description null when unpriced; excluded from totals
+             */
+            market_value: string | null;
+            /** Name */
+            name: string | null;
+            /**
+             * Price
+             * @description Latest unadjusted close on or before as_of
+             */
+            price: string | null;
+            /** Price Date */
+            price_date: string | null;
+            price_source: components["schemas"]["PriceSourceRef"] | null;
+            /**
+             * Price Stale
+             * @description The price is more than 7 days older than as_of
+             */
+            price_stale: boolean;
+            /** Quantity */
+            quantity: string;
+            /** Realized Pnl */
+            realized_pnl: string;
+            /** Symbol */
+            symbol: string;
+            /** Unrealized Pnl */
+            unrealized_pnl: string | null;
+            /** Unrealized Return */
+            unrealized_return: string | null;
+            /**
+             * Weight
+             * @description Share of priced market value plus cash
+             */
+            weight: string | null;
+        };
+        /** Holdings */
+        Holdings: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Base Currency */
+            base_currency: string;
+            /** Closed Positions */
+            closed_positions: components["schemas"]["ClosedPositionOut"][];
+            /**
+             * Cost Basis Method
+             * @enum {string}
+             */
+            cost_basis_method: "fifo" | "average_cost";
+            /** Holdings */
+            holdings: components["schemas"]["HoldingOut"][];
+            /** Portfolio Id */
+            portfolio_id: number;
+            totals: components["schemas"]["HoldingsTotals"];
+            /** Warnings */
+            warnings: components["schemas"]["PortfolioWarning"][];
+        };
+        /** HoldingsTotals */
+        HoldingsTotals: {
+            /** Cash */
+            cash: string;
+            /**
+             * Cost Basis
+             * @description Of priced positions
+             */
+            cost_basis: string;
+            /** Deposits */
+            deposits: string;
+            /** Dividends */
+            dividends: string;
+            /**
+             * Fees
+             * @description Buy, sell and stand-alone fees
+             */
+            fees: string;
+            /**
+             * Market Value
+             * @description Priced positions only
+             */
+            market_value: string;
+            /** Realized Pnl */
+            realized_pnl: string;
+            /**
+             * Total Value
+             * @description Cash plus priced positions
+             */
+            total_value: string;
+            /** Unpriced Positions */
+            unpriced_positions: number;
+            /** Unrealized Pnl */
+            unrealized_pnl: string;
+            /** Withdrawals */
+            withdrawals: string;
         };
         /** IdentifierOut */
         IdentifierOut: {
@@ -952,7 +1257,7 @@ export interface components {
              */
             records_skipped: number;
             /** Run Type */
-            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh") | null;
+            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh" | "price_import" | "price_refresh") | null;
             /**
              * Started At
              * Format: date-time
@@ -1021,7 +1326,7 @@ export interface components {
              */
             records_skipped: number;
             /** Run Type */
-            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh") | null;
+            run_type: ("company_ingest" | "metadata_refresh" | "facts_refresh" | "reprocess" | "ticker_map_refresh" | "price_import" | "price_refresh") | null;
             /**
              * Started At
              * Format: date-time
@@ -1415,6 +1720,87 @@ export interface components {
             /** Warning */
             warning: number;
         };
+        /** Performance */
+        Performance: {
+            benchmark: components["schemas"]["BenchmarkOut"] | null;
+            /** Benchmark Reason */
+            benchmark_reason: string | null;
+            /** Detail */
+            detail: string | null;
+            /** End */
+            end: string | null;
+            /** End Value */
+            end_value: string | null;
+            /**
+             * Methodology
+             * @description Daily valuation, chain-linked; flows at the start of the day (docs/FINANCIAL_METHODOLOGY.md §4)
+             */
+            methodology: string;
+            /** Net External Flows */
+            net_external_flows: string | null;
+            /** Points */
+            points: components["schemas"]["PerformancePoint"][];
+            /** Portfolio Id */
+            portfolio_id: number;
+            /** Price Sources */
+            price_sources: components["schemas"]["PriceSourceRef"][];
+            /**
+             * Reason
+             * @description Why performance is unavailable: no_transactions, missing_price, negative_cash, no_capital, negative_capital, ledger_error
+             */
+            reason: string | null;
+            /**
+             * Stale Price Days
+             * @description Valuation days that used a price more than 7 days old
+             */
+            stale_price_days: number;
+            /** Start */
+            start: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /**
+             * Twr
+             * @description Time-weighted return over the period
+             */
+            twr: string | null;
+            /**
+             * Twr Annualized
+             * @description Only for periods of a year or more
+             */
+            twr_annualized: string | null;
+            /**
+             * Xirr
+             * @description Money-weighted annual return
+             */
+            xirr: string | null;
+            /** Xirr Note */
+            xirr_note: string | null;
+        };
+        /** PerformancePoint */
+        PerformancePoint: {
+            /** Benchmark Cumulative Return */
+            benchmark_cumulative_return: string | null;
+            /**
+             * Cumulative Return
+             * @description Time-weighted, since the start
+             */
+            cumulative_return: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Net Flow
+             * @description Deposits minus withdrawals that day
+             */
+            net_flow: string;
+            /** Value */
+            value: string;
+        };
         /** PeriodOut */
         PeriodOut: {
             /**
@@ -1435,6 +1821,265 @@ export interface components {
              */
             period_end: string | null;
         };
+        /** PortfolioIn */
+        PortfolioIn: {
+            /**
+             * Benchmark Symbol
+             * @description e.g. SPY; its prices are imported separately
+             */
+            benchmark_symbol?: string | null;
+            /**
+             * Cost Basis Method
+             * @default fifo
+             * @enum {string}
+             */
+            cost_basis_method: "fifo" | "average_cost";
+            /** Description */
+            description?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** PortfolioList */
+        PortfolioList: {
+            /** Items */
+            items: components["schemas"]["PortfolioOut"][];
+            /**
+             * Owner Note
+             * @description FinSight has no accounts yet: portfolios belong to the one local owner.
+             */
+            owner_note: string;
+        };
+        /** PortfolioOut */
+        PortfolioOut: {
+            /** Base Currency */
+            base_currency: string;
+            /** Benchmark Symbol */
+            benchmark_symbol: string | null;
+            /**
+             * Cost Basis Method
+             * @enum {string}
+             */
+            cost_basis_method: "fifo" | "average_cost";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            /** First Trade Date */
+            first_trade_date: string | null;
+            /** Id */
+            id: number;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Transaction Count
+             * @description Transactions that are not voided
+             */
+            transaction_count: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PortfolioPatch */
+        PortfolioPatch: {
+            /**
+             * Benchmark Symbol
+             * @description Send null to remove the benchmark
+             */
+            benchmark_symbol?: string | null;
+            /** Cost Basis Method */
+            cost_basis_method?: ("fifo" | "average_cost") | null;
+            /** Description */
+            description?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** PortfolioWarning */
+        PortfolioWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "unpriced_position" | "stale_price" | "user_provided_prices" | "negative_cash" | "currency_mismatch" | "price_warnings";
+            /** Message */
+            message: string;
+            /** Symbol */
+            symbol?: string | null;
+        };
+        /** PriceCounts */
+        PriceCounts: {
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
+            /** Prices */
+            prices: number;
+            /**
+             * Securities
+             * @description Securities with at least one price from this source
+             */
+            securities: number;
+            /**
+             * Warning Rows
+             * @description Stored rows flagged by a validation warning
+             */
+            warning_rows: number;
+        };
+        /** PriceCoverage */
+        PriceCoverage: {
+            /**
+             * First Date
+             * Format: date
+             */
+            first_date: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /** Latest Close */
+            latest_close: string;
+            /** Prices */
+            prices: number;
+            source: components["schemas"]["PriceSourceRef"];
+            /**
+             * Warnings
+             * @description Stored rows flagged by a validation warning
+             */
+            warnings: number;
+        };
+        /** PriceHistory */
+        PriceHistory: {
+            /** Available Sources */
+            available_sources: string[];
+            /** Currency */
+            currency: string;
+            /** Prices */
+            prices: components["schemas"]["PriceRow"][];
+            source: components["schemas"]["PriceSourceRef"];
+            /** Symbol */
+            symbol: string;
+        };
+        /** PriceImportRequest */
+        PriceImportRequest: {
+            /**
+             * Csv
+             * @description The file content. Header row required; date and close columns required; optional open, high, low, adj_close, volume, dividend, split_ratio.
+             */
+            csv: string;
+            /**
+             * Currency
+             * @description ISO code of the prices in the file; never guessed
+             */
+            currency: string;
+            /** Exchange */
+            exchange?: string | null;
+            /**
+             * File Name
+             * @description Recorded on the run for traceability
+             */
+            file_name?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Security Type */
+            security_type?: ("stock" | "etf" | "fund" | "other") | null;
+            /**
+             * Symbol
+             * @example SPY
+             */
+            symbol: string;
+        };
+        /** PriceImportResult */
+        PriceImportResult: {
+            /** Error Summary */
+            error_summary: string | null;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** First Date */
+            first_date: string | null;
+            /** Last Date */
+            last_date: string | null;
+            /** Rows Excluded */
+            rows_excluded: number;
+            /** Rows Inserted */
+            rows_inserted: number;
+            /** Rows Received */
+            rows_received: number;
+            /** Rows Stored */
+            rows_stored: number;
+            /** Rows Unchanged */
+            rows_unchanged: number;
+            /** Rows Updated */
+            rows_updated: number;
+            /** Run Id */
+            run_id: number;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "succeeded" | "partial" | "failed";
+            /** Symbol */
+            symbol: string;
+            /** Validation Failures */
+            validation_failures: number;
+            /** Validation Warnings */
+            validation_warnings: number;
+        };
+        /** PriceRow */
+        PriceRow: {
+            /**
+             * Adj Close
+             * @description The source's own adjusted close
+             */
+            adj_close: string | null;
+            /**
+             * Close
+             * @description Unadjusted close, as traded
+             */
+            close: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** High */
+            high: string | null;
+            /** Low */
+            low: string | null;
+            /** Open */
+            open: string | null;
+            /**
+             * Validation Status
+             * @enum {string}
+             */
+            validation_status: "valid" | "warning";
+            /** Volume */
+            volume: number | null;
+        };
+        /** PriceSourceRef */
+        PriceSourceRef: {
+            /** Adjustment Basis */
+            adjustment_basis: string | null;
+            /** Attribution */
+            attribution: string | null;
+            /** Code */
+            code: string;
+            /** Source Name */
+            source_name: string;
+            /**
+             * User Provided
+             * @description True for prices the owner supplied (CSV import). FinSight has not verified them against any market.
+             */
+            user_provided: boolean;
+        };
         /**
          * Problem
          * @description RFC 9457 problem details. Served with media type application/problem+json.
@@ -1446,6 +2091,11 @@ export interface components {
             errors?: components["schemas"]["ValidationIssue"][] | null;
             /** Instance */
             instance?: string | null;
+            /**
+             * Problems
+             * @description Every problem found in a rejected price file, with lines
+             */
+            problems?: string[] | null;
             /** Request Id */
             request_id?: string | null;
             /** Status */
@@ -1540,6 +2190,37 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "succeeded" | "partial" | "failed";
+        };
+        /** SecurityList */
+        SecurityList: {
+            /** Items */
+            items: components["schemas"]["SecurityOut"][];
+        };
+        /** SecurityOut */
+        SecurityOut: {
+            /** Coverage */
+            coverage: components["schemas"]["PriceCoverage"][];
+            /**
+             * Currency
+             * @description null until a price source states it
+             */
+            currency: string | null;
+            /** Exchange */
+            exchange: string | null;
+            /** Name */
+            name: string | null;
+            /**
+             * Security Type
+             * @enum {string}
+             */
+            security_type: "stock" | "etf" | "fund" | "other";
+            /** Symbol */
+            symbol: string;
+            /**
+             * Valuation Source
+             * @description The one source used to value this security: the source with the most recent price (ties: the earlier-registered source). Sources are never blended.
+             */
+            valuation_source: string | null;
         };
         /** SourceDocumentRef */
         SourceDocumentRef: {
@@ -1665,6 +2346,92 @@ export interface components {
              */
             view: "annual" | "quarterly" | "ttm";
         };
+        /** TransactionIn */
+        TransactionIn: {
+            /**
+             * Amount
+             * @description Cash amount for dividend, deposit, withdrawal and fee. Always positive; the type gives the direction.
+             */
+            amount?: number | string | null;
+            /**
+             * Fees
+             * @default 0
+             */
+            fees: number | string;
+            /** Note */
+            note?: string | null;
+            /** Price */
+            price?: number | string | null;
+            /** Quantity */
+            quantity?: number | string | null;
+            /**
+             * Split Ratio
+             * @description New shares per old share: 2 for a 2-for-1 split, 0.1 for 1-for-10
+             */
+            split_ratio?: number | string | null;
+            /** Symbol */
+            symbol?: string | null;
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /**
+             * Txn Type
+             * @enum {string}
+             */
+            txn_type: "buy" | "sell" | "dividend" | "deposit" | "withdrawal" | "fee" | "split";
+        };
+        /** TransactionList */
+        TransactionList: {
+            /** Items */
+            items: components["schemas"]["TransactionOut"][];
+        };
+        /** TransactionOut */
+        TransactionOut: {
+            /** Amount */
+            amount: string | null;
+            /**
+             * Cash Effect
+             * @description Signed change in cash: buys negative, sells positive
+             */
+            cash_effect: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Fees */
+            fees: string;
+            /** Id */
+            id: number;
+            /** Note */
+            note: string | null;
+            /** Price */
+            price: string | null;
+            /** Quantity */
+            quantity: string | null;
+            /** Split Ratio */
+            split_ratio: string | null;
+            /** Symbol */
+            symbol: string | null;
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /**
+             * Txn Type
+             * @enum {string}
+             */
+            txn_type: "buy" | "sell" | "dividend" | "deposit" | "withdrawal" | "fee" | "split";
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+        };
         /** UnmappedConcept */
         UnmappedConcept: {
             /** Concept */
@@ -1720,6 +2487,11 @@ export interface components {
             subject_type?: string | null;
             /** Validation Type */
             validation_type: string;
+        };
+        /** VoidRequest */
+        VoidRequest: {
+            /** Reason */
+            reason: string;
         };
     };
     responses: never;
@@ -2469,6 +3241,681 @@ export interface operations {
             };
         };
     };
+    list_portfolios_api_v1_portfolios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioList"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_portfolio_api_v1_portfolios_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_portfolio_api_v1_portfolios__portfolio_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_portfolio_api_v1_portfolios__portfolio_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    update_portfolio_api_v1_portfolios__portfolio_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_holdings_api_v1_portfolios__portfolio_id__holdings_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Holdings"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_performance_api_v1_portfolios__portfolio_id__performance_get: {
+        parameters: {
+            query?: {
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Performance"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list_transactions_api_v1_portfolios__portfolio_id__transactions_get: {
+        parameters: {
+            query?: {
+                include_voided?: boolean;
+            };
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionList"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_transaction_api_v1_portfolios__portfolio_id__transactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolio_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionOut"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    void_transaction_api_v1_portfolios__portfolio_id__transactions__transaction_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolio_id: number;
+                transaction_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionOut"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    import_prices_api_v1_prices_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceImportResult"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_sec_mappings_api_v1_reference_sec_mappings_get: {
         parameters: {
             query?: never;
@@ -2485,6 +3932,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MappingRegistry"];
+                };
+            };
+        };
+    };
+    list_securities_api_v1_securities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityList"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_prices_api_v1_securities__symbol__prices_get: {
+        parameters: {
+            query?: {
+                /** @description Default: the valuation source */
+                source?: string | null;
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceHistory"];
+                };
+            };
+            /** @description Portfolio and price features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

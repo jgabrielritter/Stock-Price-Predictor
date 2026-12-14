@@ -51,6 +51,14 @@ class SourceFreshness(BaseModel):
     max_age_days: int
 
 
+class PriceCounts(BaseModel):
+    securities: int = Field(description="Securities with at least one price from this source")
+    prices: int
+    first_date: date | None
+    last_date: date | None
+    warning_rows: int = Field(description="Stored rows flagged by a validation warning")
+
+
 class DataSourceStatus(BaseModel):
     ingestion: Literal["not_implemented", "disabled", "ready"] = Field(
         description=(
@@ -82,6 +90,9 @@ class DataSourceStatus(BaseModel):
     )
     open_validation_issues: OpenValidationIssues | None
     freshness: SourceFreshness | None
+    price_counts: PriceCounts | None = Field(
+        default=None, description="Stored prices; null for sources that are not price sources"
+    )
     recent_errors: list[RunError]
 
 

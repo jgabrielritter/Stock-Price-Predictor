@@ -21,6 +21,9 @@ class Problem(BaseModel):
     instance: str | None = None
     request_id: str | None = None
     errors: list[ValidationIssue] | None = None
+    problems: list[str] | None = Field(
+        default=None, description="Every problem found in a rejected price file, with lines"
+    )
 
 
 class PageMeta(BaseModel):
@@ -35,4 +38,14 @@ PROBLEM_RESPONSES: dict[int | str, dict[str, object]] = {
 }
 NOT_FOUND_RESPONSE: dict[int | str, dict[str, object]] = {
     404: {"model": Problem, "description": "Resource not found"}
+}
+LOCAL_ONLY_RESPONSE: dict[int | str, dict[str, object]] = {
+    403: {
+        "model": Problem,
+        "description": "Portfolio and price features are off outside a development or test "
+        "environment (no login exists yet)",
+    }
+}
+CONFLICT_RESPONSE: dict[int | str, dict[str, object]] = {
+    409: {"model": Problem, "description": "Conflicts with the current state"}
 }
