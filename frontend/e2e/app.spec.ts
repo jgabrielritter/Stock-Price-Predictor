@@ -42,10 +42,15 @@ test("every navigation destination opens with its title", async ({ page }) => {
 });
 
 test("unbuilt modules say so instead of showing data", async ({ page }) => {
-  for (const path of ["/forecasting", "/reports"]) {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
-  }
+  await page.goto("/reports");
+  await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
+});
+
+test("forecasting starts with no runs in a fresh local stack, and forecasts nothing by itself", async ({ page }) => {
+  await page.goto("/forecasting");
+  await expect(page.getByText("No forecasts yet")).toBeVisible();
+  await expect(page.getByText("No company data ingested")).toBeVisible();
+  await expect(page.getByRole("region", { name: /Run #/ })).toHaveCount(0);
 });
 
 test("risk analytics start empty in a fresh local stack, with no assumed rate", async ({ page }) => {

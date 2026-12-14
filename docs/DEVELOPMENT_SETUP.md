@@ -271,7 +271,7 @@ Then build and start the frontend against that API (`NEXT_PUBLIC_API_BASE_URL=ht
 E2E_SEEDED=1 npx playwright test --trace off
 ```
 
-`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`, `e2e/risk.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio and risk flows need the API in development or test mode (the default). The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
+`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`, `e2e/risk.seeded.spec.ts`, `e2e/forecasting.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio and risk flows need the API in development or test mode (the default). The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
 
 ## 4. API contract and generated types
 
@@ -299,21 +299,7 @@ No job uses secrets or contacts SEC EDGAR, Yahoo Finance or any other data provi
 
 ## 6. Legacy script
 
-The original Random Forest script is kept in `legacy/` until Phase 6. Its audit reproduction runs offline on synthetic prices:
-
-```bash
-uv venv .venv-legacy
-```
-
-```bash
-VIRTUAL_ENV=.venv-legacy uv pip install -r legacy/requirements.txt
-```
-
-```bash
-.venv-legacy/bin/python -I legacy/audit/reproduce_findings.py
-```
-
-Expected output is recorded in [PROJECT_AUDIT.md §4](PROJECT_AUDIT.md#4-verification-performed). The script itself (`legacy/stock_price_predictor.py`) needs Yahoo Finance access, and its MAE is not a valid evaluation ([PROJECT_AUDIT.md §5](PROJECT_AUDIT.md#5-defects-in-the-prediction-model)).
+The original Random Forest script and its audit reproduction were removed after Phase 6. Commit `1d02d43` is the last one that contains `legacy/`. [FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method) explains how to check it out in a separate worktree and rerun the audit and the comparison offline, on synthetic prices. The legacy dependencies stay in that worktree and never enter the backend's environment.
 
 ## 7. Known limitations
 

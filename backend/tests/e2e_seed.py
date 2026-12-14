@@ -2,7 +2,7 @@
 
     uv run python -m tests.e2e_seed postgresql+psycopg://user:pass@host:5432/finsight_e2e
 
-The database is migrated, every ingestion table is emptied, and the three synthetic companies
+The database is migrated, every ingestion table is emptied, and the four synthetic companies
 are ingested through the real pipeline, with the fixtures served by the in-memory test transport
 (tests/sec_helpers.py). Nothing contacts SEC, and nothing here is reachable from production
 code. The company names end in "(SYNTHETIC)" so the browser flow can never be mistaken for
@@ -19,13 +19,20 @@ cycles (``risk_closes``). A SYNTHETIC DTB3 risk-free series covering the same da
 through the real rate CSV pipeline, labelled user-provided like any owner-supplied file. None of
 it is market data, and nothing contacts a price or rate provider.
 
-No portfolio is created here: the browser flows build them through the UI.
+For forecasting, one more SYNTHETIC series of 421 weekdays from 2023-01-02, SYNTH-TREND, goes
+through the same pipeline. Its daily log returns alternate 60-day up and down regimes plus seeded
+noise (``trend_closes``), so the momentum model has something real to find; the fourth fixture
+company, Fixture Seasonal Retail Co. (SYNTHETIC), supplies 28 quarters of seasonal revenue.
+
+No portfolio or forecast run is created here: the browser flows build them through the UI.
 
 To protect real data, the database name must end in ``_e2e``; anything else is refused.
 """
 
 from __future__ import annotations
 
+import math
+import random
 import sys
 from datetime import date
 from decimal import Decimal
@@ -47,7 +54,7 @@ from tests.price_helpers import (
     weekdays,
 )
 from tests.rate_helpers import rate_csv
-from tests.sec_helpers import DEVICES, INDUSTRIAL, SHELL, make_pipeline
+from tests.sec_helpers import DEVICES, INDUSTRIAL, RETAIL, SHELL, make_pipeline
 
 # Five weekdays from Tuesday 2024-01-02 to Monday 2024-01-08. e2e/portfolios.spec.ts computes
 # its expected holdings and returns from these exact closes.
@@ -72,6 +79,11 @@ RISK_SERIES = {
 # way FRED marks a holiday.
 RISK_FREE_SERIES = "DTB3"
 
+# A SYNTHETIC trending series for return forecasts: 421 weekdays (420 daily returns).
+TREND_SYMBOL = "SYNTH-TREND"
+TREND_START = date(2023, 1, 2)
+TREND_RETURNS = 420
+
 
 def risk_closes(first: str, multiple: str, cycle: tuple[str, ...]) -> list[Decimal]:
     closes = [Decimal(first)]
@@ -80,6 +92,16 @@ def risk_closes(first: str, multiple: str, cycle: tuple[str, ...]) -> list[Decim
         own = Decimal(cycle[day % len(cycle)])
         change = Decimal(multiple) * market + own
         closes.append((closes[-1] * (1 + change)).quantize(Decimal("0.01")))
+    return closes
+
+
+def trend_closes() -> list[Decimal]:
+    closes = [Decimal("100.00")]
+    level = 100.0
+    for t in range(TREND_RETURNS):
+        regime = 0.004 if math.sin(2 * math.pi * t / 120) >= 0 else -0.004
+        level *= math.exp(regime + random.Random(t).gauss(0, 0.004))
+        closes.append(Decimal(f"{level:.2f}"))
     return closes
 
 
@@ -132,6 +154,12 @@ def seed_risk_data(engine: Engine) -> None:
         raise SystemExit(f"Seeding {RISK_FREE_SERIES} rates failed: {summary.status}")
 
 
+def seed_forecast_prices(engine: Engine) -> None:
+    pipeline = PricePipeline(sessionmaker(bind=engine))
+    days = weekdays(TREND_START, TREND_RETURNS + 1)
+    _import_prices(pipeline, TREND_SYMBOL, "stock", list(zip(days, trend_closes(), strict=True)))
+
+
 def seed(database_url: str) -> None:
     name = make_url(database_url).database or ""
     if not name.endswith("_e2e"):
@@ -144,14 +172,16 @@ def seed(database_url: str) -> None:
         reset_ingestion_tables(engine)
         pipeline = make_pipeline(engine)
         pipeline.refresh_ticker_map()
-        pipeline.ingest_companies([DEVICES, INDUSTRIAL, SHELL])
+        pipeline.ingest_companies([DEVICES, INDUSTRIAL, SHELL, RETAIL])
         seed_prices(engine)
         seed_risk_data(engine)
+        seed_forecast_prices(engine)
     finally:
         engine.dispose()
     print(
         f"Seeded '{name}' with the SYNTHETIC fixture companies {DEVICES}, {INDUSTRIAL}, {SHELL}, "
-        f"SYNTHETIC prices for {', '.join([*SYNTHETIC_PRICES, *RISK_SERIES])} and SYNTHETIC "
+        f"{RETAIL}, SYNTHETIC prices for "
+        f"{', '.join([*SYNTHETIC_PRICES, *RISK_SERIES, TREND_SYMBOL])} and SYNTHETIC "
         f"{RISK_FREE_SERIES} rates."
     )
 

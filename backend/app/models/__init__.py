@@ -1,6 +1,7 @@
 """ORM models. Import every model here so Alembic autogenerate sees the full metadata."""
 
 from app.models.data_source import DataSource
+from app.models.forecast import ForecastEvaluation, ForecastPoint, ForecastRun
 from app.models.ingestion import IngestionRun, ValidationResult
 from app.models.market import CorporateAction, MarketPrice, Security
 from app.models.portfolio import Portfolio, PortfolioTransaction
@@ -22,6 +23,9 @@ __all__ = [
     "CompanyIdentifier",
     "CorporateAction",
     "DataSource",
+    "ForecastEvaluation",
+    "ForecastPoint",
+    "ForecastRun",
     "IngestionRun",
     "MarketPrice",
     "NormalizedFact",

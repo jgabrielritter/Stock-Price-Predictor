@@ -361,26 +361,59 @@ Rules: [FINANCIAL_METHODOLOGY.md §4](FINANCIAL_METHODOLOGY.md#4-portfolio-accou
 
 ---
 
-## Forecasting — Phase 6
+## Forecasting — implemented (Phase 6)
 
-### `forecast_run`
+Migration `0005`. Rules: [FINANCIAL_METHODOLOGY.md §6](FINANCIAL_METHODOLOGY.md#6-forecasting); description: [FORECASTING.md](FORECASTING.md). Forecasts are estimates: values are `double precision`, never `numeric`, and nothing here is a reported figure. A run that cannot be computed is not stored. Sensitivity tables and forecast-versus-actual comparisons are computed on read.
+
+### `forecast_runs`
 | Column | Type | Notes |
 |---|---|---|
 | id | bigint PK | |
-| target | text | `revenue` · `net_income` · `log_return_21d` … |
-| company_id / security_id | FK null | Exactly one set |
-| model_name / model_version | text | `seasonal_naive`, `ets`, `ridge_lags`, … |
-| as_of | timestamptz | **Information cutoff:** only facts with `filing.acceptance_datetime ≤ as_of` (or prices dated ≤ `as_of`) are used |
-| horizon | integer | Periods ahead |
-| train_start / train_end | date | |
-| params | jsonb | Hyperparameters and scenario assumptions |
-| code_version | text | |
+| target | text | `revenue` · `net_income` · `log_return` |
+| cik | FK null → `companies.cik` | `ON DELETE CASCADE`. Set for `revenue` and `net_income` only |
+| security_id | FK null → `securities.id` | `ON DELETE CASCADE`. Set for `log_return` only (check `subject_matches_target`) |
+| model_name / model_version | text | `holt_winters` · `ridge_seasonal_lags` · `ridge_momentum`; version `1` |
+| frequency | text | `quarterly` · `daily` |
+| horizon | smallint | ≥ 1. Quarters (1–8) or trading days (5, 21, 63) |
+| unit | text | `USD` or `log_return` |
+| as_of | date | **Information cutoff:** only facts with `filed_date ≤ as_of`, or prices dated ≤ `as_of`, are used |
+| train_start / train_end | date | First and last period end (or price date) in the training series. Check: `train_start ≤ train_end ≤ as_of` |
+| observations | integer | Quarters, or daily returns |
+| params | jsonb | The model's fitted parameters (e.g. Holt-Winters `alpha`, `beta`, `gamma`, `phi`) |
+| assumptions | jsonb | `bull_growth_pp`, `bear_growth_pp` (null for returns), `interval_level` (0.8) |
+| verdict / verdict_detail | text | `beats_baselines` · `does_not_beat_baseline` · `not_enough_evaluation`, with the sentence shown to the user |
+| inputs | jsonb | The training `history` (label, period end, value); `vintages` (filing dates replayed); `restated_periods`; `fiscal_year_end`; or `price_basis`, `price_source`, `last_price_date` |
+| backtest | jsonb | Every backtest record: series, origin label, target label, step, forecast, actual |
+| limitations | jsonb | List of sentences shown with the run |
+| created_at | timestamptz | |
+| | | Indexes on `cik` and `security_id` |
 
-### `forecast_point`
-(`forecast_run_id`, `target_period_end`, `scenario` = `base`·`bull`·`bear`, `point`, `lower`, `upper`, `interval_level`).
+### `forecast_points`
+| Column | Type | Notes |
+|---|---|---|
+| run_id | FK → `forecast_runs.id` | `ON DELETE CASCADE` |
+| series | text | The model or a baseline (`seasonal_naive`, `seasonal_naive_drift`, `zero_return`, `historical_mean`) |
+| scenario | text | `base` · `bull` · `bear` (bull and bear: the model, fundamentals only) |
+| step | smallint | ≥ 1 |
+| role | text | `model` · `baseline` |
+| target_label | text | `FY2025 Q1`, or `21 trading days after 2024-08-12` |
+| target_period_end | date null | Expected quarter end (null for returns) |
+| point | double | |
+| lower / upper | double null | Empirical 80% interval; null with fewer than 8 backtest errors at the step, and for scenarios. Check: `lower ≤ upper` (the point can sit outside it when the model is biased) |
+| | | PK: (run_id, series, scenario, step) |
 
-### `forecast_evaluation`
-(`forecast_run_id`, `metric` = `mae`·`rmse`·`mape`·`bias`·`mase`, `value`, `baseline_model`, `baseline_value`, `n_folds`).
+### `forecast_evaluations`
+| Column | Type | Notes |
+|---|---|---|
+| run_id | FK → `forecast_runs.id` | `ON DELETE CASCADE` |
+| series | text | The model and each baseline, evaluated at the same origins |
+| role | text | `model` · `baseline` |
+| forecasts / origins | integer | Backtest forecasts and origins scored |
+| mae, rmse, bias, mase | double null | Bias is the mean of forecast − actual |
+| mape | double null | Null when not meaningful, with `mape_note` saying why |
+| | | PK: (run_id, series) |
+
+Deviations from the Phase 0 proposal: the subject is a `cik` (companies are keyed by CIK) or a `security_id`; `as_of` is a date compared with `filed_date` (the stored filing date; SEC acceptance times are not stored); the return target is `log_return` with the horizon in `horizon` rather than in the target name; evaluations hold one row per series instead of one per metric, so each baseline is a row of its own; `code_version` is replaced by `model_version`.
 
 ## Reports — Phase 7
 

@@ -1,0 +1,1571 @@
+{
+ "id": 1,
+ "target": "revenue",
+ "subject": {
+  "kind": "company",
+  "cik": "9990000004",
+  "symbol": null,
+  "name": "Fixture Seasonal Retail Co. (SYNTHETIC)"
+ },
+ "model": "holt_winters",
+ "horizon": 4,
+ "horizon_unit": "quarters",
+ "as_of": "2024-03-01",
+ "train_start": "2018-03-31",
+ "train_end": "2023-12-31",
+ "verdict": "does_not_beat_baseline",
+ "created_at": "2026-01-01T00:00:00Z",
+ "statement": "Estimate, not a reported figure, a guarantee or investment advice.",
+ "model_version": "1",
+ "model_description": "Additive Holt-Winters exponential smoothing (level, damped trend, seasonality); smoothing parameters from a fixed grid by the smallest in-sample one-step error.",
+ "unit": "USD",
+ "frequency": "quarterly",
+ "observations": 24,
+ "params": {
+  "alpha": 0.1,
+  "beta": 0.1,
+  "gamma": 0.3,
+  "phi": 1.0
+ },
+ "assumptions": {
+  "bull_growth_pp": 5.0,
+  "bear_growth_pp": -5.0,
+  "interval_level": 0.8
+ },
+ "inputs": {
+  "history": [
+   {
+    "label": "FY2018 Q1",
+    "period_end": "2018-03-31",
+    "value": 431290000.0
+   },
+   {
+    "label": "FY2018 Q2",
+    "period_end": "2018-06-30",
+    "value": 481161000.0
+   },
+   {
+    "label": "FY2018 Q3",
+    "period_end": "2018-09-30",
+    "value": 469221000.0
+   },
+   {
+    "label": "FY2018 Q4",
+    "period_end": "2018-12-31",
+    "value": 666557000.0
+   },
+   {
+    "label": "FY2019 Q1",
+    "period_end": "2019-03-31",
+    "value": 457299000.0
+   },
+   {
+    "label": "FY2019 Q2",
+    "period_end": "2019-06-30",
+    "value": 511710000.0
+   },
+   {
+    "label": "FY2019 Q3",
+    "period_end": "2019-09-30",
+    "value": 496024000.0
+   },
+   {
+    "label": "FY2019 Q4",
+    "period_end": "2019-12-31",
+    "value": 713142000.0
+   },
+   {
+    "label": "FY2020 Q1",
+    "period_end": "2020-03-31",
+    "value": 483907000.0
+   },
+   {
+    "label": "FY2020 Q2",
+    "period_end": "2020-06-30",
+    "value": 544196000.0
+   },
+   {
+    "label": "FY2020 Q3",
+    "period_end": "2020-09-30",
+    "value": 526990000.0
+   },
+   {
+    "label": "FY2020 Q4",
+    "period_end": "2020-12-31",
+    "value": 756149000.0
+   },
+   {
+    "label": "FY2021 Q1",
+    "period_end": "2021-03-31",
+    "value": 514116000.0
+   },
+   {
+    "label": "FY2021 Q2",
+    "period_end": "2021-06-30",
+    "value": 574132000.0
+   },
+   {
+    "label": "FY2021 Q3",
+    "period_end": "2021-09-30",
+    "value": 561009000.0
+   },
+   {
+    "label": "FY2021 Q4",
+    "period_end": "2021-12-31",
+    "value": 807749000.0
+   },
+   {
+    "label": "FY2022 Q1",
+    "period_end": "2022-03-31",
+    "value": 544027000.0
+   },
+   {
+    "label": "FY2022 Q2",
+    "period_end": "2022-06-30",
+    "value": 613645000.0
+   },
+   {
+    "label": "FY2022 Q3",
+    "period_end": "2022-09-30",
+    "value": 594245000.0
+   },
+   {
+    "label": "FY2022 Q4",
+    "period_end": "2022-12-31",
+    "value": 849248000.0
+   },
+   {
+    "label": "FY2023 Q1",
+    "period_end": "2023-03-31",
+    "value": 581464000.0
+   },
+   {
+    "label": "FY2023 Q2",
+    "period_end": "2023-06-30",
+    "value": 648054000.0
+   },
+   {
+    "label": "FY2023 Q3",
+    "period_end": "2023-09-30",
+    "value": 631973000.0
+   },
+   {
+    "label": "FY2023 Q4",
+    "period_end": "2023-12-31",
+    "value": 898657000.0
+   }
+  ],
+  "vintages": 24,
+  "restated_periods": [
+   "FY2021 Q4"
+  ],
+  "fiscal_year_end": "1231",
+  "price_basis": null,
+  "price_source": null,
+  "last_price_date": null
+ },
+ "series": [
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "scenario": "base",
+   "description": "Additive Holt-Winters exponential smoothing (level, damped trend, seasonality); smoothing parameters from a fixed grid by the smallest in-sample one-step error.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "FY2024 Q1",
+     "target_period_end": "2024-03-31",
+     "point": 629119062.49,
+     "lower": 618272830.1,
+     "upper": 661296280.65
+    },
+    {
+     "step": 2,
+     "target_label": "FY2024 Q2",
+     "target_period_end": "2024-06-30",
+     "point": 694358206.46,
+     "lower": 686200823.12,
+     "upper": 726643900.71
+    },
+    {
+     "step": 3,
+     "target_label": "FY2024 Q3",
+     "target_period_end": "2024-09-30",
+     "point": 681550380.77,
+     "lower": 672840844.08,
+     "upper": 714209720.15
+    },
+    {
+     "step": 4,
+     "target_label": "FY2024 Q4",
+     "target_period_end": "2024-12-31",
+     "point": 927410943.6,
+     "lower": 924387412.85,
+     "upper": 959025694.68
+    }
+   ]
+  },
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "scenario": "bull",
+   "description": "Additive Holt-Winters exponential smoothing (level, damped trend, seasonality); smoothing parameters from a fixed grid by the smallest in-sample one-step error.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "FY2024 Q1",
+     "target_period_end": "2024-03-31",
+     "point": 636839759.1,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "step": 2,
+     "target_label": "FY2024 Q2",
+     "target_period_end": "2024-06-30",
+     "point": 711505435.55,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "step": 3,
+     "target_label": "FY2024 Q3",
+     "target_period_end": "2024-09-30",
+     "point": 706952018.9,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "step": 4,
+     "target_label": "FY2024 Q4",
+     "target_period_end": "2024-12-31",
+     "point": 973781490.78,
+     "lower": null,
+     "upper": null
+    }
+   ]
+  },
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "scenario": "bear",
+   "description": "Additive Holt-Winters exponential smoothing (level, damped trend, seasonality); smoothing parameters from a fixed grid by the smallest in-sample one-step error.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "FY2024 Q1",
+     "target_period_end": "2024-03-31",
+     "point": 621103170.2,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "step": 2,
+     "target_label": "FY2024 Q2",
+     "target_period_end": "2024-06-30",
+     "point": 676776664.0,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "step": 3,
+     "target_label": "FY2024 Q3",
+     "target_period_end": "2024-09-30",
+     "point": 655829078.48,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "step": 4,
+     "target_label": "FY2024 Q4",
+     "target_period_end": "2024-12-31",
+     "point": 881040396.42,
+     "lower": null,
+     "upper": null
+    }
+   ]
+  },
+  {
+   "series": "seasonal_naive",
+   "role": "baseline",
+   "scenario": "base",
+   "description": "The same quarter one year earlier.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "FY2024 Q1",
+     "target_period_end": "2024-03-31",
+     "point": 581464000.0,
+     "lower": 611427300.0,
+     "upper": 630682000.0
+    },
+    {
+     "step": 2,
+     "target_label": "FY2024 Q2",
+     "target_period_end": "2024-06-30",
+     "point": 648054000.0,
+     "lower": 677990000.0,
+     "upper": 697463000.0
+    },
+    {
+     "step": 3,
+     "target_label": "FY2024 Q3",
+     "target_period_end": "2024-09-30",
+     "point": 631973000.0,
+     "lower": 664876500.0,
+     "upper": 681601100.0
+    },
+    {
+     "step": 4,
+     "target_label": "FY2024 Q4",
+     "target_period_end": "2024-12-31",
+     "point": 898657000.0,
+     "lower": 931228000.0,
+     "upper": 948504200.0
+    }
+   ]
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "role": "baseline",
+   "scenario": "base",
+   "description": "The same quarter one year earlier, plus the average year-over-year change per year ahead.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "FY2024 Q1",
+     "target_period_end": "2024-03-31",
+     "point": 617059950.0,
+     "lower": 614394665.28,
+     "upper": 631526317.37
+    },
+    {
+     "step": 2,
+     "target_label": "FY2024 Q2",
+     "target_period_end": "2024-06-30",
+     "point": 683649950.0,
+     "lower": 681090313.64,
+     "upper": 698348838.89
+    },
+    {
+     "step": 3,
+     "target_label": "FY2024 Q3",
+     "target_period_end": "2024-09-30",
+     "point": 667568950.0,
+     "lower": 667032595.0,
+     "upper": 682683986.6
+    },
+    {
+     "step": 4,
+     "target_label": "FY2024 Q4",
+     "target_period_end": "2024-12-31",
+     "point": 934252950.0,
+     "lower": 934263391.27,
+     "upper": 949878025.0
+    }
+   ]
+  }
+ ],
+ "evaluations": [
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "forecasts": 42,
+   "origins": 12,
+   "mae": 12289280.52,
+   "rmse": 17138009.86,
+   "bias": -6397848.46,
+   "mase": 0.366868,
+   "mape": 0.016412,
+   "mape_note": null
+  },
+  {
+   "series": "seasonal_naive",
+   "role": "baseline",
+   "forecasts": 42,
+   "origins": 12,
+   "mae": 38931095.24,
+   "rmse": 39609581.02,
+   "bias": -38931095.24,
+   "mase": 1.163605,
+   "mape": 0.05843,
+   "mape_note": null
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "role": "baseline",
+   "forecasts": 42,
+   "origins": 12,
+   "mae": 6478315.81,
+   "rmse": 9033293.96,
+   "bias": -5484159.16,
+   "mase": 0.193848,
+   "mape": 0.008645,
+   "mape_note": null
+  }
+ ],
+ "verdict_detail": {
+  "status": "does_not_beat_baseline",
+  "detail": "Out of sample, the model's mean absolute error is not lower than seasonal_naive_drift. Prefer the baseline.",
+  "not_beaten": [
+   "seasonal_naive_drift"
+  ]
+ },
+ "backtest": [
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q1",
+   "step": 1,
+   "forecast": 524378602.06,
+   "actual": 514116000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q2",
+   "step": 2,
+   "forecast": 578784887.69,
+   "actual": 574132000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q3",
+   "step": 3,
+   "forecast": 564528074.51,
+   "actual": 561009000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q4",
+   "step": 4,
+   "forecast": 775813969.42,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q1",
+   "step": 1,
+   "forecast": 483907000.0,
+   "actual": 514116000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q2",
+   "step": 2,
+   "forecast": 544196000.0,
+   "actual": 574132000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q3",
+   "step": 3,
+   "forecast": 526990000.0,
+   "actual": 561009000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q4",
+   "step": 4,
+   "forecast": 756149000.0,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q1",
+   "step": 1,
+   "forecast": 516783625.0,
+   "actual": 514116000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q2",
+   "step": 2,
+   "forecast": 577072625.0,
+   "actual": 574132000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q3",
+   "step": 3,
+   "forecast": 559866625.0,
+   "actual": 561009000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2020 Q4",
+   "target_label": "FY2021 Q4",
+   "step": 4,
+   "forecast": 789025625.0,
+   "actual": 807749000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q2",
+   "step": 1,
+   "forecast": 577758627.48,
+   "actual": 574132000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q3",
+   "step": 2,
+   "forecast": 563501814.3,
+   "actual": 561009000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q4",
+   "step": 3,
+   "forecast": 774787709.22,
+   "actual": 807749000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2022 Q1",
+   "step": 4,
+   "forecast": 552760061.23,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q2",
+   "step": 1,
+   "forecast": 544196000.0,
+   "actual": 574132000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q3",
+   "step": 2,
+   "forecast": 526990000.0,
+   "actual": 561009000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q4",
+   "step": 3,
+   "forecast": 756149000.0,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2022 Q1",
+   "step": 4,
+   "forecast": 514116000.0,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q2",
+   "step": 1,
+   "forecast": 576776222.22,
+   "actual": 574132000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q3",
+   "step": 2,
+   "forecast": 559570222.22,
+   "actual": 561009000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2021 Q4",
+   "step": 3,
+   "forecast": 788729222.22,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q1",
+   "target_label": "FY2022 Q1",
+   "step": 4,
+   "forecast": 546696222.22,
+   "actual": 544027000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2021 Q3",
+   "step": 1,
+   "forecast": 563139151.56,
+   "actual": 561009000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2021 Q4",
+   "step": 2,
+   "forecast": 774425046.47,
+   "actual": 807749000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2022 Q1",
+   "step": 3,
+   "forecast": 552397398.49,
+   "actual": 544027000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2022 Q2",
+   "step": 4,
+   "forecast": 608794476.49,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2021 Q3",
+   "step": 1,
+   "forecast": 526990000.0,
+   "actual": 561009000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2021 Q4",
+   "step": 2,
+   "forecast": 756149000.0,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2022 Q1",
+   "step": 3,
+   "forecast": 514116000.0,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2022 Q2",
+   "step": 4,
+   "forecast": 574132000.0,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2021 Q3",
+   "step": 1,
+   "forecast": 559305800.0,
+   "actual": 561009000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2021 Q4",
+   "step": 2,
+   "forecast": 788464800.0,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2022 Q1",
+   "step": 3,
+   "forecast": 546431800.0,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q2",
+   "target_label": "FY2022 Q2",
+   "step": 4,
+   "forecast": 606447800.0,
+   "actual": 613645000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2021 Q4",
+   "step": 1,
+   "forecast": 774212031.31,
+   "actual": 807749000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q1",
+   "step": 2,
+   "forecast": 552184383.33,
+   "actual": 544027000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q2",
+   "step": 3,
+   "forecast": 608581461.34,
+   "actual": 613645000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q3",
+   "step": 4,
+   "forecast": 594773590.93,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2021 Q4",
+   "step": 1,
+   "forecast": 756149000.0,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q1",
+   "step": 2,
+   "forecast": 514116000.0,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q2",
+   "step": 3,
+   "forecast": 574132000.0,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q3",
+   "step": 4,
+   "forecast": 561009000.0,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2021 Q4",
+   "step": 1,
+   "forecast": 788619636.36,
+   "actual": 807749000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q1",
+   "step": 2,
+   "forecast": 546586636.36,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q2",
+   "step": 3,
+   "forecast": 606602636.36,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q3",
+   "target_label": "FY2022 Q3",
+   "step": 4,
+   "forecast": 593479636.36,
+   "actual": 594245000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q1",
+   "step": 1,
+   "forecast": 554938080.2,
+   "actual": 544027000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q2",
+   "step": 2,
+   "forecast": 611335158.2,
+   "actual": 613645000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q3",
+   "step": 3,
+   "forecast": 597527287.8,
+   "actual": 594245000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q4",
+   "step": 4,
+   "forecast": 817713318.79,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q1",
+   "step": 1,
+   "forecast": 514116000.0,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q2",
+   "step": 2,
+   "forecast": 574132000.0,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q3",
+   "step": 3,
+   "forecast": 561009000.0,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q4",
+   "step": 4,
+   "forecast": 801749000.0,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q1",
+   "step": 1,
+   "forecast": 547680750.0,
+   "actual": 544027000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q2",
+   "step": 2,
+   "forecast": 607696750.0,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q3",
+   "step": 3,
+   "forecast": 594573750.0,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2021 Q4",
+   "target_label": "FY2022 Q4",
+   "step": 4,
+   "forecast": 835313750.0,
+   "actual": 849248000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q2",
+   "step": 1,
+   "forecast": 610244050.18,
+   "actual": 613645000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q3",
+   "step": 2,
+   "forecast": 596436179.78,
+   "actual": 594245000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q4",
+   "step": 3,
+   "forecast": 816622210.77,
+   "actual": 849248000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2023 Q1",
+   "step": 4,
+   "forecast": 583060148.12,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q2",
+   "step": 1,
+   "forecast": 574132000.0,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q3",
+   "step": 2,
+   "forecast": 561009000.0,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q4",
+   "step": 3,
+   "forecast": 801749000.0,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2023 Q1",
+   "step": 4,
+   "forecast": 544027000.0,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q2",
+   "step": 1,
+   "forecast": 607415692.31,
+   "actual": 613645000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q3",
+   "step": 2,
+   "forecast": 594292692.31,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2022 Q4",
+   "step": 3,
+   "forecast": 835032692.31,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q1",
+   "target_label": "FY2023 Q1",
+   "step": 4,
+   "forecast": 577310692.31,
+   "actual": 581464000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2022 Q3",
+   "step": 1,
+   "forecast": 596776274.76,
+   "actual": 594245000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2022 Q4",
+   "step": 2,
+   "forecast": 816962305.75,
+   "actual": 849248000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2023 Q1",
+   "step": 3,
+   "forecast": 583400243.1,
+   "actual": 581464000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2023 Q2",
+   "step": 4,
+   "forecast": 644090930.11,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2022 Q3",
+   "step": 1,
+   "forecast": 561009000.0,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2022 Q4",
+   "step": 2,
+   "forecast": 801749000.0,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2023 Q1",
+   "step": 3,
+   "forecast": 544027000.0,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2023 Q2",
+   "step": 4,
+   "forecast": 613645000.0,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2022 Q3",
+   "step": 1,
+   "forecast": 594737642.86,
+   "actual": 594245000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2022 Q4",
+   "step": 2,
+   "forecast": 835477642.86,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2023 Q1",
+   "step": 3,
+   "forecast": 577755642.86,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q2",
+   "target_label": "FY2023 Q2",
+   "step": 4,
+   "forecast": 647373642.86,
+   "actual": 648054000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2022 Q4",
+   "step": 1,
+   "forecast": 816709178.27,
+   "actual": 849248000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q1",
+   "step": 2,
+   "forecast": 583147115.62,
+   "actual": 581464000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q2",
+   "step": 3,
+   "forecast": 643837802.63,
+   "actual": 648054000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q3",
+   "step": 4,
+   "forecast": 628250264.86,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2022 Q4",
+   "step": 1,
+   "forecast": 801749000.0,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q1",
+   "step": 2,
+   "forecast": 544027000.0,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q2",
+   "step": 3,
+   "forecast": 613645000.0,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q3",
+   "step": 4,
+   "forecast": 594245000.0,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2022 Q4",
+   "step": 1,
+   "forecast": 835444800.0,
+   "actual": 849248000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q1",
+   "step": 2,
+   "forecast": 577722800.0,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q2",
+   "step": 3,
+   "forecast": 647340800.0,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q3",
+   "target_label": "FY2023 Q3",
+   "step": 4,
+   "forecast": 627940800.0,
+   "actual": 631973000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q1",
+   "step": 1,
+   "forecast": 593317282.25,
+   "actual": 581464000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q2",
+   "step": 2,
+   "forecast": 656567937.11,
+   "actual": 648054000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q3",
+   "step": 3,
+   "forecast": 643734780.49,
+   "actual": 631973000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q4",
+   "step": 4,
+   "forecast": 878908136.11,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q1",
+   "step": 1,
+   "forecast": 544027000.0,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q2",
+   "step": 2,
+   "forecast": 613645000.0,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q3",
+   "step": 3,
+   "forecast": 594245000.0,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q4",
+   "step": 4,
+   "forecast": 849248000.0,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q1",
+   "step": 1,
+   "forecast": 578585500.0,
+   "actual": 581464000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q2",
+   "step": 2,
+   "forecast": 648203500.0,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q3",
+   "step": 3,
+   "forecast": 628803500.0,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2022 Q4",
+   "target_label": "FY2023 Q4",
+   "step": 4,
+   "forecast": 883806500.0,
+   "actual": 898657000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q2",
+   "step": 1,
+   "forecast": 652005886.32,
+   "actual": 648054000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q3",
+   "step": 2,
+   "forecast": 637786524.6,
+   "actual": 631973000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q4",
+   "step": 3,
+   "forecast": 871307702.42,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q2",
+   "step": 1,
+   "forecast": 613645000.0,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q3",
+   "step": 2,
+   "forecast": 594245000.0,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q4",
+   "step": 3,
+   "forecast": 849248000.0,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q2",
+   "step": 1,
+   "forecast": 648372823.53,
+   "actual": 648054000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q3",
+   "step": 2,
+   "forecast": 628972823.53,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2023 Q1",
+   "target_label": "FY2023 Q4",
+   "step": 3,
+   "forecast": 883975823.53,
+   "actual": 898657000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2023 Q2",
+   "target_label": "FY2023 Q3",
+   "step": 1,
+   "forecast": 637193741.65,
+   "actual": 631973000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2023 Q2",
+   "target_label": "FY2023 Q4",
+   "step": 2,
+   "forecast": 870517325.16,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2023 Q2",
+   "target_label": "FY2023 Q3",
+   "step": 1,
+   "forecast": 594245000.0,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2023 Q2",
+   "target_label": "FY2023 Q4",
+   "step": 2,
+   "forecast": 849248000.0,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2023 Q2",
+   "target_label": "FY2023 Q3",
+   "step": 1,
+   "forecast": 628955111.11,
+   "actual": 631973000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2023 Q2",
+   "target_label": "FY2023 Q4",
+   "step": 2,
+   "forecast": 883958111.11,
+   "actual": 898657000.0
+  },
+  {
+   "series": "holt_winters",
+   "origin_label": "FY2023 Q3",
+   "target_label": "FY2023 Q4",
+   "step": 1,
+   "forecast": 869734213.91,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "origin_label": "FY2023 Q3",
+   "target_label": "FY2023 Q4",
+   "step": 1,
+   "forecast": 849248000.0,
+   "actual": 898657000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "origin_label": "FY2023 Q3",
+   "target_label": "FY2023 Q4",
+   "step": 1,
+   "forecast": 884116947.37,
+   "actual": 898657000.0
+  }
+ ],
+ "sensitivity": [
+  {
+   "growth_pp": -10.0,
+   "final_value": 834669849.24,
+   "total": 2735927129.71
+  },
+  {
+   "growth_pp": -5.0,
+   "final_value": 881040396.42,
+   "total": 2834749309.11
+  },
+  {
+   "growth_pp": 0.0,
+   "final_value": 927410943.6,
+   "total": 2932438593.32
+  },
+  {
+   "growth_pp": 5.0,
+   "final_value": 973781490.78,
+   "total": 3029078704.34
+  },
+  {
+   "growth_pp": 10.0,
+   "final_value": 1020152037.96,
+   "total": 3124743434.94
+  }
+ ],
+ "realized": [
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "step": 1,
+   "target_label": "FY2024 Q1",
+   "point": 629119062.49,
+   "actual": 615916000.0,
+   "error": 13203062.49
+  },
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "step": 2,
+   "target_label": "FY2024 Q2",
+   "point": 694358206.46,
+   "actual": 691267000.0,
+   "error": 3091206.46
+  },
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "step": 3,
+   "target_label": "FY2024 Q3",
+   "point": 681550380.77,
+   "actual": 668743000.0,
+   "error": 12807380.77
+  },
+  {
+   "series": "holt_winters",
+   "role": "model",
+   "step": 4,
+   "target_label": "FY2024 Q4",
+   "point": 927410943.6,
+   "actual": 957629000.0,
+   "error": -30218056.4
+  },
+  {
+   "series": "seasonal_naive",
+   "role": "baseline",
+   "step": 1,
+   "target_label": "FY2024 Q1",
+   "point": 581464000.0,
+   "actual": 615916000.0,
+   "error": -34452000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "role": "baseline",
+   "step": 2,
+   "target_label": "FY2024 Q2",
+   "point": 648054000.0,
+   "actual": 691267000.0,
+   "error": -43213000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "role": "baseline",
+   "step": 3,
+   "target_label": "FY2024 Q3",
+   "point": 631973000.0,
+   "actual": 668743000.0,
+   "error": -36770000.0
+  },
+  {
+   "series": "seasonal_naive",
+   "role": "baseline",
+   "step": 4,
+   "target_label": "FY2024 Q4",
+   "point": 898657000.0,
+   "actual": 957629000.0,
+   "error": -58972000.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "role": "baseline",
+   "step": 1,
+   "target_label": "FY2024 Q1",
+   "point": 617059950.0,
+   "actual": 615916000.0,
+   "error": 1143950.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "role": "baseline",
+   "step": 2,
+   "target_label": "FY2024 Q2",
+   "point": 683649950.0,
+   "actual": 691267000.0,
+   "error": -7617050.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "role": "baseline",
+   "step": 3,
+   "target_label": "FY2024 Q3",
+   "point": 667568950.0,
+   "actual": 668743000.0,
+   "error": -1174050.0
+  },
+  {
+   "series": "seasonal_naive_drift",
+   "role": "baseline",
+   "step": 4,
+   "target_label": "FY2024 Q4",
+   "point": 934252950.0,
+   "actual": 957629000.0,
+   "error": -23376050.0
+  }
+ ],
+ "limitations": [
+  "An estimate from 24 consecutive quarters of revenue filed with the SEC on or before 2024-03-01; not a reported figure.",
+  "Quarterly values are derived where a filing reports only year-to-date or annual amounts (for example Q4 = fiscal year − nine months).",
+  "Backtest origins use each quarter as first filed; later restatements are used only as actuals.",
+  "The interval is empirical: the spread of past backtest errors, not a guaranteed coverage. It is missing at steps with fewer than 8 errors.",
+  "Bull and bear scenarios are assumptions you set, not probabilities.",
+  "The model sees only this series: no guidance, acquisitions, accounting changes or economic conditions.",
+  "1 quarter(s) changed after first filing: FY2021 Q4."
+ ],
+ "methodology": "Walk-forward backtest with an expanding window: at each origin a forecaster sees only the quarters filed by then (as first reported) and forecasts up to 4 quarter(s) ahead; errors are measured against the as-of values. The model is compared with the seasonal naive and seasonal naive with drift baselines at the same origins. The interval is the 10th to 90th percentile of the model's backtest errors at each step (needs 8 errors)."
+}

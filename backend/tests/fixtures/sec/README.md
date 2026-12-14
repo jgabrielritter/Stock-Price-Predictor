@@ -19,5 +19,6 @@ The generator documents which edge case each fact exercises.
 |---|---|
 | `SYNTHETIC_*_CIK9990000001.json` | September 52/53-week fiscal year; quarterly and year-to-date facts; Q4 and Q2/Q3 derivation; 10-K/A restatement; comparative periods; an exact duplicate; unmapped, excluded and non-standard-unit concepts; an older filing absent from submissions |
 | `SYNTHETIC_*_CIK9990000002.json` | December fiscal year ending 2021-01-02; pre-ASC 606 concept; conflicting values in one filing; a EUR fact; current assets above total assets; one structurally invalid fact |
+| `SYNTHETIC_*_CIK9990000004.json` | Forecasting: 28 quarters (2018–2024) of seasonal revenue and net income on a December fiscal year; 10-Qs with year-to-date facts and 10-Ks with only annual figures (so Q4 is derived); a net loss quarter; the FY2022 10-K restates FY2021 revenue by +6,000,000, so derived FY2021 Q4 changes after it was first filed (point-in-time backtests) |
 | `SYNTHETIC_submissions_CIK9990000003.json` | Company with no companyfacts (the test transport answers 404) |
 | `SYNTHETIC_company_tickers_exchange.json` | Ticker map, including a ticker not confirmed by submissions and one malformed row |

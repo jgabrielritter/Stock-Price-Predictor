@@ -15,7 +15,13 @@ import {
   type CorrelationQuery,
   type RateImportRequest,
   type SecurityRiskQuery,
+  type ForecastRunCreate,
   addTransaction,
+  createForecastRun,
+  deleteForecastRun,
+  fetchForecastCatalog,
+  fetchForecastRun,
+  fetchForecastRuns,
   fetchCorrelation,
   fetchPortfolioRisk,
   fetchRates,
@@ -77,6 +83,9 @@ export const queryKeys = {
   rates: ["reference-rates"] as const,
   securityRisk: (query: SecurityRiskQuery) => ["risk", "security", query] as const,
   correlation: (query: CorrelationQuery) => ["risk", "correlation", query] as const,
+  forecastCatalog: ["forecasts", "models"] as const,
+  forecastRuns: ["forecasts", "runs"] as const,
+  forecastRun: (id: number) => ["forecasts", "runs", id] as const,
 };
 
 export const useApiHealth = () =>
@@ -293,5 +302,38 @@ export const useImportRates = () => {
         client.invalidateQueries({ queryKey: ["portfolio"] }),
         client.invalidateQueries({ queryKey: queryKeys.dataSources }),
       ]),
+  });
+};
+
+// ----------------------------------------------------------------------- Phase 6 (local only)
+
+export const useForecastCatalog = () =>
+  useQuery({ queryKey: queryKeys.forecastCatalog, queryFn: fetchForecastCatalog, staleTime: Infinity });
+
+export const useForecastRuns = () =>
+  useQuery({ queryKey: queryKeys.forecastRuns, queryFn: fetchForecastRuns });
+
+export const useForecastRun = (id: number) =>
+  useQuery({ queryKey: queryKeys.forecastRun(id), queryFn: () => fetchForecastRun(id), enabled: id > 0 });
+
+export const useCreateForecastRun = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ForecastRunCreate) => createForecastRun(body),
+    onSuccess: (run) => {
+      client.setQueryData(queryKeys.forecastRun(run.id), run);
+      void client.invalidateQueries({ queryKey: queryKeys.forecastRuns, exact: true });
+    },
+  });
+};
+
+export const useDeleteForecastRun = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => deleteForecastRun(id),
+    onSuccess: (_, id) => {
+      client.removeQueries({ queryKey: queryKeys.forecastRun(id) });
+      return client.invalidateQueries({ queryKey: queryKeys.forecastRuns, exact: true });
+    },
   });
 };

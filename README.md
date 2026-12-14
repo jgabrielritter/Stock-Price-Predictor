@@ -2,7 +2,7 @@
 
 **FinSight** is a financial analytics and investment-intelligence platform under development. It turns public company filings and market data into explainable financial analysis: statements, ratios, comparisons, portfolio performance, risk and forecasts. Every number can be traced to its source and formula.
 
-> **Status: Phase 5 built (risk analytics) on Phase 4 (stored prices and local-only portfolios) and Phases 2–3 (SEC pipeline, company analytics); no live SEC, price-provider or FRED run performed yet.** Portfolios and risk measures work today with prices and risk-free rates you import from CSV files; those are labelled user-provided. Optional Tiingo and FRED adapters stay off until you add your own keys, and have only been tested against fakes. Portfolios have no login yet, so they are served only when the app runs locally in development mode. The pipeline ingests SEC EDGAR submissions and XBRL company facts, keeps the raw facts exactly as published, normalizes them with lineage, and validates them. The API and web app show what has been ingested, and compute statements, ratios and comparisons from it. Both phases have been tested **only against synthetic, clearly labelled SEC-format fixtures**: no live SEC request has been made, because a contact address for the SEC User-Agent has not been configured and the development environment blocks SEC hosts. A fresh install contains no company data until an operator runs the ingestion CLI ([SEC ingestion](docs/SEC_INGESTION.md)). This repository started as a single-script "Stock Price Predictor" (2024). That script is preserved in [`legacy/`](legacy/), and the audit explains why it is being replaced rather than extended.
+> **Status: Phase 6 built (forecasting with walk-forward evaluation and mandatory baselines) on Phase 5 (risk analytics), Phase 4 (stored prices and local-only portfolios) and Phases 2–3 (SEC pipeline, company analytics); no live SEC, price-provider or FRED run performed yet.** Portfolios and risk measures work today with prices and risk-free rates you import from CSV files; those are labelled user-provided. Optional Tiingo and FRED adapters stay off until you add your own keys, and have only been tested against fakes. Portfolios, risk and forecasts have no login yet, so they are served only when the app runs locally in development mode. Every forecast is backtested walk-forward against naive baselines and says plainly when it does not beat them ([forecasting](docs/FORECASTING.md)). The pipeline ingests SEC EDGAR submissions and XBRL company facts, keeps the raw facts exactly as published, normalizes them with lineage, and validates them. The API and web app show what has been ingested, and compute statements, ratios and comparisons from it. Both phases have been tested **only against synthetic, clearly labelled SEC-format fixtures**: no live SEC request has been made, because a contact address for the SEC User-Agent has not been configured and the development environment blocks SEC hosts. A fresh install contains no company data until an operator runs the ingestion CLI ([SEC ingestion](docs/SEC_INGESTION.md)). This repository started as a single-script "Stock Price Predictor" (2024). The audit explains why it was replaced rather than extended. After Phase 6 compared it with the new forecasting on synthetic data, the script was removed; git history keeps it.
 
 ## Why
 
@@ -33,7 +33,8 @@ Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/doc
 * **Company analytics (Phase 3):** annual, quarterly and trailing-twelve-months statements; seventeen ratios (profitability, liquidity, leverage, efficiency, growth, cash flow) calculated with exact decimals, each with its formula, a reason when it cannot be calculated, and the inputs and SEC facts behind it; a "How is this calculated?" popover and trend charts; comparisons of two to six companies with fiscal-period alignment warnings. The Overview lists only ingested companies.
 * **Market data and portfolios (Phase 4, local only):** daily prices from a CSV file you supply or from Tiingo with your own key, validated and stored per source. Portfolios are built from a transaction ledger (deposits, buys, sells, dividends, fees, splits, with void instead of edit). They support FIFO or average cost, realized and unrealized gains, and unpriced and stale-price warnings. Returns are time-weighted and money-weighted (XIRR), compared with a benchmark ETF, and shown as a chart and a table. Every figure says which price source it used.
 * **Risk analytics (Phase 5, local only):** historical volatility, maximum drawdown, Sharpe ratio, beta, correlation with a benchmark, worst day, worst 21 days and the 5% daily quantile for any priced security or portfolio, a correlation matrix, and concentration by holding and by SIC sector. Sharpe and beta use the 3-month T-bill rate (DTB3) from a CSV you supply or from FRED with your own key; without rates covering the window they say so instead of assuming one. Every result states its window, benchmark and sources, and that it is a historical measure, not a forecast.
-* **Quality gates:** typed API client generated from the OpenAPI document, with CI failing on contract drift; pytest against a real PostgreSQL; Vitest; Playwright against the full Docker stack, including a database-outage check, and seeded flows over synthetic fixtures and prices (search → company → statements → popover → comparison; prices → portfolio → ledger → returns).
+* **Forecasting (Phase 6, local only):** quarterly revenue and net income forecasts (seasonal naive, drift, additive Holt-Winters, ridge on seasonal lags) and multi-day log-return forecasts (ridge on momentum against zero-return and historical-mean baselines). Every run is backtested walk-forward on point-in-time data (facts as first filed at each origin), compared with naive baselines on MAE, RMSE, bias and MASE, and says plainly when it does not beat them. Runs store their inputs, assumptions and limitations, show bull and bear scenarios and a sensitivity table, and are scored against actuals once those arrive. Pure Python; no numerical dependencies.
+* **Quality gates:** typed API client generated from the OpenAPI document, with CI failing on contract drift; pytest against a real PostgreSQL; Vitest; Playwright against the full Docker stack, including a database-outage check, and seeded flows over synthetic fixtures and prices (search → company → statements → popover → comparison; prices → portfolio → ledger → returns; revenue and return forecasts).
 
 ## Modules
 
@@ -44,14 +45,14 @@ Then open <http://localhost:3000> (web app) or <http://localhost:8000/api/v1/doc
 | Company analysis: statements, ratios, trends, comparisons | 3 | Built; verified with synthetic fixtures; check against real filings pending |
 | Portfolios: transaction ledger, cost basis, TWR/XIRR, benchmarks; CSV and Tiingo prices | 4 | Built, local only (no login yet); verified with synthetic prices; live Tiingo pending |
 | Risk analytics: volatility, drawdown, beta, correlation, Sharpe, concentration; CSV and FRED risk-free rates | 5 | Built, local only; verified with synthetic prices and rates; live FRED pending |
-| Forecasting and scenario analysis | 6 | Planned |
+| Forecasting: walk-forward backtests, mandatory baselines, scenarios, accuracy tracking | 6 | Built, local only; verified with synthetic filings and prices |
 | Reports and exports: CSV, Excel, PDF | 7 | Planned |
 
 ## Stack
 
 In use: Python 3.12 · FastAPI · Pydantic · SQLAlchemy 2 · Alembic · PostgreSQL 16 · uv · Ruff · mypy | Next.js · React · TypeScript · Tailwind CSS · TanStack Query · openapi-typescript | pytest · Vitest · Testing Library · Playwright · GitHub Actions · Docker Compose
 
-Added in later phases: scikit-learn (Phase 6). Phases 3–4 compute with exact decimals and draw charts as plain SVG, so neither pandas nor Recharts was needed ([ARCHITECTURE.md §12.3](docs/ARCHITECTURE.md#123-deviations-from-the-phase-0-plan)).
+Phases 3–4 compute with exact decimals and draw charts as plain SVG, and Phase 6 fits its models in pure Python, so neither pandas, scikit-learn nor Recharts was needed ([ARCHITECTURE.md §12.3](docs/ARCHITECTURE.md#123-deviations-from-the-phase-0-plan)).
 
 ## Documentation
 
@@ -64,19 +65,14 @@ Added in later phases: scikit-learn (Phase 6). Phases 3–4 compute with exact d
 | [Data sources](docs/DATA_SOURCES.md) | SEC EDGAR, price sources, licensing, integrity checks |
 | [Market data](docs/MARKET_DATA.md) | CSV price import, the Tiingo adapter and its setup, price checks, runs and exit codes |
 | [Financial methodology](docs/FINANCIAL_METHODOLOGY.md) | Formulas and edge-case rules for every metric, portfolio, risk and forecast calculation |
+| [Forecasting](docs/FORECASTING.md) | Models, point-in-time data, walk-forward evaluation and baselines, the comparison with the legacy predictor |
 | [API contracts](docs/API_CONTRACTS.md) | v1 conventions, implemented endpoints and planned ones |
 | [Roadmap](docs/ROADMAP.md) | Phases, exit criteria, open decisions |
 | [Development setup](docs/DEVELOPMENT_SETUP.md) | Running the stack, backend and frontend workflows, tests, CI |
 
 ## The legacy predictor
 
-[`legacy/stock_price_predictor.py`](legacy/stock_price_predictor.py) is the original Random Forest script, moved from the oddly named `.python` file with its content unchanged. It downloads Yahoo Finance prices and reports an MAE. The [audit](docs/PROJECT_AUDIT.md#5-defects-in-the-prediction-model) shows its evaluation is invalid, because it shuffles overlapping time windows into train and test sets. Tested chronologically on synthetic random walks, it is roughly 2–5× worse than simply predicting "tomorrow equals today". Reproduce the findings offline:
-
-```bash
-python -I legacy/audit/reproduce_findings.py
-```
-
-(Install `legacy/requirements.txt` first; see [development setup](docs/DEVELOPMENT_SETUP.md).)
+The original Random Forest script (`.python`, later `legacy/stock_price_predictor.py`) downloaded Yahoo Finance prices and reported an MAE. The [audit](docs/PROJECT_AUDIT.md#5-defects-in-the-prediction-model) shows its evaluation was invalid, because it shuffled overlapping time windows into train and test sets. Tested chronologically on synthetic random walks it was roughly 2–5× worse than "tomorrow equals today". [FORECASTING.md §5](docs/FORECASTING.md#5-compared-with-the-legacy-method) compares it with FinSight's walk-forward method; the script was then removed. To rerun the comparison, check out commit `1d02d43`, the last commit that contains `legacy/`.
 
 ## Disclaimer
 

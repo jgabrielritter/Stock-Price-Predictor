@@ -44,9 +44,14 @@ EXPECTED_PATHS = {
     "/api/v1/risk/securities/{symbol}",
     "/api/v1/risk/portfolios/{portfolio_id}",
     "/api/v1/risk/correlation",
+    # Phase 6
+    "/api/v1/forecasts/models",
+    "/api/v1/forecasts/runs",
+    "/api/v1/forecasts/runs/{run_id}",
+    "/api/v1/forecasts/accuracy",
 }
-# Every other path is read-only. Writes exist only for prices and portfolios (Phase 4) and
-# rate imports (Phase 5).
+# Every other path is read-only. Writes exist only for prices and portfolios (Phase 4), rate
+# imports (Phase 5) and forecast runs (Phase 6).
 WRITE_METHODS = {
     "/api/v1/prices/imports": {"post"},
     "/api/v1/reference-rates/imports": {"post"},
@@ -54,6 +59,8 @@ WRITE_METHODS = {
     "/api/v1/portfolios/{portfolio_id}": {"get", "patch", "delete"},
     "/api/v1/portfolios/{portfolio_id}/transactions": {"get", "post"},
     "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void": {"post"},
+    "/api/v1/forecasts/runs": {"get", "post"},
+    "/api/v1/forecasts/runs/{run_id}": {"get", "delete"},
 }
 
 

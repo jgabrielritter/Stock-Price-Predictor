@@ -14,7 +14,7 @@ Status: **SEC EDGAR is the chosen initial source** (decided in Phase 1). It is r
 | Daily prices | **Your own CSV file** (`price_csv_import`) | Implemented (Phase 4); labelled user-provided, unverified | Whatever terms apply to where you got the file |
 | Daily prices | **Tiingo EOD** (`tiingo`, your own key) | Implemented (Phase 4), off until configured; not verified live | Internal/personal use on free plans; redistribution needs a separate license |
 | Daily prices (alternative) | Alpha Vantage | Not implemented | As Tiingo |
-| Daily prices (legacy only) | Yahoo via `yfinance` | Not implemented, by decision | Unofficial; personal use |
+| Daily prices (the removed legacy script only) | Yahoo via `yfinance` | Not implemented, by decision | Unofficial; personal use |
 | Benchmark | ETF proxy (e.g. SPY), its prices imported or refreshed like any security | Implemented (Phase 4) | Index levels (S&P DJI etc.) are licensed separately |
 | Risk-free rate | **Your own CSV file** (`rate_csv_import`), e.g. DTB3 downloaded from the FRED website | Implemented (Phase 5); labelled user-provided, unverified | Whatever terms apply to where you got the file |
 | Risk-free rate | **FRED** series `DTB3` (`fred`, your own key) | Implemented (Phase 5), off until configured; not verified live | Fed rate data are public; FRED requires a free API key and its terms of use; attribution shown |

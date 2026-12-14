@@ -4,6 +4,7 @@ from app.api.v1 import (
     companies,
     comparisons,
     data_sources,
+    forecasting,
     health,
     market,
     metrics,
@@ -24,3 +25,4 @@ api_router.include_router(reference.router)
 api_router.include_router(market.router)
 api_router.include_router(portfolios.router)
 api_router.include_router(risk.router)
+api_router.include_router(forecasting.router)

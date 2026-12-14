@@ -1,0 +1,537 @@
+{
+ "id": 2,
+ "target": "log_return",
+ "subject": {
+  "kind": "security",
+  "cik": null,
+  "symbol": "SYNTH-TREND",
+  "name": "SYNTH-TREND (SYNTHETIC)"
+ },
+ "model": "ridge_momentum",
+ "horizon": 21,
+ "horizon_unit": "trading_days",
+ "as_of": "2024-07-01",
+ "train_start": "2023-01-02",
+ "train_end": "2024-07-01",
+ "verdict": "beats_baselines",
+ "created_at": "2026-01-01T00:00:00Z",
+ "statement": "Estimate, not a reported figure, a guarantee or investment advice.",
+ "model_version": "1",
+ "model_description": "Ridge regression of the H-day return on the mean daily return over the previous 1, 5, 21 and 63 days, trained only on windows that end before the forecast starts.",
+ "unit": "log_return",
+ "frequency": "daily",
+ "observations": 390,
+ "params": {
+  "ridge_alpha": 10.0,
+  "training_rows": 307
+ },
+ "assumptions": {
+  "bull_growth_pp": null,
+  "bear_growth_pp": null,
+  "interval_level": 0.8
+ },
+ "inputs": {
+  "history": [
+   {
+    "label": "2023-02-16",
+    "period_end": "2023-02-16",
+    "value": 0.0787348542
+   },
+   {
+    "label": "2023-03-17",
+    "period_end": "2023-03-17",
+    "value": 0.0443602091
+   },
+   {
+    "label": "2023-04-17",
+    "period_end": "2023-04-17",
+    "value": -0.0088514803
+   },
+   {
+    "label": "2023-05-16",
+    "period_end": "2023-05-16",
+    "value": -0.0951577782
+   },
+   {
+    "label": "2023-06-14",
+    "period_end": "2023-06-14",
+    "value": -0.0621449145
+   },
+   {
+    "label": "2023-07-13",
+    "period_end": "2023-07-13",
+    "value": 0.0365835134
+   },
+   {
+    "label": "2023-08-11",
+    "period_end": "2023-08-11",
+    "value": 0.0826629023
+   },
+   {
+    "label": "2023-09-11",
+    "period_end": "2023-09-11",
+    "value": 0.1179296224
+   },
+   {
+    "label": "2023-10-10",
+    "period_end": "2023-10-10",
+    "value": -0.0793654303
+   },
+   {
+    "label": "2023-11-08",
+    "period_end": "2023-11-08",
+    "value": -0.0940837825
+   },
+   {
+    "label": "2023-12-07",
+    "period_end": "2023-12-07",
+    "value": -0.090338829
+   },
+   {
+    "label": "2024-01-05",
+    "period_end": "2024-01-05",
+    "value": 0.0800583646
+   },
+   {
+    "label": "2024-02-05",
+    "period_end": "2024-02-05",
+    "value": 0.1054638452
+   },
+   {
+    "label": "2024-03-05",
+    "period_end": "2024-03-05",
+    "value": 0.0450433535
+   },
+   {
+    "label": "2024-04-03",
+    "period_end": "2024-04-03",
+    "value": -0.102365884
+   },
+   {
+    "label": "2024-05-02",
+    "period_end": "2024-05-02",
+    "value": -0.0592882278
+   },
+   {
+    "label": "2024-05-31",
+    "period_end": "2024-05-31",
+    "value": 0.0210553882
+   },
+   {
+    "label": "2024-07-01",
+    "period_end": "2024-07-01",
+    "value": 0.0981726201
+   }
+  ],
+  "vintages": null,
+  "restated_periods": [],
+  "fiscal_year_end": null,
+  "price_basis": "adjusted_close",
+  "price_source": {
+   "code": "price_csv_import",
+   "source_name": "User-provided price CSV",
+   "user_provided": true,
+   "attribution": "User-provided prices (not verified by FinSight)",
+   "adjustment_basis": "As supplied. adj_close is stored only if the file has an adj_close column; FinSight does not compute adjustments."
+  },
+  "last_price_date": "2024-07-01"
+ },
+ "series": [
+  {
+   "series": "ridge_momentum",
+   "role": "model",
+   "scenario": "base",
+   "description": "Ridge regression of the H-day return on the mean daily return over the previous 1, 5, 21 and 63 days, trained only on windows that end before the forecast starts.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "21 trading days after 2024-07-01",
+     "target_period_end": null,
+     "point": 0.0435012735,
+     "lower": 0.0008649547,
+     "upper": 0.0898482623
+    }
+   ]
+  },
+  {
+   "series": "historical_mean",
+   "role": "baseline",
+   "scenario": "base",
+   "description": "The average daily log return so far, times the horizon.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "21 trading days after 2024-07-01",
+     "target_period_end": null,
+     "point": 0.0091854162,
+     "lower": -0.1061998889,
+     "upper": 0.083612192
+    }
+   ]
+  },
+  {
+   "series": "zero_return",
+   "role": "baseline",
+   "scenario": "base",
+   "description": "No change: the random walk, which forecasts today's price.",
+   "points": [
+    {
+     "step": 1,
+     "target_label": "21 trading days after 2024-07-01",
+     "target_period_end": null,
+     "point": 0.0,
+     "lower": -0.0883520183,
+     "upper": 0.0930116178
+    }
+   ]
+  }
+ ],
+ "evaluations": [
+  {
+   "series": "ridge_momentum",
+   "role": "model",
+   "forecasts": 11,
+   "origins": 11,
+   "mae": 0.0303288204,
+   "rmse": 0.0422726356,
+   "bias": -0.0130101712,
+   "mase": 0.465563,
+   "mape": null,
+   "mape_note": "Not meaningful for returns, which are often close to zero."
+  },
+  {
+   "series": "historical_mean",
+   "role": "baseline",
+   "forecasts": 11,
+   "origins": 11,
+   "mae": 0.0727774271,
+   "rmse": 0.0796465872,
+   "bias": 0.0064721087,
+   "mase": 1.097969,
+   "mape": null,
+   "mape_note": "Not meaningful for returns, which are often close to zero."
+  },
+  {
+   "series": "zero_return",
+   "role": "baseline",
+   "forecasts": 11,
+   "origins": 11,
+   "mae": 0.0701949361,
+   "rmse": 0.0761671509,
+   "bias": -0.0042750545,
+   "mase": 1.062505,
+   "mape": null,
+   "mape_note": "Not meaningful for returns, which are often close to zero."
+  }
+ ],
+ "verdict_detail": {
+  "status": "beats_baselines",
+  "detail": "Out of sample, the model's mean absolute error is lower than every baseline's over 11 backtest forecasts. No significance test is applied.",
+  "not_beaten": []
+ },
+ "backtest": [
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2023-07-20",
+   "target_label": "2023-08-18",
+   "step": 1,
+   "forecast": 0.0367722452,
+   "actual": 0.0778540189
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2023-07-20",
+   "target_label": "2023-08-18",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": 0.0778540189
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2023-07-20",
+   "target_label": "2023-08-18",
+   "step": 1,
+   "forecast": 0.0098809768,
+   "actual": 0.0778540189
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2023-08-18",
+   "target_label": "2023-09-18",
+   "step": 1,
+   "forecast": -0.0107123093,
+   "actual": 0.0930116178
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2023-08-18",
+   "target_label": "2023-09-18",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": 0.0930116178
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2023-08-18",
+   "target_label": "2023-09-18",
+   "step": 1,
+   "forecast": 0.0185848419,
+   "actual": 0.0930116178
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2023-09-18",
+   "target_label": "2023-10-17",
+   "step": 1,
+   "forecast": -0.0384097829,
+   "actual": -0.0883520183
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2023-09-18",
+   "target_label": "2023-10-17",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": -0.0883520183
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2023-09-18",
+   "target_label": "2023-10-17",
+   "step": 1,
+   "forecast": 0.0270332868,
+   "actual": -0.0883520183
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2023-10-17",
+   "target_label": "2023-11-15",
+   "step": 1,
+   "forecast": -0.1059638592,
+   "actual": -0.1049206063
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2023-10-17",
+   "target_label": "2023-11-15",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": -0.1049206063
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2023-10-17",
+   "target_label": "2023-11-15",
+   "step": 1,
+   "forecast": 0.0152707071,
+   "actual": -0.1049206063
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2023-11-15",
+   "target_label": "2023-12-14",
+   "step": 1,
+   "forecast": -0.043726089,
+   "actual": -0.0242911252
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2023-11-15",
+   "target_label": "2023-12-14",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": -0.0242911252
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2023-11-15",
+   "target_label": "2023-12-14",
+   "step": 1,
+   "forecast": 0.0041516869,
+   "actual": -0.0242911252
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2023-12-14",
+   "target_label": "2024-01-12",
+   "step": 1,
+   "forecast": 0.1083191203,
+   "actual": 0.0656828015
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2023-12-14",
+   "target_label": "2024-01-12",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": 0.0656828015
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2023-12-14",
+   "target_label": "2024-01-12",
+   "step": 1,
+   "forecast": 0.001743223,
+   "actual": 0.0656828015
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2024-01-12",
+   "target_label": "2024-02-12",
+   "step": 1,
+   "forecast": 0.0852755661,
+   "actual": 0.0963853994
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2024-01-12",
+   "target_label": "2024-02-12",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": 0.0963853994
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2024-01-12",
+   "target_label": "2024-02-12",
+   "step": 1,
+   "forecast": 0.0067347886,
+   "actual": 0.0963853994
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2024-02-12",
+   "target_label": "2024-03-12",
+   "step": 1,
+   "forecast": 0.0071444682,
+   "actual": 0.0054002541
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2024-02-12",
+   "target_label": "2024-03-12",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": 0.0054002541
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2024-02-12",
+   "target_label": "2024-03-12",
+   "step": 1,
+   "forecast": 0.0132267294,
+   "actual": 0.0054002541
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2024-03-12",
+   "target_label": "2024-04-10",
+   "step": 1,
+   "forecast": -0.087008495,
+   "actual": -0.0879382973
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2024-03-12",
+   "target_label": "2024-04-10",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": -0.0879382973
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2024-03-12",
+   "target_label": "2024-04-10",
+   "step": 1,
+   "forecast": 0.0126982536,
+   "actual": -0.0879382973
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2024-04-10",
+   "target_label": "2024-05-09",
+   "step": 1,
+   "forecast": -0.0726810165,
+   "actual": -0.0570573019
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2024-04-10",
+   "target_label": "2024-05-09",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": -0.0570573019
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2024-04-10",
+   "target_label": "2024-05-09",
+   "step": 1,
+   "forecast": 0.0063326886,
+   "actual": -0.0570573019
+  },
+  {
+   "series": "ridge_momentum",
+   "origin_label": "2024-05-09",
+   "target_label": "2024-06-07",
+   "step": 1,
+   "forecast": 0.0249038679,
+   "actual": 0.0712508567
+  },
+  {
+   "series": "zero_return",
+   "origin_label": "2024-05-09",
+   "target_label": "2024-06-07",
+   "step": 1,
+   "forecast": 0.0,
+   "actual": 0.0712508567
+  },
+  {
+   "series": "historical_mean",
+   "origin_label": "2024-05-09",
+   "target_label": "2024-06-07",
+   "step": 1,
+   "forecast": 0.0025616127,
+   "actual": 0.0712508567
+  }
+ ],
+ "sensitivity": null,
+ "realized": [
+  {
+   "series": "ridge_momentum",
+   "role": "model",
+   "step": 1,
+   "target_label": "21 trading days after 2024-07-01",
+   "point": 0.0435012735,
+   "actual": 0.1021851591,
+   "error": -0.0586838856
+  },
+  {
+   "series": "historical_mean",
+   "role": "baseline",
+   "step": 1,
+   "target_label": "21 trading days after 2024-07-01",
+   "point": 0.0091854162,
+   "actual": 0.1021851591,
+   "error": -0.0929997429
+  },
+  {
+   "series": "zero_return",
+   "role": "baseline",
+   "step": 1,
+   "target_label": "21 trading days after 2024-07-01",
+   "point": 0.0,
+   "actual": 0.1021851591,
+   "error": -0.1021851591
+  }
+ ],
+ "limitations": [
+  "An estimate of the 21-trading-day log return from 390 daily returns dated on or before 2024-07-01; not a price target or investment advice.",
+  "Returns at these horizons are close to unpredictable. A model that does not beat the zero-return baseline out of sample should not be relied on.",
+  "The interval is empirical: the spread of past backtest errors, not a guaranteed coverage. Markets can move far outside it.",
+  "Prices are not versioned: a later correction to a stored price changes the history.",
+  "No transaction costs, taxes or dividends beyond those in adjusted closes.",
+  "The prices were supplied by you (CSV import); FinSight has not verified them."
+ ],
+ "methodology": "Walk-forward backtest with an expanding window and non-overlapping 21-day test windows: at each origin a forecaster sees only returns up to that day, and the ridge model trains only on windows that ended by then. The model is compared with the zero-return (random walk) and historical-mean baselines at the same origins. The interval is the 10th to 90th percentile of the model's backtest errors (needs 8 errors)."
+}

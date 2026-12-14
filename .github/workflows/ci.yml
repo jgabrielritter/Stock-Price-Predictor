@@ -183,6 +183,8 @@ jobs:
           curl -fsS http://localhost:8000/api/v1/portfolios | grep -q '"items":\[\]'
           curl -fsS http://localhost:8000/api/v1/securities | grep -q '"items":\[\]'
           curl -fsS http://localhost:8000/api/v1/reference-rates | grep -q '"items":\[\]'
+          curl -fsS http://localhost:8000/api/v1/forecasts/runs | grep -q '"items":\[\]'
+          curl -fsS http://localhost:8000/api/v1/forecasts/models | grep -q '"holt_winters"'
           curl -fsS http://localhost:3000/ > /dev/null
       - name: Install Playwright browser
         working-directory: frontend
@@ -265,7 +267,7 @@ jobs:
           DATABASE_URL="$E2E_DATABASE_URL" CORS_ORIGINS=http://localhost:3000 FINSIGHT_ENV=test \
             nohup uv run uvicorn --factory app.main:create_app --port 8000 --no-access-log > ../api.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:8000/api/v1/health/database > /dev/null && break; sleep 1; done
-          curl -fsS http://localhost:8000/api/v1/companies | grep -q '"total":3'
+          curl -fsS http://localhost:8000/api/v1/companies | grep -q '"total":4'
       - name: Frontend unit-test fixtures match the API
         run: |
           ./scripts/capture-analytics-fixtures.sh
@@ -281,7 +283,7 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-      - name: Playwright (company, portfolio and risk flows)
+      - name: Playwright (company, portfolio, risk and forecasting flows)
         working-directory: frontend
         env:
           E2E_SEEDED: "1"
