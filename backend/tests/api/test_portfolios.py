@@ -34,7 +34,8 @@ def import_prices(client: TestClient, symbol: str, rows: list[tuple[str, str]], 
 def create(client: TestClient, **body: Any) -> dict[str, Any]:
     response = client.post("/api/v1/portfolios", json={"name": "Synthetic test", **body})
     assert response.status_code == 201, response.text
-    return response.json()
+    created: dict[str, Any] = response.json()
+    return created
 
 
 def add(client: TestClient, pid: int, **body: Any) -> Any:

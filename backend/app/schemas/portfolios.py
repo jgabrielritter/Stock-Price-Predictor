@@ -11,6 +11,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.schemas.common import PlainDecimal
 from app.schemas.market import PriceSourceRef
 
 CostBasisMethod = Literal["fifo", "average_cost"]
@@ -100,10 +101,10 @@ class TransactionIn(BaseModel):
     txn_type: TransactionType
     trade_date: date
     symbol: str | None = Field(default=None, max_length=16)
-    quantity: Decimal | None = Field(default=None, gt=0, max_digits=24, decimal_places=8)
-    price: Decimal | None = Field(default=None, gt=0, max_digits=20, decimal_places=6)
-    fees: Decimal = Field(default=Decimal(0), ge=0, max_digits=20, decimal_places=6)
-    amount: Decimal | None = Field(
+    quantity: PlainDecimal | None = Field(default=None, gt=0, max_digits=24, decimal_places=8)
+    price: PlainDecimal | None = Field(default=None, gt=0, max_digits=20, decimal_places=6)
+    fees: PlainDecimal = Field(default=Decimal(0), ge=0, max_digits=20, decimal_places=6)
+    amount: PlainDecimal | None = Field(
         default=None,
         gt=0,
         description="Cash amount for dividend, deposit, withdrawal and fee. Always positive; "
@@ -111,7 +112,7 @@ class TransactionIn(BaseModel):
         max_digits=20,
         decimal_places=6,
     )
-    split_ratio: Decimal | None = Field(
+    split_ratio: PlainDecimal | None = Field(
         default=None,
         gt=0,
         max_digits=20,
@@ -143,13 +144,15 @@ class TransactionOut(BaseModel):
     txn_type: TransactionType
     trade_date: date
     symbol: str | None
-    quantity: Decimal | None
-    price: Decimal | None
-    fees: Decimal
-    amount: Decimal | None
-    split_ratio: Decimal | None
+    quantity: PlainDecimal | None
+    price: PlainDecimal | None
+    fees: PlainDecimal
+    amount: PlainDecimal | None
+    split_ratio: PlainDecimal | None
     currency: str
-    cash_effect: Decimal = Field(description="Signed change in cash: buys negative, sells positive")
+    cash_effect: PlainDecimal = Field(
+        description="Signed change in cash: buys negative, sells positive"
+    )
     note: str | None
     voided_at: datetime | None
     void_reason: str | None
@@ -180,38 +183,40 @@ class PortfolioWarning(BaseModel):
 class HoldingOut(BaseModel):
     symbol: str
     name: str | None
-    quantity: Decimal
-    cost_basis: Decimal = Field(description="Remaining basis, including buy fees")
-    average_cost: Decimal
-    price: Decimal | None = Field(description="Latest unadjusted close on or before as_of")
+    quantity: PlainDecimal
+    cost_basis: PlainDecimal = Field(description="Remaining basis, including buy fees")
+    average_cost: PlainDecimal
+    price: PlainDecimal | None = Field(description="Latest unadjusted close on or before as_of")
     price_date: date | None
     price_source: PriceSourceRef | None
     price_stale: bool = Field(description="The price is more than 7 days older than as_of")
-    market_value: Decimal | None = Field(description="null when unpriced; excluded from totals")
-    unrealized_pnl: Decimal | None
-    unrealized_return: Decimal | None
-    weight: Decimal | None = Field(description="Share of priced market value plus cash")
-    realized_pnl: Decimal
-    dividends: Decimal
+    market_value: PlainDecimal | None = Field(
+        description="null when unpriced; excluded from totals"
+    )
+    unrealized_pnl: PlainDecimal | None
+    unrealized_return: PlainDecimal | None
+    weight: PlainDecimal | None = Field(description="Share of priced market value plus cash")
+    realized_pnl: PlainDecimal
+    dividends: PlainDecimal
 
 
 class ClosedPositionOut(BaseModel):
     symbol: str
-    realized_pnl: Decimal
-    dividends: Decimal
+    realized_pnl: PlainDecimal
+    dividends: PlainDecimal
 
 
 class HoldingsTotals(BaseModel):
-    cash: Decimal
-    market_value: Decimal = Field(description="Priced positions only")
-    total_value: Decimal = Field(description="Cash plus priced positions")
-    cost_basis: Decimal = Field(description="Of priced positions")
-    unrealized_pnl: Decimal
-    realized_pnl: Decimal
-    dividends: Decimal
-    fees: Decimal = Field(description="Buy, sell and stand-alone fees")
-    deposits: Decimal
-    withdrawals: Decimal
+    cash: PlainDecimal
+    market_value: PlainDecimal = Field(description="Priced positions only")
+    total_value: PlainDecimal = Field(description="Cash plus priced positions")
+    cost_basis: PlainDecimal = Field(description="Of priced positions")
+    unrealized_pnl: PlainDecimal
+    realized_pnl: PlainDecimal
+    dividends: PlainDecimal
+    fees: PlainDecimal = Field(description="Buy, sell and stand-alone fees")
+    deposits: PlainDecimal
+    withdrawals: PlainDecimal
     unpriced_positions: int
 
 
@@ -228,16 +233,16 @@ class Holdings(BaseModel):
 
 class PerformancePoint(BaseModel):
     date: date
-    value: Decimal
-    net_flow: Decimal = Field(description="Deposits minus withdrawals that day")
-    cumulative_return: Decimal = Field(description="Time-weighted, since the start")
-    benchmark_cumulative_return: Decimal | None
+    value: PlainDecimal
+    net_flow: PlainDecimal = Field(description="Deposits minus withdrawals that day")
+    cumulative_return: PlainDecimal = Field(description="Time-weighted, since the start")
+    benchmark_cumulative_return: PlainDecimal | None
 
 
 class BenchmarkOut(BaseModel):
     symbol: str
     basis: Literal["adjusted_close", "close"] | None
-    total_return: Decimal | None
+    total_return: PlainDecimal | None
     source: PriceSourceRef | None
     note: str = Field(
         description="An ETF's adjusted close is a total-return proxy for its index; the fund's "
@@ -255,12 +260,12 @@ class Performance(BaseModel):
     detail: str | None
     start: date | None
     end: date | None
-    twr: Decimal | None = Field(description="Time-weighted return over the period")
-    twr_annualized: Decimal | None = Field(description="Only for periods of a year or more")
-    xirr: Decimal | None = Field(description="Money-weighted annual return")
+    twr: PlainDecimal | None = Field(description="Time-weighted return over the period")
+    twr_annualized: PlainDecimal | None = Field(description="Only for periods of a year or more")
+    xirr: PlainDecimal | None = Field(description="Money-weighted annual return")
     xirr_note: str | None
-    end_value: Decimal | None
-    net_external_flows: Decimal | None
+    end_value: PlainDecimal | None
+    net_external_flows: PlainDecimal | None
     benchmark: BenchmarkOut | None
     benchmark_reason: str | None
     stale_price_days: int = Field(

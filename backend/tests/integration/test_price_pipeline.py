@@ -40,9 +40,10 @@ def run(url: str, *argv: str, provider: Any = None, **settings: Any) -> tuple[in
     out = io.StringIO()
     factory = None
     if provider is not None:
+        chosen: MarketDataProvider = provider
 
         def factory(_: Settings) -> MarketDataProvider:
-            return provider
+            return chosen
 
     code = cli.main(
         ["prices", *argv, "--json"],
@@ -252,3 +253,22 @@ def test_status_lists_coverage_per_source(url: str, tmp_path: Path) -> None:
         }
     ]
     assert {s["code"] for s in data["sources"]} == {"price_csv_import", "tiingo"}
+
+
+def test_e2e_seed_prices_are_stored_as_user_provided_synthetic_rows(db: Engine) -> None:
+    from tests.e2e_seed import SYNTHETIC_PRICES, seed_prices
+
+    seed_prices(db)
+    with db.connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT s.symbol, d.code, count(*), min(p.price_date), max(p.close) "
+                "FROM market_prices p JOIN securities s ON s.id = p.security_id "
+                "JOIN data_sources d ON d.id = p.data_source_id GROUP BY 1, 2 ORDER BY 1"
+            )
+        ).all()
+    assert [(r[0], r[1], r[2], r[3]) for r in rows] == [
+        (symbol, "price_csv_import", 5, date(2024, 1, 2)) for symbol in sorted(SYNTHETIC_PRICES)
+    ]
+    assert {r[0]: r[4] for r in rows} == {"SYNTH-A": Decimal("110"), "SYNTH-IDX": Decimal("420")}
+    assert all(symbol.startswith("SYNTH") for symbol in SYNTHETIC_PRICES)

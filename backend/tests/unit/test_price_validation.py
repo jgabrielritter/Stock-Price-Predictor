@@ -6,16 +6,37 @@ from datetime import date
 from decimal import Decimal
 
 from app.market_data.provider import PriceBar
-from app.market_data.validation import validate_bars, weekdays_between
+from app.market_data.validation import ValidationOutcome, validate_bars, weekdays_between
 
 D = Decimal
 
 
-def bar(day: date, close: str, **extra: str) -> PriceBar:
-    return PriceBar(price_date=day, close=D(close), **{k: D(v) for k, v in extra.items()})
+def _d(value: str | None) -> Decimal | None:
+    return None if value is None else D(value)
 
 
-def types(outcome) -> dict[str, str]:  # type: ignore[no-untyped-def]
+def bar(
+    day: date,
+    close: str,
+    *,
+    open: str | None = None,
+    high: str | None = None,
+    low: str | None = None,
+    dividend: str | None = None,
+    split_ratio: str | None = None,
+) -> PriceBar:
+    return PriceBar(
+        price_date=day,
+        close=D(close),
+        open=_d(open),
+        high=_d(high),
+        low=_d(low),
+        dividend=_d(dividend),
+        split_ratio=_d(split_ratio),
+    )
+
+
+def types(outcome: ValidationOutcome) -> dict[str, str]:
     return {f.validation_type: f.status for f in outcome.findings}
 
 

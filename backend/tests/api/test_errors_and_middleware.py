@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -54,3 +55,27 @@ def test_cors_allows_only_configured_origins(client_without_db) -> None:
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
     denied = client_without_db.get("/api/v1/health", headers={"Origin": "https://evil.test"})
     assert "access-control-allow-origin" not in denied.headers
+
+
+def _preflight(client, method: str):
+    return client.options(
+        "/api/v1/portfolios",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": method,
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+
+@pytest.mark.parametrize("method", ["POST", "PATCH", "DELETE"])
+def test_cors_allows_writes_from_the_browser_only_in_local_environments(
+    client_factory, method: str
+) -> None:
+    local = _preflight(client_factory(finsight_env="development"), method)
+    assert local.status_code == 200
+    assert method in local.headers["access-control-allow-methods"]
+
+    shared = _preflight(client_factory(finsight_env="production"), method)
+    assert shared.status_code == 400
+    assert method not in shared.headers["access-control-allow-methods"]

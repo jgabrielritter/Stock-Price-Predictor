@@ -1,13 +1,13 @@
-"""Securities and stored prices. Decimal fields are serialized as exact decimal strings."""
+"""Securities and stored prices. PlainDecimal fields are serialized as exact decimal strings."""
 
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.common import PlainDecimal
 from app.schemas.pipeline import RunStatus
 
 SecurityType = Literal["stock", "etf", "fund", "other"]
@@ -29,7 +29,7 @@ class PriceCoverage(BaseModel):
     prices: int
     first_date: date
     last_date: date
-    latest_close: Decimal
+    latest_close: PlainDecimal
     warnings: int = Field(description="Stored rows flagged by a validation warning")
 
 
@@ -52,11 +52,11 @@ class SecurityList(BaseModel):
 
 class PriceRow(BaseModel):
     date: date
-    open: Decimal | None
-    high: Decimal | None
-    low: Decimal | None
-    close: Decimal = Field(description="Unadjusted close, as traded")
-    adj_close: Decimal | None = Field(description="The source's own adjusted close")
+    open: PlainDecimal | None
+    high: PlainDecimal | None
+    low: PlainDecimal | None
+    close: PlainDecimal = Field(description="Unadjusted close, as traded")
+    adj_close: PlainDecimal | None = Field(description="The source's own adjusted close")
     volume: int | None
     validation_status: Literal["valid", "warning"]
 
