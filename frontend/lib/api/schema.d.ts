@@ -520,6 +520,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stored reports, newest first (local only) */
+        get: operations["list_reports_api_v1_reports_get"];
+        put?: never;
+        /**
+         * Generate a report and store the file
+         * @description Company and comparison reports are available wherever the API runs. Portfolio, risk and forecast reports are local only, like the data they contain.
+         */
+        post: operations["create_report_api_v1_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report types, formats, which are local only, and the export policy */
+        get: operations["report_types_api_v1_reports_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One stored report's details */
+        get: operations["get_report_api_v1_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a stored report (local only) */
+        delete: operations["delete_report_api_v1_reports__report_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the stored file; its SHA-256 is in the X-Content-SHA256 header */
+        get: operations["download_api_v1_reports__report_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/risk/correlation": {
         parameters: {
             query?: never;
@@ -863,6 +936,31 @@ export interface components {
             /** Tickers */
             tickers: string[];
         };
+        /** CompanySummaryParams */
+        CompanySummaryParams: {
+            /**
+             * Cik
+             * @example 0000320193
+             */
+            cik: string;
+            /**
+             * Periods
+             * @description The latest periods to include
+             * @default 5
+             */
+            periods: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "company_summary";
+            /**
+             * View
+             * @default annual
+             * @enum {string}
+             */
+            view: "annual" | "quarterly" | "ttm";
+        };
         /** ComparedCompany */
         ComparedCompany: {
             /** Cik */
@@ -925,6 +1023,26 @@ export interface components {
              * @enum {string}
              */
             unit: "ratio" | "currency";
+        };
+        /** ComparisonParams */
+        ComparisonParams: {
+            /** Ciks */
+            ciks: string[];
+            /** Fiscal Period */
+            fiscal_period?: ("FY" | "Q1" | "Q2" | "Q3" | "Q4") | null;
+            /** Fiscal Year */
+            fiscal_year?: number | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "comparison";
+            /**
+             * View
+             * @default annual
+             * @enum {string}
+             */
+            view: "annual" | "quarterly" | "ttm";
         };
         /** ComparisonResult */
         ComparisonResult: {
@@ -1450,6 +1568,16 @@ export interface components {
              * @description Distinct filing dates replayed for point-in-time backtest origins
              */
             vintages: number | null;
+        };
+        /** ForecastParams */
+        ForecastParams: {
+            /** Run Id */
+            run_id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "forecast";
         };
         /** ForecastPointOut */
         ForecastPointOut: {
@@ -2565,6 +2693,21 @@ export interface components {
              */
             updated_at: string;
         };
+        /** PortfolioParams */
+        PortfolioParams: {
+            /**
+             * As Of
+             * @description Holdings date (default: latest)
+             */
+            as_of?: string | null;
+            /** Portfolio Id */
+            portfolio_id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "portfolio";
+        };
         /** PortfolioPatch */
         PortfolioPatch: {
             /**
@@ -2609,6 +2752,24 @@ export interface components {
             /** Warnings */
             warnings: components["schemas"]["RiskWarning"][];
             window: components["schemas"]["RiskWindow"];
+        };
+        /** PortfolioRiskParams */
+        PortfolioRiskParams: {
+            /** End */
+            end?: string | null;
+            /** Portfolio Id */
+            portfolio_id: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "portfolio_risk";
+            /**
+             * Window
+             * @description Daily return observations (252 ≈ one year)
+             * @default 252
+             */
+            window: number;
         };
         /** PortfolioWarning */
         PortfolioWarning: {
@@ -3047,6 +3208,104 @@ export interface components {
             /** Ticker Map Entries */
             ticker_map_entries: number;
         };
+        /** ReportCatalog */
+        ReportCatalog: {
+            /** Export Policy */
+            export_policy: string;
+            /** Types */
+            types: components["schemas"]["ReportTypeInfo"][];
+        };
+        /** ReportCreate */
+        ReportCreate: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "csv" | "xlsx" | "pdf";
+            /** Params */
+            params: components["schemas"]["CompanySummaryParams"] | components["schemas"]["ComparisonParams"] | components["schemas"]["PortfolioParams"] | components["schemas"]["SecurityRiskParams"] | components["schemas"]["PortfolioRiskParams"] | components["schemas"]["ForecastParams"];
+        };
+        /** ReportList */
+        ReportList: {
+            /** Items */
+            items: components["schemas"]["ReportOut"][];
+        };
+        /** ReportOut */
+        ReportOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data As Of */
+            data_as_of: string | null;
+            /**
+             * Download Path
+             * @description API path of the file, e.g. /api/v1/reports/3/download
+             */
+            download_path: string;
+            /**
+             * File Format
+             * @enum {string}
+             */
+            file_format: "csv" | "xlsx" | "pdf";
+            /** File Name */
+            file_name: string;
+            /** Generator Version */
+            generator_version: string;
+            /** Id */
+            id: number;
+            /** Local Only */
+            local_only: boolean;
+            /** Media Type */
+            media_type: string;
+            /** Methodology Version */
+            methodology_version: string | null;
+            /**
+             * Notices
+             * @description Values withheld by licence and other omissions
+             */
+            notices: string[];
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * Report Type
+             * @enum {string}
+             */
+            report_type: "company_summary" | "comparison" | "portfolio" | "security_risk" | "portfolio_risk" | "forecast";
+            /**
+             * Sha256
+             * @description SHA-256 of the stored file, hex; the download is identical
+             */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Subject */
+            subject: string;
+            /** Title */
+            title: string;
+        };
+        /** ReportTypeInfo */
+        ReportTypeInfo: {
+            /** Description */
+            description: string;
+            /** Formats */
+            formats: ("csv" | "xlsx" | "pdf")[];
+            /** Label */
+            label: string;
+            /**
+             * Local Only
+             * @description Served only when FINSIGHT_ENV is development or test (no login yet)
+             */
+            local_only: boolean;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "company_summary" | "comparison" | "portfolio" | "security_risk" | "portfolio_risk" | "forecast";
+        };
         /** ReturnMeasures */
         ReturnMeasures: {
             beta: components["schemas"]["RiskMeasure"];
@@ -3212,6 +3471,33 @@ export interface components {
             /** Warnings */
             warnings: components["schemas"]["RiskWarning"][];
             window: components["schemas"]["RiskWindow"];
+        };
+        /** SecurityRiskParams */
+        SecurityRiskParams: {
+            /**
+             * Benchmark
+             * @default SPY
+             * @example SPY
+             */
+            benchmark: string;
+            /** End */
+            end?: string | null;
+            /**
+             * Symbol
+             * @example SPY
+             */
+            symbol: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "security_risk";
+            /**
+             * Window
+             * @description Daily return observations (252 ≈ one year)
+             * @default 252
+             */
+            window: number;
         };
         /** SensitivityRowOut */
         SensitivityRowOut: {
@@ -5435,6 +5721,325 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MappingRegistry"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportList"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    report_types_api_v1_reports_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCatalog"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    delete_report_api_v1_reports__report_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    download_api_v1_reports__report_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stored file, exactly as generated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Invalid request parameters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Database not configured or unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

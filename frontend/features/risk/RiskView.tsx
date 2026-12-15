@@ -10,6 +10,7 @@ import { isLocalOnlyRefusal } from "@/features/portfolios/labels";
 import type { CorrelationMatrix, Security } from "@/lib/api/client";
 import { useCorrelation, useSecurities, useSecurityRisk } from "@/lib/api/queries";
 import { formatCount, parseDecimal } from "@/lib/format";
+import { ExportMenu } from "@/features/reports/ExportMenu";
 
 import { WINDOW_LABELS, WINDOW_TITLES, WINDOWS, reasonLabel, type WindowOption } from "./labels";
 import { ReturnMeasureGrid, RiskContext, RiskWarnings } from "./Measures";
@@ -87,6 +88,7 @@ function SecurityRiskPanel({ symbols }: { symbols: string[] }) {
             />
             <ReturnMeasureGrid measures={query.data.measures} />
             <RiskWarnings warnings={query.data.warnings} />
+            <ExportMenu params={{ type: "security_risk", symbol, window: Number(window), benchmark }} label="Export security risk" />
           </div>
         ) : null}
       </div>

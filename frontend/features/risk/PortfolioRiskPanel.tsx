@@ -8,6 +8,7 @@ import { Segmented } from "@/features/analytics/ViewToggle";
 import type { PortfolioRisk } from "@/lib/api/client";
 import { usePortfolioRisk } from "@/lib/api/queries";
 import { formatDate, formatMoney, formatPercent, parseDecimal } from "@/lib/format";
+import { ExportMenu } from "@/features/reports/ExportMenu";
 
 import { WINDOW_LABELS, WINDOW_TITLES, WINDOWS, type WindowOption } from "./labels";
 import { ConcentrationGrid, ReturnMeasureGrid, RiskContext, RiskWarnings } from "./Measures";
@@ -91,6 +92,7 @@ export function PortfolioRiskPanel({ portfolioId }: { portfolioId: number }) {
             <p className="text-xs text-faint">{sector.classification}</p>
           </section>
           <RiskWarnings warnings={risk.warnings} />
+          <ExportMenu params={{ type: "portfolio_risk", portfolio_id: portfolioId, window: Number(window) }} label="Export portfolio risk" />
         </div>
       ) : null}
     </Panel>

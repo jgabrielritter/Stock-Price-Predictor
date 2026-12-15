@@ -100,10 +100,10 @@ export const MODULES: readonly ModuleEntry[] = [
     label: "Reports",
     title: "Reports",
     description:
-      "CSV, Excel and PDF exports that carry their sources, methodology and limitations.",
+      "CSV, Excel and PDF exports that match the app's values and carry their sources, methodology and limitations.",
     group: "Output and system",
     phase: 7,
-    available: false,
+    available: true,
   },
   {
     id: "data-sources",

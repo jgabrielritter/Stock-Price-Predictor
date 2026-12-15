@@ -1,8 +1,8 @@
 # Data Dictionary
 
-Status: the **provenance tables** (`data_sources`, `ingestion_runs`, `validation_results`, Phase 1) and the **SEC pipeline tables** (Phase 2, migration `0002`) are **implemented**. Every other table on this page is **proposed** and is introduced by the phase that first needs it (shown in each heading). Types are PostgreSQL.
+Status: every table on this page is **implemented**, through Phase 7 (migrations `0001`–`0006`); each heading names the phase that introduced it. Types are PostgreSQL.
 
-Naming: implemented tables use **plural** names. Proposed tables below keep their Phase 0 singular names for readability, and will be created with plural names (`companies`, `securities`, `filings` …) when implemented. All tables have `created_at timestamptz not null default now()`; mutable tables also have `updated_at`. Proposed-table summaries omit these columns for brevity.
+Naming: tables use **plural** names (`companies`, `securities`, `generated_reports` …). Most tables have `created_at timestamptz not null default now()`, and mutable ones also have `updated_at`; child rows that live and die with their parent (such as `forecast_points`) do not.
 
 ## Design principles
 
@@ -23,8 +23,8 @@ metric + concept mapping registry: version-controlled code, not tables (app/refe
 companies 0..1─* securities 1─* market_prices ; securities 1─* corporate_actions   (implemented, Phase 4)
 portfolios 1─* portfolio_transactions *─1 securities ; portfolios *─0..1 securities (benchmark)
 data_sources 1─* reference_rate_observations (risk-free rate)            (implemented, Phase 5)
-forecast_run 1─* forecast_point ; forecast_run 1─* forecast_evaluation
-generated_report
+forecast_runs 1─* forecast_points ; forecast_runs 1─* forecast_evaluations  (implemented, Phase 6)
+generated_reports (the stored file, its parameters and SHA-256)           (implemented, Phase 7)
 ```
 
 Tables from the brief that are deliberately **not** created:
@@ -415,7 +415,27 @@ Migration `0005`. Rules: [FINANCIAL_METHODOLOGY.md §6](FINANCIAL_METHODOLOGY.md
 
 Deviations from the Phase 0 proposal: the subject is a `cik` (companies are keyed by CIK) or a `security_id`; `as_of` is a date compared with `filed_date` (the stored filing date; SEC acceptance times are not stored); the return target is `log_return` with the horizon in `horizon` rather than in the target name; evaluations hold one row per series instead of one per metric, so each baseline is a row of its own; `code_version` is replaced by `model_version`.
 
-## Reports — Phase 7
+## Reports — implemented (Phase 7)
 
-### `generated_report`
-(`id`, `report_type`, `params jsonb`, `data_as_of`, `methodology_version`, `file_format`, `sha256`, `storage_path`, `generated_at`). Exports are regenerated from the same service calls as the UI, and `sha256` makes reconciliation auditable.
+Migration `0006`. Formats and gating: [REPORTS.md](REPORTS.md).
+
+### `generated_reports`
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint PK | |
+| report_type | text | `company_summary` · `comparison` · `portfolio` · `security_risk` · `portfolio_risk` · `forecast` (CHECK) |
+| title, subject | text | As shown in the file and the history |
+| file_format | text | `csv` · `xlsx` · `pdf` (CHECK) |
+| media_type, file_name | text | Served on download |
+| content | bytea | The exact bytes generated. Not loaded with the row; read only for a download |
+| size_bytes | integer | CHECK `size_bytes = octet_length(content)` |
+| sha256 | text | Lower-case hex. CHECK `sha256 = encode(sha256(content), 'hex')`, so the database rejects a checksum that does not match the bytes |
+| params | jsonb | The validated request parameters, including `type` |
+| data_as_of | date null | Latest filing date (company, comparison), `as_of` (portfolio), window end (risk) or run as-of date (forecast) |
+| methodology_version | text null | The methodology the figures follow |
+| generator_version | text | Version of the report builders and renderers (`reports-1`) |
+| local_only | boolean | Whether the report is served only in development and test |
+| notices | jsonb | Notices shown with the report, e.g. how many raw values were withheld and why |
+| created_at | timestamptz | Index `ix_generated_reports_created_at` |
+
+Deviations from the Phase 0 proposal: the file is stored in the database (`content`) instead of at a `storage_path`, so a report and its checksum cannot drift apart and backups include it; `generated_at` is `created_at`; `title`, `subject`, `media_type`, `file_name`, `size_bytes`, `generator_version`, `local_only` and `notices` were added.

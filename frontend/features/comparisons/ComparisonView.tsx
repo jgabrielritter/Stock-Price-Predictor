@@ -10,6 +10,7 @@ import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import type { AlignmentWarning, AnalyticsView, Comparison, ComparisonQuery } from "@/lib/api/client";
 import { useCompanies, useCompany, useComparison } from "@/lib/api/queries";
 import { formatDate } from "@/lib/format";
+import { ExportMenu } from "@/features/reports/ExportMenu";
 
 import {
   METRIC_CATEGORY_LABELS,
@@ -390,6 +391,16 @@ export function ComparisonView() {
               Methodology version {query.data.methodology_version}. Values are not converted between
               currencies.
             </p>
+            <ExportMenu
+              params={{
+                type: "comparison",
+                ciks: state.ciks,
+                view: query.data.view,
+                fiscal_year: query.data.fiscal_year,
+                fiscal_period: query.data.fiscal_period,
+              }}
+              label="Export comparison"
+            />
           </div>
         ) : null}
       </Panel>

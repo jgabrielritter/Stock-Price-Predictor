@@ -271,7 +271,7 @@ Then build and start the frontend against that API (`NEXT_PUBLIC_API_BASE_URL=ht
 E2E_SEEDED=1 npx playwright test --trace off
 ```
 
-`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`, `e2e/risk.seeded.spec.ts`, `e2e/forecasting.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio and risk flows need the API in development or test mode (the default). The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
+`E2E_SEEDED=1` selects only the seeded specs (`e2e/seeded.spec.ts`, `e2e/portfolios.seeded.spec.ts`, `e2e/risk.seeded.spec.ts`, `e2e/forecasting.seeded.spec.ts`, `e2e/reports.seeded.spec.ts`); without it, they are skipped and the default suite expects an empty database. The portfolio, risk, forecasting and report flows need the API in development or test mode (the default). The report flow deletes every stored report before and after it runs, so use a throwaway database. The Vitest fixtures in `frontend/tests/fixtures/analytics/` are API responses captured from this seeded API by `./scripts/capture-analytics-fixtures.sh` (timestamps pinned); recapture them after changing an analytics response.
 
 ## 4. API contract and generated types
 
@@ -292,8 +292,8 @@ Commit the result. CI regenerates both files and fails if they differ from what 
 | Backend | `uv sync --frozen`, ruff, ruff format check, mypy strict, `alembic upgrade head`, `alembic check`, downgrade to base and upgrade again, pytest against a PostgreSQL 16 service with `FINSIGHT_REQUIRE_DB_TESTS=1`; checks that the SEC fixtures match their generator, that the SEC CLI exits 3 without a contact address, and that `sec status` reads the migrated database |
 | Frontend | `npm ci`, ESLint, `tsc`, Vitest, `next build` |
 | API contract | Regenerates the OpenAPI document and TypeScript types; fails on any diff |
-| Docker Compose + Playwright | `docker compose up --build --wait` with no `.env` (as in a fresh clone); checks that the migration job exited 0; smoke-tests the endpoints (including an empty `/companies` and the SEC mapping registry); runs Playwright (desktop and mobile); stops the database and checks that `/health/database` returns 503 `unavailable` while `/health` stays 200 |
-| Seeded analytics flow | PostgreSQL service with a `finsight_e2e` database seeded by `tests/e2e_seed.py` from the SYNTHETIC fixtures; API and production frontend started on it; checks that the captured Vitest fixtures still match the API; runs `e2e/seeded.spec.ts` with `E2E_SEEDED=1` |
+| Docker Compose + Playwright | `docker compose up --build --wait` with no `.env` (as in a fresh clone); checks that the migration job exited 0; smoke-tests the endpoints (including an empty `/companies`, the SEC mapping registry, the report catalog and an empty report history); runs Playwright (desktop and mobile); stops the database and checks that `/health/database` returns 503 `unavailable` while `/health` stays 200 |
+| Seeded analytics flow | PostgreSQL service with a `finsight_e2e` database seeded by `tests/e2e_seed.py` from the SYNTHETIC fixtures; API and production frontend started on it; checks that the captured Vitest fixtures still match the API; runs every `*.seeded.spec.ts` (company, portfolio, risk, forecasting and report flows) with `E2E_SEEDED=1` |
 
 No job uses secrets or contacts SEC EDGAR, Yahoo Finance or any other data provider. CI passing therefore says nothing about live SEC access.
 
@@ -306,6 +306,7 @@ The original Random Forest script and its audit reproduction were removed after 
 * **Documentation links** in the web app point to `docs/` on the `main` branch. They resolve once this branch is merged.
 * **`NEXT_PUBLIC_API_BASE_URL` is a build-time value.** One image cannot be pointed at different APIs without a rebuild. This is acceptable for local and single-host use; revisit when a deployment target is chosen (Phase 8).
 * **No authentication or rate limiting.** Portfolios (Phase 4) belong to one implicit owner and are served only in development and test, with browser writes allowed only there ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts are required before any shared deployment.
+* **Reports in a shared deployment.** Company and comparison reports are served everywhere, but the browser can create them there only from a web app on the API's origin, and creation has no rate limit or retention yet ([REPORTS.md §8](REPORTS.md#8-known-limitations)).
 * **Live Tiingo refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)).
 * **Live FRED refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §7.2](MARKET_DATA.md#72-fred)).
 * **Live SEC ingestion is unverified.** See the checklist in [SEC_INGESTION.md §9](SEC_INGESTION.md#9-live-verification-checklist).

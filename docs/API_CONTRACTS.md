@@ -1,6 +1,6 @@
 # API Contracts — v1
 
-Status: **Phase 1 implemented** (section 2). Sections 3 onward are **proposed** and will be finalised in their phases.
+Status: **implemented through Phase 7.** Sections 2–8 describe the endpoints each phase added, with deviations from the Phase 0 plan.
 
 The authoritative contract is the OpenAPI document the API serves at `/api/v1/openapi.json` (interactive docs at `/api/v1/docs`). A copy is committed as `frontend/lib/api/openapi.json`, and the frontend's TypeScript types (`frontend/lib/api/schema.d.ts`) are generated from it. CI regenerates both and fails if they differ from the committed files, so the client cannot silently drift from the API.
 
@@ -257,11 +257,21 @@ Deviations from the Phase 0 plan: securities are addressed by `symbol` and the c
 
 Deviations from the Phase 0 plan: the entity is a `cik` or a `symbol`; `/forecasts/accuracy` groups by series and filters by target only; a model catalog, a run list and delete were added.
 
-## 8. Later phases (shapes to be finalized in their phase)
+## 8. Phase 7 endpoints (reports, implemented)
 
-| Phase | Method | Path |
-|---|---|---|
-| 7 | POST | `/reports` (type, params, format `csv`·`xlsx`·`pdf`) → 202 with report id |
-| 7 | GET | `/reports/{id}`, `/reports/{id}/download` |
+Company and comparison reports are served everywhere. Portfolio, risk and forecast reports, and the report history, are **local only**, like §5. Reports, formats and export gating: [REPORTS.md](REPORTS.md).
+
+| Method | Path | Body / query | Response |
+|---|---|---|---|
+| GET | `/reports/types` | — | `ReportCatalog`: `types[]` (`type`, `label`, `description`, `formats`, `local_only`) and `export_policy` (the gating rule in words) |
+| POST | `/reports` | `ReportCreate`: `format` (`csv`, `xlsx`, `pdf`) and `params`, chosen by `params.type`: `company_summary` (`cik`, `view`, `periods` 1–20, default 5); `comparison` (`ciks` 2–6, `view`, optional `fiscal_year` and `fiscal_period`); `portfolio` (`portfolio_id`, optional `as_of`); `security_risk` (`symbol`, `window` 60–2,520, default 252, `benchmark` default `SPY`, optional `end`); `portfolio_risk` (`portfolio_id`, `window`, optional `end`); `forecast` (`run_id`) | `201 ReportOut`: `id`, `report_type`, `title`, `subject`, `file_format`, `media_type`, `file_name`, `size_bytes`, `sha256`, `params`, `data_as_of`, `methodology_version`, `generator_version`, `local_only`, `notices[]` (e.g. withheld values), `created_at`, `download_path`. `404` for an unknown company, portfolio, security or run; `422` for invalid parameters, a subject without data, or a file over 10 MiB; `403 local-only-feature` for a local-only type outside development and test. Generation is synchronous |
+| GET | `/reports` | — | `ReportList`: `items[]` of `ReportOut`, newest first, at most 500. Local only |
+| GET | `/reports/{id}` | — | `ReportOut`. A local-only report is `403` outside development and test |
+| GET | `/reports/{id}/download` | — | The stored bytes with the report's media type, `Content-Disposition: attachment`, `X-Content-SHA256`, a strong `ETag`, `Cache-Control: private, no-cache` and `nosniff`. Same access rule as `GET /reports/{id}` |
+| DELETE | `/reports/{id}` | — | `204`. Local only |
+
+Deviations from the Phase 0 plan: `POST /reports` returns `201` with the finished report instead of `202` with a job id, because generation takes well under a second and the owner chose synchronous generation without a job queue; `params.type` carries the type; a catalog, a list and delete were added.
+
+In a shared deployment, CORS still allows only `GET` from the browser, so company and comparison reports are created there with a direct request, or by serving the web app from the API's origin ([REPORTS.md §8](REPORTS.md#8-known-limitations)).
 
 All portfolio endpoints need accounts before any shared deployment ([ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-baseline)).

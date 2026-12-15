@@ -75,6 +75,8 @@ It must also surface rate-limit and authorization failures as typed errors; they
 ### Display and export gating
 `data_source.redistribution_allowed = false` means raw prices may be **charted for the logged-in user** but are excluded from CSV/Excel/PDF exports and from any public demo. Derived analytics (returns, volatility) are shown with attribution. Whether that is permissible depends on the chosen provider's terms; confirm with the provider before a public launch.
 
+As implemented in Phase 7 ([REPORTS.md §3](REPORTS.md#3-export-gating)): exports include raw values from SEC EDGAR and from the owner's own CSV imports (`user_provided`, labelled unverified), and withhold raw values from Tiingo, FRED and any source missing from the registry, with a note in the cell and a notice at the top of the report. Derived figures are included, with the source's attribution in the Sources appendix.
+
 ## 3. Benchmarks and risk-free rate
 
 * **Benchmark:** use a liquid ETF (SPY for US large-cap) as a total-return proxy via adjusted close, from the same price provider. Index levels themselves are licensed by index providers. ETF expense ratios make the proxy slightly understate the index; this is documented in the UI.

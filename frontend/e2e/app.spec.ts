@@ -41,9 +41,12 @@ test("every navigation destination opens with its title", async ({ page }) => {
   }
 });
 
-test("unbuilt modules say so instead of showing data", async ({ page }) => {
+test("reports start empty in a fresh local stack and offer nothing to export", async ({ page }) => {
   await page.goto("/reports");
-  await expect(page.getByRole("heading", { name: "Not built yet" })).toBeVisible();
+  await expect(page.getByText("No reports yet")).toBeVisible();
+  const form = page.getByRole("form", { name: "Create a report" });
+  await expect(form.getByText("No company data has been ingested yet.")).toBeVisible();
+  await expect(form.getByRole("button", { name: "Create report" })).toBeDisabled();
 });
 
 test("forecasting starts with no runs in a fresh local stack, and forecasts nothing by itself", async ({ page }) => {

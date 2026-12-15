@@ -11,6 +11,7 @@ import { SourceBadge } from "@/features/portfolios/PricesPanel";
 import type { ForecastEvaluation, ForecastRunDetail, ForecastSeries } from "@/lib/api/client";
 import { useDeleteForecastRun } from "@/lib/api/queries";
 import { formatCount, formatDate, formatDateTime, formatMultiple, formatPercent } from "@/lib/format";
+import { ExportMenu } from "@/features/reports/ExportMenu";
 
 import { ForecastChart, type ForecastChartPoint } from "./ForecastChart";
 import { horizonLabel, seriesLabel, TARGET_LABELS, valueFormatter, VERDICT_LABELS, VERDICT_TONES } from "./labels";
@@ -424,6 +425,7 @@ export function RunDetail({ run, onDeleted }: { run: ForecastRunDetail; onDelete
             ))}
           </ul>
         </section>
+        <ExportMenu params={{ type: "forecast", run_id: run.id }} label="Export forecast" />
         <DeleteRun run={run} onDeleted={onDeleted} />
       </div>
     </Panel>
