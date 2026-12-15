@@ -145,11 +145,22 @@ def test_price_sources_are_registered_without_credentials(db: Engine) -> None:
         "SELECT code, enabled, source_type, configuration FROM data_sources"
         " WHERE source_type = 'market_prices' ORDER BY code",
     ).all()
-    assert [(r[0], r[1]) for r in rows] == [("price_csv_import", True), ("tiingo", True)]
-    for row in rows:
-        assert find_secret_like_keys(row[3]) == []
-        assert row[3]["redistribution_allowed"] is False
-    assert rows[0][3]["user_provided"] is True
+    assert [(r[0], r[1]) for r in rows] == [
+        ("demo_synthetic", True),
+        ("price_csv_import", True),
+        ("tiingo", True),
+    ]
+    configs = {row[0]: row[3] for row in rows}
+    for config in configs.values():
+        assert find_secret_like_keys(config) == []
+    # Third-party and user-supplied prices are never redistributed; the generated demo prices
+    # are FinSight's own and are labelled synthetic (migration 0007).
+    assert configs["tiingo"]["redistribution_allowed"] is False
+    assert configs["price_csv_import"]["redistribution_allowed"] is False
+    assert configs["price_csv_import"]["user_provided"] is True
+    assert configs["demo_synthetic"]["redistribution_allowed"] is True
+    assert configs["demo_synthetic"]["synthetic"] is True
+    assert configs["demo_synthetic"]["user_provided"] is False
 
 
 def test_price_run_types_and_subject_types_are_allowed(db: Engine, ids: dict[str, int]) -> None:

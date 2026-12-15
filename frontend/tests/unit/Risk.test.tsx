@@ -167,6 +167,8 @@ describe("RiskView", () => {
     });
     renderWithClient(<RiskView />);
     expect(await screen.findByText("Risk analytics are off on this deployment")).toBeInTheDocument();
+    // The demo portfolio's risk is public, on its own page.
+    expect(screen.getByRole("link", { name: "open Portfolios" })).toHaveAttribute("href", "/portfolios");
   });
 
   it("says why Sharpe and beta are unavailable instead of assuming a rate", async () => {

@@ -1,0 +1,8 @@
+# Companies a shared deployment ingests from SEC EDGAR (real, public filings), one ticker or
+# CIK per line. Read by deploy/seed-demo.sh; edit freely. These are SEC company filings only:
+# no market prices are fetched for them, and the demo portfolio uses invented DEMO-* securities.
+AAPL
+MSFT
+KO
+JNJ
+WMT

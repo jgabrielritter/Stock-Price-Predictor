@@ -54,7 +54,7 @@ import {
   writeErrorLines,
 } from "./labels";
 import { PerformanceChart, type PerformanceChartPoint } from "./PerformanceChart";
-import { LocalOnlyNotice } from "./PortfoliosView";
+import { DemoScopeNote, LocalOnlyNotice } from "./PortfoliosView";
 import { SourceBadge } from "./PricesPanel";
 
 const METHODS = ["fifo", "average_cost"] as const;
@@ -153,7 +153,7 @@ function HoldingsPanel({ holdings }: { holdings: Holdings }) {
                   <td className="py-2 pr-4 text-right tabular-nums">{formatPrice(parseDecimal(holding.average_cost))}</td>
                   <td className="py-2 pr-4 text-right tabular-nums">
                     {holding.price === null ? (
-                      <span className="text-warn">No price</span>
+                      <span className="text-warn">{holding.market_value === null ? "No price" : "Withheld"}</span>
                     ) : (
                       <>
                         {formatPrice(parseDecimal(holding.price))}
@@ -492,7 +492,7 @@ function VoidControl({ portfolioId, txn }: { portfolioId: number; txn: Transacti
   );
 }
 
-function LedgerPanel({ portfolioId }: { portfolioId: number }) {
+function LedgerPanel({ portfolioId, readOnly }: { portfolioId: number; readOnly: boolean }) {
   const query = useTransactions(portfolioId);
   return (
     <Panel
@@ -500,11 +500,13 @@ function LedgerPanel({ portfolioId }: { portfolioId: number }) {
       description="Every transaction in trade-date order. Voided entries are kept, struck through, and left out of every figure."
     >
       <div className="space-y-6">
-        <AddTransactionForm portfolioId={portfolioId} />
+        {readOnly ? null : <AddTransactionForm portfolioId={portfolioId} />}
         {query.isPending ? <LoadingRows label="Loading transactions" /> : null}
         {query.isError ? <ErrorNotice error={query.error} onRetry={() => void query.refetch()} /> : null}
         {query.data && query.data.items.length === 0 ? (
-          <EmptyNotice title="No transactions yet">Start with a deposit, then record your buys.</EmptyNotice>
+          <EmptyNotice title="No transactions yet">
+            {readOnly ? "This demo portfolio has no transactions." : "Start with a deposit, then record your buys."}
+          </EmptyNotice>
         ) : null}
         {query.data && query.data.items.length > 0 ? (
           <div className="relative overflow-x-auto">
@@ -536,7 +538,7 @@ function LedgerPanel({ portfolioId }: { portfolioId: number }) {
                         {txn.note ? <span className="block text-xs text-faint">{txn.note}</span> : null}
                       </td>
                       <td className={`py-2 pr-4 text-right tabular-nums ${voided ? "line-through" : ""}`}>{signedMoney(txn.cash_effect)}</td>
-                      <td className="py-2 text-right">{voided ? null : <VoidControl portfolioId={portfolioId} txn={txn} />}</td>
+                      <td className="py-2 text-right">{voided || readOnly ? null : <VoidControl portfolioId={portfolioId} txn={txn} />}</td>
                     </tr>
                   );
                 })}
@@ -671,8 +673,13 @@ export function PortfolioDetail({ id }: { id: string }) {
           <span>{COST_BASIS_LABELS[portfolio.cost_basis_method]} cost basis</span>
           <span>Benchmark: {portfolio.benchmark_symbol ?? "none"}</span>
           <span>{portfolio.base_currency}</span>
-          {portfolio.is_demo ? <StatusIndicator tone="planned" label="Demo data" /> : null}
+          {portfolio.is_demo ? <StatusIndicator tone="planned" label="Demo data (synthetic)" /> : null}
         </p>
+        {portfolio.read_only ? (
+          <div className="mt-3">
+            <DemoScopeNote />
+          </div>
+        ) : null}
         <div className="mt-4">
           <ExportMenu params={{ type: "portfolio", portfolio_id: portfolio.id }} label="Export portfolio" />
         </div>
@@ -680,8 +687,8 @@ export function PortfolioDetail({ id }: { id: string }) {
       <HoldingsSection portfolioId={portfolio.id} />
       <PerformancePanel portfolioId={portfolio.id} />
       <PortfolioRiskPanel portfolioId={portfolio.id} />
-      <LedgerPanel portfolioId={portfolio.id} />
-      <SettingsPanel key={portfolio.id} portfolio={portfolio} />
+      <LedgerPanel portfolioId={portfolio.id} readOnly={portfolio.read_only} />
+      {portfolio.read_only ? null : <SettingsPanel key={portfolio.id} portfolio={portfolio} />}
     </div>
   );
 }

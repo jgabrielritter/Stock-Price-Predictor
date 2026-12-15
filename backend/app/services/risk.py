@@ -347,26 +347,33 @@ def _divisions(session: Session, symbols: list[str]) -> dict[str, tuple[str | No
     securities = {
         s.symbol: s for s in session.scalars(select(Security).where(Security.symbol.in_(symbols)))
     }
+    unlinked = [symbol for symbol in symbols if not getattr(securities.get(symbol), "cik", None)]
+    by_ticker: dict[str, set[str]] = {}
+    if unlinked:
+        for ticker, cik in session.execute(
+            select(CompanyIdentifier.value, CompanyIdentifier.cik).where(
+                CompanyIdentifier.identifier_type == "ticker",
+                CompanyIdentifier.value.in_(unlinked),
+                CompanyIdentifier.is_current.is_(True),
+            )
+        ):
+            by_ticker.setdefault(ticker, set()).add(cik)
+    chosen: dict[str, str] = {}
     for symbol in symbols:
         security = securities.get(symbol)
-        ciks: set[str] = set()
-        if security is not None and security.cik:
-            ciks = {security.cik}
-        else:
-            ciks = set(
-                session.scalars(
-                    select(CompanyIdentifier.cik).where(
-                        CompanyIdentifier.identifier_type == "ticker",
-                        CompanyIdentifier.value == symbol,
-                        CompanyIdentifier.is_current.is_(True),
-                    )
-                )
-            )
-        if len(ciks) != 1:
-            continue
-        company = session.get(Company, next(iter(ciks)))
-        if company is not None and company.sic_code:
-            result[symbol] = (company.sic_code, sic_division(company.sic_code))
+        ciks = {security.cik} if security is not None and security.cik else by_ticker.get(symbol)
+        if ciks and len(ciks) == 1:
+            chosen[symbol] = next(iter(ciks))
+    if not chosen:
+        return result
+    rows = session.execute(
+        select(Company.cik, Company.sic_code).where(Company.cik.in_(set(chosen.values())))
+    ).all()
+    sic_codes = dict(rows)
+    for symbol, cik in chosen.items():
+        sic = sic_codes.get(cik)
+        if sic:
+            result[symbol] = (sic, sic_division(sic))
     return result
 
 

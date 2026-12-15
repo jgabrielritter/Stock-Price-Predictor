@@ -28,7 +28,6 @@ def test_local_only_endpoints_are_refused_in_production(
         ("get", "/api/v1/securities"),
         ("get", "/api/v1/securities/SYNTH-A/prices"),
         ("post", "/api/v1/prices/imports"),
-        ("get", "/api/v1/portfolios"),
         ("post", "/api/v1/portfolios"),
         ("get", "/api/v1/portfolios/1/holdings"),
     ]:
@@ -37,6 +36,9 @@ def test_local_only_endpoints_are_refused_in_production(
         body = response.json()
         assert body["type"] == "urn:finsight:problem:local-only-feature"
         assert "FINSIGHT_ENV=production" in body["detail"]
+    # The portfolio list answers, with demo portfolios only (none here) and read-only.
+    listed = client.get("/api/v1/portfolios").json()
+    assert (listed["items"], listed["read_only"]) == ([], True)
     # Fundamentals stay available.
     assert client.get("/api/v1/data-sources").status_code == 200
 

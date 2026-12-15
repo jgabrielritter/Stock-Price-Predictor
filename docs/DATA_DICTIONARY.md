@@ -1,6 +1,6 @@
 # Data Dictionary
 
-Status: every table on this page is **implemented**, through Phase 7 (migrations `0001`–`0006`); each heading names the phase that introduced it. Types are PostgreSQL.
+Status: every table on this page is **implemented**, through Phase 8 (migrations `0001`–`0007`); each heading names the phase that introduced it. Types are PostgreSQL.
 
 Naming: tables use **plural** names (`companies`, `securities`, `generated_reports` …). Most tables have `created_at timestamptz not null default now()`, and mutable ones also have `updated_at`; child rows that live and die with their parent (such as `forecast_points`) do not.
 
@@ -255,6 +255,8 @@ Statements, ratios and comparisons are calculated on request from `normalized_fa
 
 Sources, the CSV format and the checks are in [MARKET_DATA.md](MARKET_DATA.md). `ingestion_runs.run_type` gained `price_import` and `price_refresh`.
 
+**Demo prices (Phase 8).** Migration `0007` (`20261215_0007_demo_price_source.py`) adds one `data_sources` row, `demo_synthetic`: `source_type = 'market_prices'`, configuration `synthetic: true` and `redistribution_allowed: true`. Its prices are invented by `app/demo/synthetic.py` for four securities whose symbols start with `DEMO-` and whose names end in `(SYNTHETIC)`. They are stored through the same price pipeline, as `price_import` runs, and are never attached to a real ticker. No table was added.
+
 ### `securities`
 | Column | Type | Notes |
 |---|---|---|
@@ -273,7 +275,7 @@ A symbol typed into a portfolio transaction creates a bare row (symbol only), so
 |---|---|---|
 | security_id | FK → `securities.id` | `ON DELETE CASCADE` |
 | price_date | date | Trading date as supplied |
-| data_source_id | FK → `data_sources.id` | `price_csv_import` or `tiingo` |
+| data_source_id | FK → `data_sources.id` | `price_csv_import`, `tiingo` or `demo_synthetic` (Phase 8) |
 | open, high, low | numeric(20,6) null | As supplied. Checks: positive, high ≥ low, open within [low, high] |
 | close | numeric(20,6) | **Unadjusted**, positive, within [low, high] |
 | adj_close | numeric(20,6) null | The source's split- and dividend-adjusted close; only stored if supplied |
@@ -333,10 +335,10 @@ Rules: [FINANCIAL_METHODOLOGY.md §4](FINANCIAL_METHODOLOGY.md#4-portfolio-accou
 | base_currency | text, default `USD` | `USD` only for now (check constraint) |
 | cost_basis_method | text, default `fifo` | `fifo` · `average_cost` |
 | benchmark_security_id | FK null → `securities.id` | `ON DELETE SET NULL` |
-| is_demo | boolean, default false | Demo portfolios are labelled in the UI |
+| is_demo | boolean, default false | Set only by `python -m app.cli demo seed`, never through the API. Demo portfolios are labelled in the UI and, since Phase 8, are the only portfolios a shared deployment serves (read-only) |
 | created_at, updated_at | timestamptz | |
 
-**No `owner_id`.** The Phase 0 proposal had a nullable one. There are no accounts yet, and a column nobody checks would suggest protection that doesn't exist, so it was left out. The API serves portfolios only in development and test ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts must add the column, and an ownership check on every query, before any shared deployment.
+**No `owner_id`.** The Phase 0 proposal had a nullable one. There are no accounts yet, and a column nobody checks would suggest protection that doesn't exist, so it was left out. The API serves portfolios only in development and test ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts must add the column, and an ownership check on every query, before private portfolios are served on a shared deployment. Phase 8 shared deployments serve only `is_demo` portfolios.
 
 ### `portfolio_transactions` (ledger)
 | Column | Type | Notes |

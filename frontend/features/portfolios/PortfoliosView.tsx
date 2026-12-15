@@ -24,9 +24,21 @@ export function LocalOnlyNotice() {
       <p className="mt-1 max-w-prose text-sm text-muted">
         FinSight has no login yet, so portfolios and stored prices are served only when the API runs
         with <code className="font-mono text-xs">FINSIGHT_ENV=development</code> (or test) on your own
-        machine. Company fundamentals are unaffected.
+        machine. A shared deployment shows its demo portfolios, read-only. Company fundamentals are
+        unaffected.
       </p>
     </div>
+  );
+}
+
+/** Shown on a shared deployment, which serves demo portfolios read-only. */
+export function DemoScopeNote() {
+  return (
+    <p role="note" className="max-w-prose text-sm text-muted">
+      Read-only demo. This deployment has no login, so it shows only demo portfolios, built from
+      synthetic prices that are not market data, and nothing can be changed. Run FinSight on your own
+      machine to keep your own portfolios.
+    </p>
   );
 }
 
@@ -142,23 +154,35 @@ function CreatePortfolioForm() {
 export function PortfoliosView() {
   const query = usePortfolios();
   if (query.isError && isLocalOnlyRefusal(query.error)) return <LocalOnlyNotice />;
+  const readOnly = query.data?.read_only ?? false;
   return (
     <div className="space-y-6">
-      <LocalScopeNote />
-      <Panel title="Your portfolios" description="Each portfolio is a ledger of transactions; holdings and returns are recomputed from it.">
+      {readOnly ? <DemoScopeNote /> : <LocalScopeNote />}
+      <Panel
+        title={readOnly ? "Demo portfolios" : "Your portfolios"}
+        description="Each portfolio is a ledger of transactions; holdings and returns are recomputed from it."
+      >
         {query.isPending ? <LoadingRows label="Loading portfolios" /> : null}
         {query.isError ? <ErrorNotice error={query.error} onRetry={() => void query.refetch()} /> : null}
         {query.data && query.data.items.length === 0 ? (
-          <EmptyNotice title="No portfolios yet">
-            Create one below, then record a deposit and your trades.
-          </EmptyNotice>
+          readOnly ? (
+            <EmptyNotice title="No demo portfolio">This deployment has not set up a demo portfolio.</EmptyNotice>
+          ) : (
+            <EmptyNotice title="No portfolios yet">
+              Create one below, then record a deposit and your trades.
+            </EmptyNotice>
+          )
         ) : null}
         {query.data && query.data.items.length > 0 ? <PortfolioTable items={query.data.items} /> : null}
       </Panel>
-      <Panel title="Create a portfolio" headingLevel="h2">
-        <CreatePortfolioForm />
-      </Panel>
-      <PricesPanel />
+      {readOnly || query.isPending ? null : (
+        <>
+          <Panel title="Create a portfolio" headingLevel="h2">
+            <CreatePortfolioForm />
+          </Panel>
+          <PricesPanel />
+        </>
+      )}
     </div>
   );
 }

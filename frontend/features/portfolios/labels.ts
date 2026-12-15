@@ -44,6 +44,7 @@ export const WARNING_TITLES: Record<PortfolioWarning["code"], string> = {
   negative_cash: "Negative cash",
   currency_mismatch: "Currency mismatch",
   price_warnings: "Price warnings",
+  prices_withheld: "Prices withheld",
 };
 
 const UNAVAILABLE: Record<string, string> = {

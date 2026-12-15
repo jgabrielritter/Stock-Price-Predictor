@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { Panel } from "@/components/ui/Panel";
@@ -202,6 +203,13 @@ export function RiskLocalOnlyNotice() {
       <p className="mt-1 max-w-prose text-sm text-muted">
         Risk is computed from stored prices and portfolios, which FinSight serves only when the API runs with{" "}
         <code className="font-mono text-xs">FINSIGHT_ENV=development</code> (or test) on your own machine.
+      </p>
+      <p className="mt-2 max-w-prose text-sm text-muted">
+        The read-only demo portfolio shows its risk on its own page:{" "}
+        <Link href="/portfolios" className="text-ok-soft underline-offset-4 hover:underline">
+          open Portfolios
+        </Link>
+        .
       </p>
     </div>
   );

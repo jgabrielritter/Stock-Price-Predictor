@@ -10,8 +10,9 @@ FinSight has **no paid price provider** and assumes no prices exist. A price app
 |---|---|---|---|
 | `price_csv_import` | A CSV file you supply | Works with no configuration | "User-provided", in amber |
 | `tiingo` | Tiingo end-of-day prices | Off until you set `MARKET_DATA_PROVIDER=tiingo` and `TIINGO_API_KEY` | "Tiingo End-of-Day Prices" |
+| `demo_synthetic` | Prices FinSight invents for the demo's `DEMO-*` securities (Phase 8) | Written only by `python -m app.cli demo seed` | "Synthetic, not market data" |
 
-Both are rows in `data_sources`, registered by migration `0003`, with their licence summary, attribution and `redistribution_allowed = false` in `configuration`. Neither licence lets FinSight redistribute prices. Phase 7 exports will be gated on that flag.
+The first two are rows in `data_sources`, registered by migration `0003`, with their licence summary, attribution and `redistribution_allowed = false` in `configuration`. Neither licence lets FinSight redistribute prices. Exports (Phase 7) and public pages (Phase 8) apply one rule: raw Tiingo prices are withheld, and your own CSV imports are included, labelled user-provided ([REPORTS.md §3](REPORTS.md#3-export-gating)). `demo_synthetic` (migration `0007`) is marked `synthetic` and redistributable: the prices are invented, are never attached to a real ticker, and are described in [ARCHITECTURE.md §17.2](ARCHITECTURE.md#172-demo-environment).
 
 Every source implements the `MarketDataProvider` protocol (`backend/app/market_data/provider.py`): a `source_code` and `daily_prices(symbol, start, end) -> PriceFrame`. The pipeline, validation and storage don't depend on which provider is used.
 

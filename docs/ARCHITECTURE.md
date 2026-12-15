@@ -147,11 +147,11 @@ Configuration uses `pydantic-settings`, read from environment variables; `.env` 
 * Pydantic validation on every input; CIK, ticker and date parameters use strict patterns and ranges.
 * Errors use `application/problem+json` with a stable `type` and no stack traces or SQL. Details are logged server-side with a request ID.
 * CORS: explicit allow-list from `CORS_ORIGINS` (no `*` with credentials).
-* Rate limiting on expensive endpoints (comparisons, reports, forecast runs), in process at first.
+* Rate limiting on shared deployments (Phase 8): every API request per client per minute, and report creation per hour, counted in process (§17.3).
 * Outbound HTTP only to configured provider base URLs (no user-supplied URLs, so no SSRF surface).
 * Logging never includes API keys, the SEC contact email, or portfolio contents.
-* Dependency auditing in CI (`pip-audit`, `npm audit --omit=dev`), plus Dependabot. *Not yet in Phase 1 CI;* scheduled for Phase 8 hardening, or earlier if an advisory affects a dependency.
-* **Authentication:** none yet. Phase 4 adds portfolios **without** accounts: they are served only when `FINSIGHT_ENV` is `development` or `test`, and refused with 403 elsewhere (§13.2). Server-side sessions with per-user ownership checks on every portfolio query must come before any shared deployment. Decision recorded in [ROADMAP.md](ROADMAP.md#open-decisions).
+* Dependency auditing in CI (`pip-audit --strict` on the locked Python packages, `npm audit --audit-level=high` on all frontend packages), plus Dependabot (Phase 8). Threat model and residual risks: [SECURITY.md](SECURITY.md).
+* **Authentication:** none yet. Phase 4 adds portfolios **without** accounts: they are served only when `FINSIGHT_ENV` is `development` or `test`, and refused with 403 elsewhere (§13.2). Phase 8 ships shared deployments without accounts: they serve public SEC data and read-only demo portfolios, and keep everything else local-only (§17.1). Server-side sessions with per-user ownership checks on every portfolio query must come before private portfolios are served to anyone else. Decision recorded in [ROADMAP.md](ROADMAP.md#open-decisions).
 
 ## 9. Coding conventions
 
@@ -552,3 +552,85 @@ CORS was **not** relaxed: shared deployments still allow only `GET` from the bro
 ### 16.5 End-to-end data
 
 `frontend/e2e/reports.seeded.spec.ts` uses the existing seed. It exports a company summary and a portfolio from their pages and checks the downloaded CSV against the API. It creates a comparison PDF on the Reports page and checks that a download from the history has the stored SHA-256.
+
+## 17. What Phase 8 implements
+
+Phase 8 makes FinSight deployable on a shared server without accounts. Operation is in [DEPLOYMENT.md](DEPLOYMENT.md), the threat model in [SECURITY.md](SECURITY.md), measurements in [PERFORMANCE.md](PERFORMANCE.md), and the API changes in [API_CONTRACTS.md §9](API_CONTRACTS.md#9-phase-8-changes-shared-deployments-implemented).
+
+### 17.1 Access on a shared deployment
+
+The owner chose no login. A shared deployment runs with `FINSIGHT_ENV=production`, and each route is either public or local-only:
+
+* **Public:** SEC company data, comparisons, metric definitions, data sources, pipeline runs, health, and **demo portfolios** (`portfolios.is_demo`), read only. Their holdings, ledger, performance, risk and reports are served. Creating, changing or deleting anything is refused.
+* **Local-only (403 `local-only-feature`):** every other portfolio, price and rate imports, the securities list and price history, security risk and correlation, reference rates, forecasting and the report history. An unknown portfolio id gets the same 403 as a private one, so ids cannot be probed.
+
+`api/deps.py` holds the two gates: `require_local_features` (Phase 4) and `require_local_or_demo_portfolio`, which loads the portfolio's demo flag before the handler runs. `is_demo` is in no request schema: only the operator's CLI sets it. `backend/tests/api/test_public_access.py` lists every operation in the OpenAPI document as public or local-only and fails on any it does not know.
+
+Public holdings leave out raw prices from sources whose licence forbids redistribution, with a `prices_withheld` warning (the same rule as exports, [REPORTS.md §3](REPORTS.md)). Reports on demo portfolios are public, and a stored report still records whether it is local only.
+
+### 17.2 Demo environment
+
+```text
+backend/app/demo/
+├── synthetic.py   # deterministic one-factor price model; DEMO-INDEX, -GROWTH, -VALUE, -BOND
+├── seed.py        # seed (through the price pipeline, run-tracked), status, remove
+└── cli.py         # python -m app.cli demo seed [--replace] | status | remove
+```
+
+Migration `0007` registers the `demo_synthetic` source (synthetic, redistribution allowed, because nobody else owns invented prices). Prices come from `random.Random` with a fixed seed over the 756 weekdays before the end date, so every deployment shows the same history. Names end in `(SYNTHETIC)` and symbols start with `DEMO-`, so they cannot be confused with real tickers; synthetic prices are never attached to a real security. The seeder refuses to overwrite a security or portfolio it did not create, and `remove` deletes only the demo. `deploy/seed-demo.sh` ingests real SEC companies first (`deploy/demo-companies.txt`), and stops with exit 3 if `SEC_USER_AGENT` is not set.
+
+### 17.3 Hardening
+
+```text
+backend/app/core/rate_limit.py   # fixed-window counter per key, bounded memory
+backend/app/reports/cli.py       # python -m app.cli reports prune
+```
+
+`app/main.py` adds four middlewares, from outermost to innermost:
+
+1. request context (request id, logging);
+2. security headers: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a CSP of `default-src 'none'` on API responses;
+3. rate limiting: shared deployments only; health checks exempt; 429 with `Retry-After`;
+4. conditional GET: an ETag on successful JSON `GET`s, 304 on a match, `no-store` on errors and health.
+
+On a shared deployment, request bodies are limited to 64 KiB (8 MiB locally, for CSV imports), and the Swagger UI and ReDoc are not served. Report creation has its own hourly limit, and creating a report there first deletes reports older than `REPORT_RETENTION_DAYS`.
+
+Counters live in memory, so the API runs as one uvicorn process. Client addresses come from `X-Forwarded-For` only on connections from Caddy's fixed address (`--forwarded-allow-ips`).
+
+### 17.4 Deployment
+
+```text
+deploy/
+├── docker-compose.prod.yml   # caddy, web, api, migrate, db, backup; fixed edge-network addresses
+├── Caddyfile                 # automatic HTTPS; /api/* → api, everything else → web; headers
+├── backup.sh                 # daily pg_dump (custom format), retention by age
+├── seed-demo.sh              # SEC demo companies (needs SEC_USER_AGENT) + synthetic demo
+├── smoke-test.sh             # checks a deployment from outside; creates nothing
+├── demo-companies.txt
+└── .env.example
+```
+
+The web app and the API share one origin, so the web build uses an empty `NEXT_PUBLIC_API_BASE_URL` (requests go to `/api/v1/…` on the same host) and the browser needs no CORS. Only Caddy publishes ports. The database is reachable only from containers on the `data` network, and neither its port nor the API's is published.
+
+### 17.5 Performance
+
+`backend/tests/perf/scaled.py` builds a scaled synthetic dataset (cloned fixture companies with 98xxxxxxxx CIKs, 60 securities over ten years, a 600-transaction portfolio) in a separate database and measures endpoints with query counts and EXPLAIN plans. The changes are listed in [PERFORMANCE.md §3](PERFORMANCE.md#3-what-changed); no index was added.
+
+### 17.6 Frontend added
+
+* Portfolios on a shared deployment show the demo notice and no create, edit, import or delete controls (`read_only`), and say when prices are withheld.
+* Data Sources marks synthetic sources "Synthetic, not market data".
+* Settings and error messages name the same-origin API instead of an empty URL.
+* The risk page's local-only notice links to Portfolios, where the demo portfolio has a risk panel.
+
+### 17.7 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| Authentication before any shared deployment | No login; public data and read-only demo portfolios only | Owner decision. Private features stay local-only, which is enforced and audited per endpoint. |
+| Rate limiting on expensive endpoints only | Every API request per client, plus report creation per hour | Without accounts, the client address is the only key; one limit for everything is simpler to reason about. |
+| `npm audit --omit=dev` | `npm audit --audit-level=high` on all packages | Development dependencies run in CI and on developers' machines too. |
+
+### 17.8 End-to-end data
+
+The CI job `deploy` builds the production stack on `localhost`, checks the SEC refusal, seeds the demo with `--skip-sec`, runs `deploy/smoke-test.sh` and checks that a backup was written. `backend/tests/integration/test_demo_seed.py` checks that a production-mode client serves the seeded demo read only.

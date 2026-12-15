@@ -81,7 +81,7 @@ All test data is synthetic. No test contacts SEC, Tiingo or FRED.
 
 ## 8. Known limitations
 
-* **Shared deployments.** In a shared deployment (`FINSIGHT_ENV` other than `development` or `test`), CORS allows only `GET` from the browser. Company and comparison reports can still be created with a direct `POST /api/v1/reports`. To create them from the browser, serve the web app from the API's origin. This rule was not relaxed for Phase 7.
-* **No rate limiting or retention.** Reports are kept until deleted. In a shared deployment, report creation needs rate limiting and a retention policy before launch (Phase 8). It also needs accounts before the history can be offered there.
+* **Shared deployments.** In a shared deployment (`FINSIGHT_ENV` other than `development` or `test`), CORS allows only `GET` from the browser. The Phase 8 deployment serves the web app from the API's origin, so company, comparison and **demo portfolio** reports can be created from its pages ([DEPLOYMENT.md](DEPLOYMENT.md)). Reports on private portfolios, risk and forecasts, and the report history, stay local only.
+* **Rate limiting and retention (Phase 8).** Locally, reports are kept until you delete them. On a shared deployment, each client may create `REPORT_RATE_LIMIT_PER_HOUR` reports an hour (default 20, `429 rate-limited` above it), and creating a report first deletes stored reports older than `REPORT_RETENTION_DAYS` (default 30). `python -m app.cli reports prune --older-than-days N` does the same by hand. A link to a report deleted this way answers 404. The history still needs accounts before it can be offered there.
 * **No live data.** The reports have been generated only from SYNTHETIC fixtures, prices and rates. No live SEC, Tiingo or FRED data has been exported.
 * **Large statements.** A company summary shows at most 20 periods, and PDF tables shrink their columns to fit the page; the CSV and Excel files are the complete record.

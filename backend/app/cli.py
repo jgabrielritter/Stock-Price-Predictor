@@ -3,6 +3,8 @@
     uv run python -m app.cli sec --help
     uv run python -m app.cli prices --help
     uv run python -m app.cli rates --help
+    uv run python -m app.cli demo --help
+    uv run python -m app.cli reports --help
 
 Exit codes: 0 succeeded · 1 failed · 2 usage error · 3 configuration error ·
 4 partially succeeded (some companies, steps, price or rate rows failed; see the summary).
@@ -23,6 +25,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
 from app.db.session import build_engine
+from app.demo.cli import add_demo_commands, run_demo_command
 from app.ingestion.sec.client import SecClient
 from app.ingestion.sec.errors import SecConfigurationError
 from app.ingestion.sec.parsers import normalize_cik
@@ -50,6 +53,7 @@ from app.reference_rates.cli import (
     run_rate_command,
 )
 from app.reference_rates.errors import RateFileError
+from app.reports.cli import add_report_commands, run_report_command
 
 EXIT_SUCCEEDED = 0
 EXIT_FAILED = 1
@@ -130,6 +134,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_price_commands(groups)
     add_rate_commands(groups)
+    add_demo_commands(groups)
+    add_report_commands(groups)
     return parser
 
 
@@ -159,6 +165,10 @@ def main(
                 return EXIT_SUCCEEDED
             report_price_runs(summaries, args.json, out)
             return _batch_exit({s.status for s in summaries})
+        if args.group == "demo":
+            return run_demo_command(args, factory, out)
+        if args.group == "reports":
+            return run_report_command(args, settings, factory, out)
         if args.group == "rates":
             rate_runs = run_rate_command(args, settings, factory, out, rate_provider_factory)
             if rate_runs is None:

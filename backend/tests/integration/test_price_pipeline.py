@@ -252,7 +252,7 @@ def test_status_lists_coverage_per_source(url: str, tmp_path: Path) -> None:
             "last": "2024-01-05",
         }
     ]
-    assert {s["code"] for s in data["sources"]} == {"price_csv_import", "tiingo"}
+    assert {s["code"] for s in data["sources"]} == {"demo_synthetic", "price_csv_import", "tiingo"}
 
 
 def test_e2e_seed_prices_are_stored_as_user_provided_synthetic_rows(db: Engine) -> None:

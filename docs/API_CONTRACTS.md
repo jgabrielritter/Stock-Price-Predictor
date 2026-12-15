@@ -8,7 +8,7 @@ The authoritative contract is the OpenAPI document the API serves at `/api/v1/op
 
 | Topic | Rule | Status |
 |---|---|---|
-| Base path | `/api/v1`. The frontend's `NEXT_PUBLIC_API_BASE_URL` is the API **origin** (e.g. `http://localhost:8000`); the generated paths already include `/api/v1`. | Implemented |
+| Base path | `/api/v1`. The frontend's `NEXT_PUBLIC_API_BASE_URL` is the API **origin** (e.g. `http://localhost:8000`); the generated paths already include `/api/v1`. Empty means the page's own origin, as in the production deployment (§9). | Implemented |
 | Methods | Phase 1 is read-only: `GET` only. CORS allows `GET` from the `CORS_ORIGINS` allow-list. | Implemented |
 | Identifiers | Path and query identifiers use strict patterns (e.g. `^[a-z0-9_]{1,64}$` for metric ids). Companies will be identified by **CIK** (10-digit, zero-padded; unpadded input accepted and padded) and securities by ticker resolved to an internal record. | Patterns implemented; CIK from Phase 3 |
 | Dates | ISO 8601; timestamps in UTC with offset (`2026-12-09T20:43:29.237037Z`) | Implemented |
@@ -16,8 +16,8 @@ The authoritative contract is the OpenAPI document the API serves at `/api/v1/op
 | Pagination | `?page=1&page_size=50` (page ≥ 1; `page_size` 1–200, default 50). Response: `{ "items": [...], "page": 1, "page_size": 50, "total": 0 }` | Implemented (`/pipeline/runs`) |
 | Errors | `application/problem+json` (RFC 9457), see 1.1 | Implemented |
 | Request IDs | Every response carries `X-Request-ID`. A client-supplied `X-Request-ID` matching `^[A-Za-z0-9._-]{1,64}$` is reused; anything else is replaced. The same id appears in problem bodies and in the API's JSON logs. | Implemented |
-| Caching | `ETag` + `Cache-Control` on fundamentals (they change only on new filings) | Phase 3 |
-| Rate limits | 429 problem+json with `Retry-After` on expensive endpoints | Phase 3 onward |
+| Caching | Every successful JSON `GET` carries an `ETag` (hash of the body) and `Cache-Control: no-cache`; `If-None-Match` with a matching tag answers `304` without a body. Errors and health checks are `no-store` (§9) | Implemented (Phase 8) |
+| Rate limits | Shared deployments only: `429 rate-limited` with `Retry-After` per client, on every request except health checks, and separately on report creation (§9) | Implemented (Phase 8) |
 
 ### 1.1 Errors
 
@@ -44,11 +44,13 @@ Every error except the database health check (which reports its state in its own
 | `database-not-configured` | 503 | `DATABASE_URL` is not set and the endpoint needs the database |
 | `database-unavailable` | 503 | The database could not be reached or rejected the request |
 | `internal-error` | 500 | Anything unexpected. Details are logged with the request id, not returned. |
-| `local-only-feature` | 403 | A portfolio, security, price, risk, rate or import endpoint called outside `FINSIGHT_ENV=development`/`test` (Phases 4 and 5, §5 and §6) |
+| `local-only-feature` | 403 | A portfolio, security, price, risk, rate or import endpoint called outside `FINSIGHT_ENV=development`/`test` (Phases 4 and 5, §5 and §6). Demo portfolios are readable everywhere (§9) |
 | `conflict` | 409 | A portfolio name already in use (case-insensitive), or a transaction already voided |
 | `ledger-conflict` | 422 | A transaction (or a void) that would make the ledger impossible to replay, e.g. selling more than is held |
 | `price-file-rejected` | 422 | A malformed price CSV. The body adds `problems: ["line 4: close is not a number", …]`, every problem in the file |
 | `rate-file-rejected` | 422 | A malformed rate CSV, with the same `problems` list (Phase 5) |
+| `rate-limited` | 429 | A shared deployment's request or report-creation limit was reached. `Retry-After` gives the seconds to wait (Phase 8) |
+| `content-too-large` | 413 | A request body over 64 KiB on a shared deployment, or 8 MiB locally (Phase 8) |
 
 Request bodies that fail validation answer `validation-error` with `loc` starting at `body`.
 
@@ -217,7 +219,7 @@ Deviations from the Phase 0 plan: statement keys are the normalized statement na
 | GET | `/securities` | — | `SecurityList`: each security's symbol, name, exchange, currency, type, `coverage[]` per source (`source` with `user_provided`, attribution and adjustment basis; count, first and last date, latest close, warning rows), and `valuation_source` |
 | GET | `/securities/{symbol}/prices` | `source` (code; default the valuation source), `start`, `end` | `PriceHistory`: OHLC, `adj_close`, volume and `validation_status` per day from one source. `404` for an unknown symbol or a source without prices |
 | POST | `/prices/imports` | `PriceImportRequest`: `symbol`, `currency` (required, never guessed), `csv` (≤ 5 MiB), optional `name`, `exchange`, `security_type`, `file_name` | `201 PriceImportResult`: run id and status, row counts (received, stored, inserted, updated, unchanged, excluded), date range, `findings[]`. A malformed file → `422 price-file-rejected` with every problem |
-| GET | `/portfolios` | — | `PortfolioList`: `items[]` plus `owner_note` (the single-owner limitation) |
+| GET | `/portfolios` | — | `PortfolioList`: `items[]` plus `owner_note` (the single-owner limitation) and `read_only`. On a shared deployment, only demo portfolios (§9) |
 | POST | `/portfolios` | `PortfolioIn`: `name` (1–100), `description`, `cost_basis_method` ∈ `fifo`·`average_cost`, `benchmark_symbol` | `201 PortfolioOut` (with `transaction_count`, `first_trade_date`, `benchmark_symbol`). Duplicate name → `409` |
 | GET · PATCH · DELETE | `/portfolios/{id}` | PATCH: any of the `PortfolioIn` fields; `benchmark_symbol: null` removes the benchmark | `PortfolioOut`; DELETE → `204` (the transactions go too; stored prices stay) |
 | GET | `/portfolios/{id}/transactions` | `include_voided` (default `true`) | `TransactionList` in (trade date, id) order, each with its signed `cash_effect` |
@@ -274,4 +276,25 @@ Deviations from the Phase 0 plan: `POST /reports` returns `201` with the finishe
 
 In a shared deployment, CORS still allows only `GET` from the browser, so company and comparison reports are created there with a direct request, or by serving the web app from the API's origin ([REPORTS.md §8](REPORTS.md#8-known-limitations)).
 
-All portfolio endpoints need accounts before any shared deployment ([ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-baseline)).
+Serving private portfolios on a shared deployment needs accounts first ([ARCHITECTURE.md §8](ARCHITECTURE.md#8-security-baseline)); Phase 8 serves only demo portfolios there (§9).
+
+## 9. Phase 8 changes (shared deployments, implemented)
+
+No endpoint was added. These rules apply when the API runs with `FINSIGHT_ENV=production`, as in [DEPLOYMENT.md](DEPLOYMENT.md). Locally (`development`, `test`) nothing changes except ETags.
+
+**Demo portfolios are public and read-only.** A portfolio with `is_demo: true` can be read by anyone. That covers `GET /portfolios/{id}`, `/transactions`, `/holdings`, `/performance`, `GET /risk/portfolios/{id}`, and reports of type `portfolio` and `portfolio_risk` on it. Every other portfolio id, known or not, answers `403 local-only-feature`, so ids cannot be probed. Creating, changing, voiding and deleting are refused for every portfolio. `GET /portfolios` lists only demo portfolios. `PortfolioOut.read_only` and `PortfolioList.read_only` are `true`, and `owner_note` explains the demo. `is_demo` cannot be set through the API. Every operation's classification is checked in `backend/tests/api/test_public_access.py`.
+
+**Prices that may not be redistributed are withheld.** Public holdings leave out `price` for a source whose licence forbids redistribution (Tiingo), and add a `prices_withheld` warning naming the symbols. Market values and returns derived from those prices stay, with their source.
+
+**Reports.** Reports on demo portfolios are public. A stored report records whether it is local only, as in §8. `POST /reports` has its own limit, `REPORT_RATE_LIMIT_PER_HOUR` per client (default 20). Creating a report first deletes stored reports older than `REPORT_RETENTION_DAYS` (default 30; `0` keeps them).
+
+**Limits.**
+
+| Rule | Shared deployment | Local |
+|---|---|---|
+| Requests per client per minute (`RATE_LIMIT_PER_MINUTE`, default 300) | `429 rate-limited` with `Retry-After` and `Cache-Control: no-store`; `/health*` is not counted | Off |
+| Request body | 64 KiB, else `413 content-too-large` | 8 MiB (CSV imports) |
+| `/api/v1/docs` (Swagger UI) | Not served (`404`); `/api/v1/openapi.json` stays public | Served |
+| CORS | `GET` only, from `CORS_ORIGINS`; the production web app is on the same origin and needs none | `GET`, `POST`, `PATCH`, `DELETE` |
+
+**Headers.** Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-site` and, except on the Swagger UI, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`. Successful JSON `GET`s carry `ETag` and `Cache-Control: no-cache` and honour `If-None-Match` with `304`. Errors and health checks are `Cache-Control: no-store`. Report downloads keep the strong `ETag` and `private, no-cache` of §8.

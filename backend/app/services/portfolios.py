@@ -30,6 +30,7 @@ from app.portfolio.accounting import (
     replay,
     value_holdings,
 )
+from app.reports.policy import ExportPolicy
 from app.schemas.market import PriceSourceRef
 from app.schemas.portfolios import (
     BenchmarkOut,
@@ -54,6 +55,10 @@ from app.services.market import ValuationPrices, valuation_prices
 OWNER_NOTE = (
     "FinSight has no accounts yet. Portfolios belong to the single local owner and are served "
     "only in a development or test environment."
+)
+DEMO_NOTE = (
+    "FinSight has no accounts yet, so this deployment serves only demo portfolios, read-only. "
+    "They hold invented DEMO-* securities with synthetic prices, not market data."
 )
 BENCHMARK_NOTE = (
     "An ETF's adjusted close is used as a total-return proxy for its index. The fund's fees "
@@ -148,11 +153,43 @@ def _portfolio_out(session: Session, portfolio: Portfolio) -> PortfolioOut:
     )
 
 
-def list_portfolios(session: Session) -> PortfolioList:
-    portfolios = session.scalars(select(Portfolio).order_by(func.lower(Portfolio.name))).all()
+def list_portfolios(
+    session: Session, *, demo_only: bool = False, read_only: bool = False
+) -> PortfolioList:
+    query = select(Portfolio).order_by(func.lower(Portfolio.name))
+    if demo_only:
+        query = query.where(Portfolio.is_demo.is_(True))
+    portfolios = session.scalars(query).all()
     return PortfolioList(
-        items=[_portfolio_out(session, p) for p in portfolios], owner_note=OWNER_NOTE
+        items=[
+            _portfolio_out(session, p).model_copy(update={"read_only": read_only})
+            for p in portfolios
+        ],
+        owner_note=DEMO_NOTE if demo_only else OWNER_NOTE,
+        read_only=read_only,
     )
+
+
+def withhold_raw_prices(result: Holdings, policy: ExportPolicy) -> Holdings:
+    """What a shared deployment may show of a demo portfolio's holdings: the same export rule
+    as reports. A raw price from a source whose licence forbids redistribution is left out;
+    the market value and returns derived from it stay, with the source named."""
+    withheld: list[str] = []
+    rows: list[HoldingOut] = []
+    for row in result.holdings:
+        source = policy.use(row.price_source.code) if row.price_source else None
+        if row.price is not None and source is not None and not source.raw_values_allowed:
+            withheld.append(row.symbol)
+            row = row.model_copy(update={"price": None})
+        rows.append(row)
+    if not withheld:
+        return result
+    warning = PortfolioWarning(
+        code="prices_withheld",
+        message=f"Raw prices for {', '.join(withheld)} are not shown here: their source's "
+        "licence does not allow redistribution. Values derived from them are shown.",
+    )
+    return result.model_copy(update={"holdings": rows, "warnings": [*result.warnings, warning]})
 
 
 def get_portfolio(session: Session, portfolio_id: int) -> PortfolioOut:
@@ -363,14 +400,18 @@ def void_transaction(
 
 
 def _prices(
-    session: Session, entries: list[LedgerEntry], extra_security_ids: list[int]
+    session: Session,
+    entries: list[LedgerEntry],
+    extra_security_ids: list[int],
+    *,
+    latest_on_or_before: date | None = None,
 ) -> tuple[dict[str, ValuationPrices], dict[str, Security]]:
     symbols = sorted({e.symbol for e in entries if e.symbol})
     securities = {
         s.symbol: s for s in session.scalars(select(Security).where(Security.symbol.in_(symbols)))
     }
     ids = [s.id for s in securities.values()] + extra_security_ids
-    by_id = valuation_prices(session, ids)
+    by_id = valuation_prices(session, ids, latest_on_or_before=latest_on_or_before)
     prices = {symbol: by_id[s.id] for symbol, s in securities.items() if s.id in by_id}
     return prices, securities
 
@@ -404,7 +445,8 @@ def holdings(session: Session, portfolio_id: int, as_of: date | None) -> Holding
     except LedgerError as exc:
         raise LedgerConflictError(str(exc)) from None
     warnings: list[PortfolioWarning] = []
-    prices, securities = _prices(session, entries, [])
+    # A valuation on one day reads one price per security: fetch only that one.
+    prices, securities = _prices(session, entries, [], latest_on_or_before=day)
     usable = _usable_series(prices, portfolio.base_currency, warnings)
     valuation = value_holdings(state, usable, day)
     denominator = valuation.total_value
