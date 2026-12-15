@@ -11,6 +11,7 @@ from app.api.v1 import (
     pipeline,
     portfolios,
     reference,
+    reports,
     risk,
 )
 
@@ -26,3 +27,4 @@ api_router.include_router(market.router)
 api_router.include_router(portfolios.router)
 api_router.include_router(risk.router)
 api_router.include_router(forecasting.router)
+api_router.include_router(reports.router)
