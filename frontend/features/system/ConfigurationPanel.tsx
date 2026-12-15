@@ -4,7 +4,7 @@ import { Panel } from "@/components/ui/Panel";
 import { ErrorNotice, LoadingRows } from "@/components/ui/QueryStates";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { useApiHealth } from "@/lib/api/queries";
-import { API_BASE_URL } from "@/lib/site";
+import { API_BASE_LABEL } from "@/lib/site";
 
 export function ConfigurationPanel() {
   const query = useApiHealth();
@@ -17,7 +17,7 @@ export function ConfigurationPanel() {
         <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-faint">API base URL</dt>
-            <dd className="mt-1 break-all font-mono text-xs text-ink">{API_BASE_URL}</dd>
+            <dd className="mt-1 break-all font-mono text-xs text-ink">{API_BASE_LABEL}</dd>
           </div>
           <div>
             <dt className="text-faint">Environment</dt>

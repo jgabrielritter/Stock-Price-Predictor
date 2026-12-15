@@ -5,7 +5,7 @@
 
 import createClient from "openapi-fetch";
 
-import { API_BASE_URL } from "@/lib/site";
+import { API_BASE_LABEL, API_BASE_URL } from "@/lib/site";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -136,7 +136,7 @@ export async function request<T>(call: () => Promise<Result<T>>): Promise<T> {
   try {
     result = await call();
   } catch {
-    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_LABEL}.`);
   }
   if (result.data !== undefined) return result.data;
   const { error, response } = result;
@@ -155,7 +155,7 @@ export async function fetchDatabaseHealth(): Promise<DatabaseHealth> {
   try {
     result = await call();
   } catch {
-    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_LABEL}.`);
   }
   if (result.data) return result.data;
   if (result.error && "status" in result.error && "database" in result.error) return result.error;
@@ -279,7 +279,7 @@ export async function deletePortfolio(id: number): Promise<void> {
       params: { path: { portfolio_id: id } },
     }));
   } catch {
-    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_LABEL}.`);
   }
   if (response.ok) return;
   if (isProblem(error)) {
@@ -374,7 +374,7 @@ export async function deleteForecastRun(id: number): Promise<void> {
       params: { path: { run_id: id } },
     }));
   } catch {
-    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_LABEL}.`);
   }
   if (response.ok) return;
   if (isProblem(error)) {
@@ -403,7 +403,7 @@ export async function deleteReport(id: number): Promise<void> {
       params: { path: { report_id: id } },
     }));
   } catch {
-    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_LABEL}.`);
   }
   if (response.ok) return;
   if (isProblem(error)) {

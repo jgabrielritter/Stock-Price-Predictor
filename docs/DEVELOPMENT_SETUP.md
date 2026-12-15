@@ -75,6 +75,7 @@ cp .env.example .env
 | `SEC_REQUEST_TIMEOUT_SECONDS` | `30` | SEC client, per request |
 | `SEC_MAX_RETRIES` | `4` | SEC client: retries after 429, 5xx, timeouts and connection errors |
 | `SEC_FACTS_MAX_AGE_DAYS` | `7` | Facts older than this are reported stale and re-fetched by `sec ingest` |
+| `RATE_LIMIT_PER_MINUTE`, `REPORT_RATE_LIMIT_PER_HOUR`, `REPORT_RETENTION_DAYS` | `300`, `20`, `30` | API, only with `FINSIGHT_ENV=production` (a shared deployment, [DEPLOYMENT.md §6](DEPLOYMENT.md#6-abuse-controls)). `0` switches each off |
 
 If you change `WEB_HOST_PORT`, add the new origin to `CORS_ORIGINS`. Variables marked "Phase 4" or "Phase 5" in `.env.example` are not read by any code yet.
 
@@ -153,6 +154,40 @@ uv run python -m app.cli rates status
 ```
 
 The same import is on the **Risk analytics** page. Rates imported this way are labelled user-provided. Automatic refresh needs your own `FRED_API_KEY` in `.env`; then `uv run python -m app.cli rates refresh --series DTB3`. **FRED has not been called from the development environment** (no key, and `api.stlouisfed.org` is not reachable there). Exit codes match the SEC CLI.
+
+### Demo portfolio
+
+The demo shown on shared deployments can be seeded into any database. It creates four invented `DEMO-*` securities with deterministic synthetic prices (source `demo_synthetic`, labelled "not market data") and a demo portfolio, through a tracked price-import run. It needs no network.
+
+```bash
+uv run python -m app.cli demo seed
+```
+
+```bash
+uv run python -m app.cli demo status
+```
+
+`demo seed --replace` rebuilds it, and `demo remove` deletes only what the seeder created. The seeder refuses to touch a security or portfolio it did not create.
+
+### Reports retention
+
+On a shared deployment, old reports are deleted as new ones are created. To delete them by hand (any environment):
+
+```bash
+uv run python -m app.cli reports prune --older-than-days 30
+```
+
+### Performance measurements
+
+`tests/perf/scaled.py` builds a scaled SYNTHETIC dataset (fixture companies cloned under CIKs `98xxxxxxxx`, 60 securities over ten years, a 600-transaction portfolio) in a database you name, and times the slow endpoints with their query counts. Use a throwaway, migrated database: `build` refuses one that already holds companies. [PERFORMANCE.md](PERFORMANCE.md) used `--companies 30`.
+
+```bash
+uv run python -m tests.perf.scaled build --database-url postgresql+psycopg://finsight:change-me-local-only@localhost:5432/finsight_perf --companies 30
+```
+
+```bash
+uv run python -m tests.perf.scaled measure --database-url postgresql+psycopg://finsight:change-me-local-only@localhost:5432/finsight_perf --explain
+```
 
 ### Checks (the same commands CI runs)
 
@@ -294,8 +329,10 @@ Commit the result. CI regenerates both files and fails if they differ from what 
 | API contract | Regenerates the OpenAPI document and TypeScript types; fails on any diff |
 | Docker Compose + Playwright | `docker compose up --build --wait` with no `.env` (as in a fresh clone); checks that the migration job exited 0; smoke-tests the endpoints (including an empty `/companies`, the SEC mapping registry, the report catalog and an empty report history); runs Playwright (desktop and mobile); stops the database and checks that `/health/database` returns 503 `unavailable` while `/health` stays 200 |
 | Seeded analytics flow | PostgreSQL service with a `finsight_e2e` database seeded by `tests/e2e_seed.py` from the SYNTHETIC fixtures; API and production frontend started on it; checks that the captured Vitest fixtures still match the API; runs every `*.seeded.spec.ts` (company, portfolio, risk, forecasting and report flows) with `E2E_SEEDED=1` |
+| Dependency audit | `pip-audit --strict` on the locked Python packages (`uv export --frozen`), and `npm audit --audit-level=high` on all frontend packages ([SECURITY.md §5](SECURITY.md#5-dependency-audit)) |
+| Production stack | shellcheck on `deploy/*.sh` and `scripts/*.sh`; builds and starts `deploy/docker-compose.prod.yml` on `localhost` with Caddy's own CA; validates the Caddyfile; checks that `deploy/seed-demo.sh` exits 3 without `SEC_USER_AGENT` (no SEC request is made), then seeds the SYNTHETIC demo with `--skip-sec`; runs `deploy/smoke-test.sh` through Caddy; checks that a backup was written ([DEPLOYMENT.md §10](DEPLOYMENT.md#10-what-has-been-verified)) |
 
-No job uses secrets or contacts SEC EDGAR, Yahoo Finance or any other data provider. CI passing therefore says nothing about live SEC access.
+No job uses secrets or contacts SEC EDGAR, Yahoo Finance or any other data provider. CI passing therefore says nothing about live SEC access. The audit jobs reach only the PyPI and npm advisory services. Dependabot (`.github/dependabot.yml`) opens weekly update pull requests.
 
 ## 6. Legacy script
 
@@ -304,9 +341,9 @@ The original Random Forest script and its audit reproduction were removed after 
 ## 7. Known limitations
 
 * **Documentation links** in the web app point to `docs/` on the `main` branch. They resolve once this branch is merged.
-* **`NEXT_PUBLIC_API_BASE_URL` is a build-time value.** One image cannot be pointed at different APIs without a rebuild. This is acceptable for local and single-host use; revisit when a deployment target is chosen (Phase 8).
-* **No authentication or rate limiting.** Portfolios (Phase 4) belong to one implicit owner and are served only in development and test, with browser writes allowed only there ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). Accounts are required before any shared deployment.
-* **Reports in a shared deployment.** Company and comparison reports are served everywhere, but the browser can create them there only from a web app on the API's origin, and creation has no rate limit or retention yet ([REPORTS.md §8](REPORTS.md#8-known-limitations)).
+* **`NEXT_PUBLIC_API_BASE_URL` is a build-time value.** One image cannot be pointed at different APIs without a rebuild. The production deployment builds it empty, so the web app calls the API on its own origin ([DEPLOYMENT.md](DEPLOYMENT.md)).
+* **No authentication.** Portfolios (Phase 4) belong to one implicit owner and are served only in development and test, with browser writes allowed only there ([ARCHITECTURE.md §13.2](ARCHITECTURE.md#132-single-owner-local-only)). A shared deployment serves only public SEC data and read-only demo portfolios, with rate limits ([ARCHITECTURE.md §17](ARCHITECTURE.md#17-what-phase-8-implements)). Accounts are required before private portfolios can be served there.
+* **Reports in a shared deployment.** Company, comparison and demo portfolio reports are served everywhere, with an hourly creation limit and retention ([REPORTS.md §8](REPORTS.md#8-known-limitations)).
 * **Live Tiingo refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)).
 * **Live FRED refresh is unverified.** It is tested only against a fake transport ([MARKET_DATA.md §7.2](MARKET_DATA.md#72-fred)).
 * **Live SEC ingestion is unverified.** See the checklist in [SEC_INGESTION.md §9](SEC_INGESTION.md#9-live-verification-checklist).
@@ -320,5 +357,6 @@ The original Random Forest script and its audit reproduction were removed after 
 | 2 | `www.sec.gov`, `data.sec.gov` | Tickers, submissions, company facts | None; `SEC_USER_AGENT` contact required |
 | 4 | `api.tiingo.com` (optional; CSV import needs no network) | Daily prices | Your own `TIINGO_API_KEY` |
 | 5 | `api.stlouisfed.org` (optional; CSV import needs no network) | Risk-free rate (DTB3) | Your own `FRED_API_KEY` |
+| 8 | The SEC hosts above, from the deployment server (`deploy/seed-demo.sh`); an ACME CA (Let's Encrypt or ZeroSSL) for Caddy's certificate | Demo companies; HTTPS | `SEC_USER_AGENT` contact; none for ACME |
 
-In Claude Code cloud sessions these hosts must be on the environment's network allowlist; as of Phase 5 they are still blocked. Neither tests nor CI need them.
+In Claude Code cloud sessions these hosts must be on the environment's network allowlist; as of Phase 8 they are still blocked. Neither tests nor CI need them.

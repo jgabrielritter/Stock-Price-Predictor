@@ -10,14 +10,15 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
 from app.core.config import Settings
 from app.core.errors import InvalidRequestError, LocalOnlyFeatureError, NotFoundError
+from app.models.portfolio import Portfolio
 from app.models.report import GeneratedReport
 from app.reports.builders import build
 from app.reports.document import ReportDocument
@@ -26,11 +27,14 @@ from app.reports.render_csv import render_csv
 from app.reports.render_pdf import render_pdf
 from app.reports.render_xlsx import render_xlsx
 from app.schemas.reports import (
+    PortfolioParams,
+    PortfolioRiskParams,
     ReportCatalog,
     ReportCreate,
     ReportFormat,
     ReportList,
     ReportOut,
+    ReportParams,
     ReportType,
     ReportTypeInfo,
 )
@@ -111,13 +115,31 @@ def is_local_only(report_type: str) -> bool:
     return report_type in LOCAL_ONLY
 
 
-def _require_local(settings: Settings, report_type: str) -> None:
-    if is_local_only(report_type) and not settings.local_features_enabled:
-        raise LocalOnlyFeatureError(
-            "Portfolio, risk and forecast reports are served only when FINSIGHT_ENV is "
-            "development or test, because FinSight has no login yet. This instance runs with "
-            f"FINSIGHT_ENV={settings.finsight_env}."
+def _refuse(settings: Settings) -> LocalOnlyFeatureError:
+    return LocalOnlyFeatureError(
+        "Portfolio, risk and forecast reports are served only when FINSIGHT_ENV is "
+        "development or test, because FinSight has no login yet (demo portfolios excepted). "
+        f"This instance runs with FINSIGHT_ENV={settings.finsight_env}."
+    )
+
+
+def _is_demo_subject(session: Session, params: ReportParams) -> bool:
+    if isinstance(params, PortfolioParams | PortfolioRiskParams):
+        return bool(
+            session.scalar(select(Portfolio.is_demo).where(Portfolio.id == params.portfolio_id))
         )
+    return False
+
+
+def _local_only(session: Session, params: ReportParams) -> bool:
+    """Whether a new report must be kept local only. A report on a demo portfolio is not: a
+    shared deployment serves demo portfolios read-only, and the report contains nothing more."""
+    return is_local_only(params.type) and not _is_demo_subject(session, params)
+
+
+def _require_access(settings: Settings, local_only: bool) -> None:
+    if local_only and not settings.local_features_enabled:
+        raise _refuse(settings)
 
 
 def _file_name(doc: ReportDocument, file_format: str) -> str:
@@ -154,7 +176,8 @@ def create_report(
     now: datetime | None = None,
 ) -> ReportOut:
     report_type = body.params.type
-    _require_local(settings, report_type)
+    local_only = _local_only(session, body.params)
+    _require_access(settings, local_only)
     generated_at = (now or datetime.now(UTC)).replace(microsecond=0)
     policy = load_policy(session)
     doc = build(session, settings, body.params, policy, generated_at)
@@ -164,6 +187,8 @@ def create_report(
             f"The report is {len(content):,} bytes, over the {MAX_REPORT_BYTES:,}-byte limit. "
             "Ask for fewer periods or a shorter window."
         )
+    if not settings.local_features_enabled and settings.report_retention_days:
+        prune_reports(session, settings.report_retention_days, generated_at)
     report = GeneratedReport(
         report_type=report_type,
         title=doc.title,
@@ -178,7 +203,7 @@ def create_report(
         data_as_of=doc.data_as_of,
         methodology_version=doc.methodology_version,
         generator_version=GENERATOR_VERSION,
-        local_only=is_local_only(report_type),
+        local_only=local_only,
         notices=doc.notices,
         created_at=generated_at,
     )
@@ -190,6 +215,14 @@ def create_report(
         raise
     session.refresh(report)
     return _out(report)
+
+
+def prune_reports(session: Session, older_than_days: int, now: datetime | None = None) -> int:
+    """Delete stored reports created more than ``older_than_days`` days ago; returns how many.
+    The caller commits. Reports are generated files, so nothing else references them."""
+    cutoff = (now or datetime.now(UTC)) - timedelta(days=older_than_days)
+    result = session.execute(delete(GeneratedReport).where(GeneratedReport.created_at < cutoff))
+    return int(getattr(result, "rowcount", 0) or 0)
 
 
 def _report(session: Session, report_id: int, *, with_content: bool = False) -> GeneratedReport:
@@ -213,13 +246,13 @@ def list_reports(session: Session) -> ReportList:
 
 def get_report(session: Session, settings: Settings, report_id: int) -> ReportOut:
     report = _report(session, report_id)
-    _require_local(settings, report.report_type)
+    _require_access(settings, report.local_only)
     return _out(report)
 
 
 def download(session: Session, settings: Settings, report_id: int) -> GeneratedReport:
     report = _report(session, report_id, with_content=True)
-    _require_local(settings, report.report_type)
+    _require_access(settings, report.local_only)
     return report
 
 

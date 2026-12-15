@@ -147,8 +147,25 @@ Delivered (details in [ARCHITECTURE.md §16](ARCHITECTURE.md#16-what-phase-7-imp
 
 **Exit criteria:** exported values reconcile with the API, every report carries its sources, methodology and limitations, and raw values that may not be redistributed are left out. **Met for SYNTHETIC filings, prices, rates and forecast runs** (`backend/tests/api/test_reports.py`, `frontend/e2e/reports.seeded.spec.ts`). No report has been generated from live SEC, Tiingo or FRED data (open decisions 1–4). A shared deployment needs rate limiting and retention for report creation (Phase 8).
 
-## Phase 8 — Production readiness
-Performance (query plans, caching), security review (threat model, dependency audit, auth hardening), deployment config, screenshots, demo environment with clearly labelled demo portfolio, documentation pass.
+## Phase 8 — Production readiness — built; real domain and live SEC demo pending
+**Goal:** a deployment anyone can visit, that shows only what is safe to show, with a clearly labelled demo, measured performance and a written security review.
+
+Owner decisions for this phase (2026-12-15): **no login; public data only** on a shared deployment; hosting on **a single VPS with Docker Compose and Caddy**; demo content is **real SEC companies ingested by the operator plus a synthetic demo portfolio**.
+
+Delivered (details in [ARCHITECTURE.md §17](ARCHITECTURE.md#17-what-phase-8-implements), [DEPLOYMENT.md](DEPLOYMENT.md), [SECURITY.md](SECURITY.md) and [PERFORMANCE.md](PERFORMANCE.md)):
+
+1. Public access split by data: with `FINSIGHT_ENV=production`, SEC data, comparisons, data sources and **demo portfolios** (read-only: holdings, ledger, performance, risk, reports) are served to anyone. Everything else is refused with 403 `local-only-feature`, including any non-demo portfolio id. Every API operation is classified in `backend/tests/api/test_public_access.py`, so a new endpoint cannot be exposed by accident.
+2. Demo environment: migration `0007` registers the `demo_synthetic` price source. `python -m app.cli demo seed | status | remove` creates four invented `DEMO-*` securities with deterministic synthetic prices (a fixed seed, run-tracked through the price pipeline) and a demo portfolio, labelled `(SYNTHETIC)` and "Synthetic, not market data" everywhere. It refuses to overwrite anything it did not create. `deploy/seed-demo.sh` ingests real SEC companies first, and refuses (exit 3) without `SEC_USER_AGENT`.
+3. Abuse controls on shared deployments: per-client request limits (429 with `Retry-After`), an hourly report-creation limit, report retention (`REPORT_RETENTION_DAYS`, and `python -m app.cli reports prune`), 64 KiB request bodies, strict security headers and CSP, no Swagger UI. Client addresses are taken from `X-Forwarded-For` only when the request comes from Caddy.
+4. Performance on a scaled synthetic dataset (`backend/tests/perf/scaled.py`). Batched queries for price coverage, holdings, risk sectors and SEC raw-fact inserts: holdings 735 → 53 ms (125 → 6 queries), portfolio risk 193 → 14 queries, a 142k-fact SEC ingestion 64 → 28 s. EXPLAIN plans showed no missing index. JSON responses carry ETags, and `If-None-Match` returns 304.
+5. Deployment (`deploy/`): Compose with Caddy (automatic HTTPS, one origin for web and API), the API, the web app, a one-shot migration, PostgreSQL and a daily `pg_dump` backup service; a tested restore procedure; and `smoke-test.sh`, which checks a deployment from outside.
+6. Security review: a STRIDE threat model with trust boundaries and residual risks, dependency audits (pip-audit, npm audit) and shellcheck in CI, and Dependabot.
+7. UI: read-only demo portfolios with the demo notice, raw-price withholding notes, the synthetic source badge, a same-origin API label. Screenshots of synthetic data are in the README.
+8. CI: an `audit` job, and a `deploy` job that builds the production stack, seeds the demo, runs the smoke test and checks a backup.
+
+**Deviations:** authentication stays deferred by the owner's decision. Private features remain local-only instead of being protected by accounts, which resolves open decision 5 for now. Rate limits are counted in memory in the single API process; no Redis was added.
+
+**Exit criteria:** the production stack starts from a clean checkout, the smoke test passes, the demo is labelled synthetic and read-only, and the endpoint audit classifies every operation. **Met locally** on `localhost` with Caddy's internal certificate authority (the `deploy` CI job repeats it). **Not met yet:** a deployment on a real domain with a publicly trusted certificate, and the demo's real SEC companies, which need open decisions 1 and 2.
 
 ---
 
@@ -165,6 +182,9 @@ Performance (query plans, caching), security review (threat model, dependency au
 | Forecasting stack and access | **Pure Python, no new dependencies; local only** | Phase 6 |
 | Fate of `legacy/` | **Removed** after the Phase 6 comparison ([FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method)); git history and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) keep the record | Phase 6 |
 | Report libraries, gating, storage and access | **openpyxl and ReportLab; the owner's CSV data may be exported, Tiingo and FRED raw values are withheld; files stored in the database; company and comparison reports everywhere, the rest local only** ([REPORTS.md](REPORTS.md)) | Phase 7 |
+| Shared-deployment access | **No login; public data only**: SEC data and read-only demo portfolios are public, everything else local-only ([DEPLOYMENT.md §1](DEPLOYMENT.md#1-what-a-shared-deployment-serves)) | Phase 8 |
+| Hosting | **A single VPS with Docker Compose and Caddy**; web and API on one origin, so `NEXT_PUBLIC_API_BASE_URL` is empty ([DEPLOYMENT.md](DEPLOYMENT.md)) | Phase 8 |
+| Demo data | **Real SEC companies ingested by the operator, plus a synthetic demo portfolio** of invented `DEMO-*` securities | Phase 8 |
 
 ## Open decisions
 
@@ -174,5 +194,5 @@ Performance (query plans, caching), security review (threat model, dependency au
 | 2 | **Cloud session network access** to `data.sec.gov` and `www.sec.gov` (still blocked) | Phase 2 exit | Add both hosts to the environment allowlist, or run the live checklist from a machine that can reach them. CI does not need them. |
 | 3 | **Live Tiingo verification**: an owner key, and network access to `api.tiingo.com` | Phase 4 exit | Create a key in your own Tiingo account, set it in `.env`, refresh one ETF and compare a few closes with Tiingo's site ([MARKET_DATA.md §3](MARKET_DATA.md#3-tiingo)). A public demo must not show Tiingo prices without a redistribution licence. |
 | 4 | **Live FRED verification**: an owner key, and network access to `api.stlouisfed.org` | Phase 5 exit | Request a free key in your own FRED account, set `FRED_API_KEY` in `.env`, refresh DTB3 for a recent month and compare a few values with the FRED series page ([MARKET_DATA.md §7.2](MARKET_DATA.md#72-fred)) |
-| 5 | **Authentication** approach (deferred from Phase 4) | Before any shared deployment | Server-side sessions with per-user portfolio ownership (`owner_id` checked on every query) |
-| 6 | **Hosting** target (also decides how `NEXT_PUBLIC_API_BASE_URL` is supplied) | Phase 8 | Decide later; Docker images keep options open |
+| 5 | **Authentication** approach (deferred from Phase 4) | Before private portfolios are served on a shared deployment. Phase 8 ships without it: shared deployments serve public data and demo portfolios only | Server-side sessions with per-user portfolio ownership (`owner_id` checked on every query) |
+| 6 | **Domain name** for the shared deployment (Hosting was decided in Phase 8) | First public deployment | Point a DNS name at the server, set `FINSIGHT_DOMAIN` and run the smoke test ([DEPLOYMENT.md §8](DEPLOYMENT.md#8-checking-a-deployment)) |

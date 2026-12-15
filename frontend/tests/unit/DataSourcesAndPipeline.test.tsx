@@ -37,6 +37,25 @@ describe("DataSourcesPanel", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Database unavailable");
   });
 
+  it("labels the generated demo prices as synthetic", async () => {
+    const demoSource = {
+      ...secSource,
+      id: 9,
+      code: "demo_synthetic",
+      provider: "FinSight (generated)",
+      source_name: "Synthetic demo prices (not market data)",
+      source_type: "market_prices",
+      configuration: { synthetic: true, user_provided: false },
+    };
+    stubApi({ "/api/v1/data-sources": { status: 200, body: { items: [demoSource] } } });
+    renderWithClient(<DataSourcesPanel />);
+    const entry = await screen.findByRole("article", {
+      name: "Synthetic demo prices (not market data)",
+    });
+    expect(entry).toHaveTextContent("Synthetic, not market data");
+    expect(entry).not.toHaveTextContent("User-provided");
+  });
+
   it("shows an empty state when nothing is registered", async () => {
     stubApi({ "/api/v1/data-sources": { status: 200, body: { items: [] } } });
     renderWithClient(<DataSourcesPanel />);

@@ -76,6 +76,14 @@ class Settings(BaseSettings):
     fred_request_timeout_seconds: float = Field(default=30, gt=0, le=300)
     fred_max_retries: int = Field(default=2, ge=0, le=5)
 
+    # Shared deployments (Phase 8). Applied only when FINSIGHT_ENV is production: a local
+    # instance has one user and no limits. 0 switches a limit off.
+    rate_limit_per_minute: int = Field(default=300, ge=0, le=100_000)
+    report_rate_limit_per_hour: int = Field(default=20, ge=0, le=10_000)
+    # Generated reports older than this are deleted when a new one is created on a shared
+    # deployment, and by `python -m app.cli reports prune` anywhere. 0 keeps them.
+    report_retention_days: int = Field(default=30, ge=0, le=3650)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

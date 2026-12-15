@@ -353,7 +353,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All portfolios */
+        /** All portfolios (in a shared deployment, only the demo portfolios, read-only) */
         get: operations["list_portfolios_api_v1_portfolios_get"];
         put?: never;
         /** Create a portfolio */
@@ -2652,9 +2652,15 @@ export interface components {
             items: components["schemas"]["PortfolioOut"][];
             /**
              * Owner Note
-             * @description FinSight has no accounts yet: portfolios belong to the one local owner.
+             * @description Who the listed portfolios belong to. FinSight has no accounts yet: locally they belong to the one owner; a shared deployment lists only demo portfolios.
              */
             owner_note: string;
+            /**
+             * Read Only
+             * @description True in a shared deployment: only demo portfolios are listed, and nothing can be created or changed
+             * @default false
+             */
+            read_only: boolean;
         };
         /** PortfolioOut */
         PortfolioOut: {
@@ -2682,6 +2688,12 @@ export interface components {
             is_demo: boolean;
             /** Name */
             name: string;
+            /**
+             * Read Only
+             * @description True in a shared deployment, which serves demo portfolios read-only
+             * @default false
+             */
+            read_only: boolean;
             /**
              * Transaction Count
              * @description Transactions that are not voided
@@ -2777,7 +2789,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "unpriced_position" | "stale_price" | "user_provided_prices" | "negative_cash" | "currency_mismatch" | "price_warnings";
+            code: "unpriced_position" | "stale_price" | "user_provided_prices" | "negative_cash" | "currency_mismatch" | "price_warnings" | "prices_withheld";
             /** Message */
             message: string;
             /** Symbol */

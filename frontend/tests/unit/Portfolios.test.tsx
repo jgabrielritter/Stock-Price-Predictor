@@ -51,6 +51,7 @@ const portfolio: Portfolio = {
   cost_basis_method: "fifo",
   benchmark_symbol: "SYNTH-IDX",
   is_demo: false,
+  read_only: false,
   transaction_count: 2,
   first_trade_date: "2024-01-02",
   created_at: "2026-12-14T03:15:20Z",
@@ -418,6 +419,50 @@ describe("PortfolioDetail", () => {
     stubApi({ "/api/v1/portfolios/5": { status: 403, body: localOnly } });
     renderWithClient(<PortfolioDetail id="5" />);
     expect(await screen.findByText("Portfolios are off on this deployment")).toBeInTheDocument();
+  });
+});
+
+describe("read-only demo on a shared deployment", () => {
+  const demo: Portfolio = { ...portfolio, name: "Demo portfolio (SYNTHETIC)", is_demo: true, read_only: true };
+  const withheld: Holdings = {
+    ...holdings,
+    holdings: holdings.holdings.map((row) => ({ ...row, price: null })),
+    warnings: [
+      ...holdings.warnings,
+      { code: "prices_withheld", message: "Raw prices for SYNTH-A are not shown here.", symbol: null },
+    ],
+  };
+
+  it("lists demo portfolios without the create form or stored prices", async () => {
+    const fetchMock = stubApi({
+      "/api/v1/portfolios": { status: 200, body: { items: [demo], owner_note: "", read_only: true } },
+    });
+    renderWithClient(<PortfoliosView />);
+    expect(await screen.findByRole("link", { name: "Demo portfolio (SYNTHETIC)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Demo portfolios" })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent("Read-only demo");
+    expect(screen.queryByRole("form", { name: "Create a portfolio" })).toBeNull();
+    expect(screen.queryByText(/Single-owner, local mode/)).toBeNull();
+    expect(fetchMock.mock.calls.some(([input]) => String(input instanceof Request ? input.url : input).includes("/securities"))).toBe(false);
+  });
+
+  it("shows a demo portfolio with no way to change it, and says when a price is withheld", async () => {
+    stubApi({
+      ...detailRoutes,
+      "/api/v1/portfolios/5": { status: 200, body: demo },
+      "/api/v1/portfolios/5/holdings": { status: 200, body: withheld },
+    });
+    renderWithClient(<PortfolioDetail id="5" />);
+    expect(await screen.findByText("Demo data (synthetic)")).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent("Read-only demo");
+    const table = await screen.findByRole("table", { name: "Open positions" });
+    expect(within(table).getByRole("row", { name: /SYNTH-A/ })).toHaveTextContent("Withheld");
+    expect(await screen.findByText("Prices withheld")).toBeInTheDocument();
+    const ledger = await screen.findByRole("region", { name: "Ledger" });
+    await within(ledger).findByRole("row", { name: /Deposit/ });
+    expect(within(ledger).queryByRole("button", { name: /Void/ })).toBeNull();
+    expect(screen.queryByRole("form", { name: "Record a transaction" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Settings" })).toBeNull();
   });
 });
 

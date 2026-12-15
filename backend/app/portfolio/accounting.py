@@ -453,9 +453,12 @@ def performance(
     points: list[SeriesPoint] = []
     stale_days = 0
     flows: list[tuple[date, Decimal]] = []
+    # Quantities change only on transaction days, so they are summed then, not every day.
+    held: list[tuple[str, Decimal]] = []
 
     for day in days:
         net_flow = ZERO
+        applied = index
         while index < len(ledger) and ledger[index].trade_date <= day:
             entry = ledger[index]
             state.apply(entry)  # LedgerError propagates: errors are checked by the caller
@@ -470,12 +473,15 @@ def performance(
                 f"Cash goes below zero on {state.first_negative_cash.isoformat()}. Record the "
                 "deposits that paid for purchases; performance needs every external flow.",
             )
+        if index != applied:
+            held = [
+                (symbol, quantity)
+                for symbol, position in state.positions.items()
+                if (quantity := position.quantity) != ZERO
+            ]
         value = state.cash
         stale = False
-        for symbol, position in state.positions.items():
-            quantity = position.quantity
-            if quantity == ZERO:
-                continue
+        for symbol, quantity in held:
             series = prices.get(symbol)
             point = series.on_or_before(day) if series else None
             if point is None:

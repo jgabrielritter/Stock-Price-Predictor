@@ -249,7 +249,9 @@ function CreateReport({ catalog, localRefused }: { catalog: ReportCatalog; local
   const [format, setFormat] = useState<ReportFormat>("xlsx");
   const [state, setState] = useState<SubjectState>(INITIAL);
   const info = catalog.types.find((t) => t.type === type);
-  const blocked = Boolean(info?.local_only) && localRefused;
+  // A shared deployment serves reports on its demo portfolios, which it lists read-only.
+  const demoPortfolios = (type === "portfolio" || type === "portfolio_risk") && (portfolios.data?.items.length ?? 0) > 0;
+  const blocked = Boolean(info?.local_only) && localRefused && !demoPortfolios;
 
   const options: Options = {
     companies: companies.data ? companies.data.items.filter((c) => c.normalized_fact_count > 0) : null,

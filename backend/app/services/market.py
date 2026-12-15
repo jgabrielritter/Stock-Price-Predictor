@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from sqlalchemy import case, func, select
+from sqlalchemy import BigInteger, case, column, func, select, true, tuple_, values
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import InvalidRequestError, NotFoundError, PriceFileRejectedError
@@ -45,23 +45,43 @@ def source_ref(source: DataSource) -> PriceSourceRef:
 class _Coverage:
     source: DataSource
     coverage: PriceCoverage
+    currency: str  # of the latest price
 
 
 def _coverage(session: Session, security_ids: list[int] | None) -> dict[int, list[_Coverage]]:
-    query = select(
+    """Coverage per security and source, with each latest close, in one query."""
+    grouped = select(
         MarketPrice.security_id,
         MarketPrice.data_source_id,
-        func.count(),
-        func.min(MarketPrice.price_date),
-        func.max(MarketPrice.price_date),
-        func.sum(case((MarketPrice.validation_status == "warning", 1), else_=0)),
+        func.count().label("prices"),
+        func.min(MarketPrice.price_date).label("first"),
+        func.max(MarketPrice.price_date).label("last"),
+        func.sum(case((MarketPrice.validation_status == "warning", 1), else_=0)).label("warnings"),
     ).group_by(MarketPrice.security_id, MarketPrice.data_source_id)
     if security_ids is not None:
-        query = query.where(MarketPrice.security_id.in_(security_ids))
+        grouped = grouped.where(MarketPrice.security_id.in_(security_ids))
+    g = grouped.subquery()
+    latest = MarketPrice.__table__.alias("latest")
+    query = select(
+        g.c.security_id,
+        g.c.data_source_id,
+        g.c.prices,
+        g.c.first,
+        g.c.last,
+        g.c.warnings,
+        latest.c.close,
+        latest.c.currency,
+    ).join(
+        latest,
+        (latest.c.security_id == g.c.security_id)
+        & (latest.c.data_source_id == g.c.data_source_id)
+        & (latest.c.price_date == g.c.last),
+    )
     sources = {s.id: s for s in session.scalars(select(DataSource))}
     result: dict[int, list[_Coverage]] = {}
-    for security_id, source_id, count, first, last, warnings in session.execute(query):
-        latest = session.get_one(MarketPrice, (security_id, last, source_id))
+    for security_id, source_id, count, first, last, warnings, close, currency in session.execute(
+        query
+    ):
         source = sources[source_id]
         result.setdefault(security_id, []).append(
             _Coverage(
@@ -71,9 +91,10 @@ def _coverage(session: Session, security_ids: list[int] | None) -> dict[int, lis
                     prices=count,
                     first_date=first,
                     last_date=last,
-                    latest_close=latest.close,
+                    latest_close=close,
                     warnings=int(warnings or 0),
                 ),
+                currency,
             )
         )
     for items in result.values():
@@ -172,35 +193,68 @@ class ValuationPrices:
     currency: str
 
 
-def valuation_prices(session: Session, security_ids: list[int]) -> dict[int, ValuationPrices]:
-    """One price series per security, from its valuation source only."""
+def valuation_prices(
+    session: Session,
+    security_ids: list[int],
+    *,
+    latest_on_or_before: date | None = None,
+) -> dict[int, ValuationPrices]:
+    """One price series per security, from its valuation source only, in one query.
+
+    With ``latest_on_or_before`` each series holds only the latest price on or before that
+    day (empty if there is none), which is all a valuation on that day reads.
+    """
     if not security_ids:
         return {}
-    coverage = _coverage(session, security_ids)
-    result: dict[int, ValuationPrices] = {}
-    for security_id, items in coverage.items():
+    chosen: dict[int, _Coverage] = {}
+    for security_id, items in _coverage(session, security_ids).items():
         source = _valuation_source(items)
-        if source is None:
-            continue
-        rows = session.execute(
+        if source is not None:
+            chosen[security_id] = next(c for c in items if c.source.id == source.id)
+    if not chosen:
+        return {}
+    pairs = [(security_id, c.source.id) for security_id, c in chosen.items()]
+    if latest_on_or_before is None:
+        query = (
             select(
+                MarketPrice.security_id,
                 MarketPrice.price_date,
                 MarketPrice.close,
                 MarketPrice.adj_close,
-                MarketPrice.currency,
             )
-            .where(
-                MarketPrice.security_id == security_id,
-                MarketPrice.data_source_id == source.id,
-            )
-            .order_by(MarketPrice.price_date)
-        ).all()
-        result[security_id] = ValuationPrices(
-            source=source_ref(source),
-            series=PriceSeries([PricePoint(r[0], r[1], r[2]) for r in rows]),
-            currency=rows[-1][3],
+            .where(tuple_(MarketPrice.security_id, MarketPrice.data_source_id).in_(pairs))
+            .order_by(MarketPrice.security_id, MarketPrice.price_date)
         )
-    return result
+    else:
+        # One backward primary-key probe per security instead of sorting every stored price.
+        keys = values(
+            column("security_id", BigInteger), column("source_id", BigInteger), name="keys"
+        ).data(pairs)
+        latest = (
+            select(MarketPrice.price_date, MarketPrice.close, MarketPrice.adj_close)
+            .where(
+                MarketPrice.security_id == keys.c.security_id,
+                MarketPrice.data_source_id == keys.c.source_id,
+                MarketPrice.price_date <= latest_on_or_before,
+            )
+            .order_by(MarketPrice.price_date.desc())
+            .limit(1)
+            .lateral("latest")
+        )
+        query = select(
+            keys.c.security_id, latest.c.price_date, latest.c.close, latest.c.adj_close
+        ).join_from(keys, latest, true())
+    points: dict[int, list[PricePoint]] = {security_id: [] for security_id in chosen}
+    for security_id, price_date, close, adj_close in session.execute(query):
+        points[security_id].append(PricePoint(price_date, close, adj_close))
+    return {
+        security_id: ValuationPrices(
+            source=source_ref(c.source),
+            series=PriceSeries(points[security_id]),
+            currency=c.currency,
+        )
+        for security_id, c in chosen.items()
+    }
 
 
 def import_csv(factory: sessionmaker[Session], request: PriceImportRequest) -> PriceImportResult:

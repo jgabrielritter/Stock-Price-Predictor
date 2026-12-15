@@ -155,6 +155,7 @@ function SourceEntry({ source }: { source: DataSource }) {
   const attribution = stringValue(config, "attribution");
   const license = stringValue(config, "license_summary");
   const userProvided = config["user_provided"] === true;
+  const synthetic = config["synthetic"] === true;
   return (
     <article aria-label={source.source_name} className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -165,6 +166,11 @@ function SourceEntry({ source }: { source: DataSource }) {
             {userProvided ? (
               <span className="ml-2 inline-flex items-center rounded-sm border border-warn/40 px-1.5 py-0.5 text-xs text-warn">
                 User-provided, not verified
+              </span>
+            ) : null}
+            {synthetic ? (
+              <span className="ml-2 inline-flex items-center rounded-sm border border-warn/40 px-1.5 py-0.5 text-xs text-warn">
+                Synthetic, not market data
               </span>
             ) : null}
           </p>

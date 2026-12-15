@@ -343,7 +343,19 @@ def insert_raw_facts(
     document_id: int,
     run_id: int,
 ) -> int:
-    """Insert facts not stored before. Returns the number of new rows."""
+    """Insert facts not stored before. Returns the number of new rows.
+
+    One statement executed with many parameter sets: SQLAlchemy compiles it once and sends
+    multi-row batches ("insertmanyvalues"), instead of compiling a statement with tens of
+    thousands of bound parameters for every batch.
+    """
+    stmt = insert(SecRawFact)
+    upsert = stmt.on_conflict_do_update(
+        index_elements=[SecRawFact.fact_key],
+        set_={"frame": stmt.excluded.frame},
+        where=SecRawFact.frame.is_distinct_from(stmt.excluded.frame),
+    ).returning(text("(xmax = 0)"))
+    connection = session.connection()
     inserted = 0
     for batch in chunks(facts):
         rows = [
@@ -369,13 +381,7 @@ def insert_raw_facts(
             }
             for f in batch
         ]
-        stmt = insert(SecRawFact).values(rows)
-        upsert = stmt.on_conflict_do_update(
-            index_elements=[SecRawFact.fact_key],
-            set_={"frame": stmt.excluded.frame},
-            where=SecRawFact.frame.is_distinct_from(stmt.excluded.frame),
-        ).returning(text("(xmax = 0)"))
-        inserted += sum(1 for new in session.execute(upsert).scalars() if new)
+        inserted += sum(1 for new in connection.execute(upsert, rows).scalars() if new)
     return inserted
 
 

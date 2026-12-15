@@ -44,6 +44,10 @@ class PortfolioOut(BaseModel):
     cost_basis_method: CostBasisMethod
     benchmark_symbol: str | None
     is_demo: bool
+    read_only: bool = Field(
+        default=False,
+        description="True in a shared deployment, which serves demo portfolios read-only",
+    )
     transaction_count: int = Field(description="Transactions that are not voided")
     first_trade_date: date | None
     created_at: datetime
@@ -52,8 +56,14 @@ class PortfolioOut(BaseModel):
 
 class PortfolioList(BaseModel):
     items: list[PortfolioOut]
+    read_only: bool = Field(
+        default=False,
+        description="True in a shared deployment: only demo portfolios are listed, and nothing "
+        "can be created or changed",
+    )
     owner_note: str = Field(
-        description="FinSight has no accounts yet: portfolios belong to the one local owner."
+        description="Who the listed portfolios belong to. FinSight has no accounts yet: locally "
+        "they belong to the one owner; a shared deployment lists only demo portfolios."
     )
 
 
@@ -175,6 +185,7 @@ class PortfolioWarning(BaseModel):
         "negative_cash",
         "currency_mismatch",
         "price_warnings",
+        "prices_withheld",
     ]
     message: str
     symbol: str | None = None

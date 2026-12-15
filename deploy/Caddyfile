@@ -1,0 +1,44 @@
+# FinSight shared deployment (docs/DEPLOYMENT.md). Caddy obtains and renews the certificate for
+# FINSIGHT_DOMAIN automatically; ports 80 and 443 must reach this host.
+{
+	# No admin endpoint: nothing reconfigures Caddy at runtime.
+	admin off
+}
+
+{$FINSIGHT_DOMAIN} {
+	encode zstd gzip
+
+	# JSON access log to stdout, rotated by Docker. Caddy leaves cookies and Authorization out
+	# of its logs by default; FinSight uses neither.
+	log {
+		output stdout
+		format json
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		# Next.js inlines its bootstrap scripts, so scripts and styles allow inline code; every
+		# other source, including any third-party origin, is refused. The API sends its own,
+		# stricter policy (default-src 'none').
+		?Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		-Server
+		-X-Powered-By
+	}
+
+	# The API: health, JSON and report downloads. The interactive docs are not served in
+	# production (the API returns 404 for them).
+	handle /api/* {
+		reverse_proxy api:8000 {
+			header_up -X-Forwarded-Host
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
