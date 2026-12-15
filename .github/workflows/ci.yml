@@ -211,7 +211,7 @@ jobs:
         run: docker compose logs --no-color
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: frontend/playwright-report
@@ -296,7 +296,7 @@ jobs:
         run: cat api.log web.log || true
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-seeded
           path: frontend/playwright-report
