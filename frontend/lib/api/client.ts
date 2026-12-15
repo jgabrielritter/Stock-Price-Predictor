@@ -78,6 +78,13 @@ export type ForecastRunDetail = Schemas["ForecastRunDetail"];
 export type ForecastSeries = Schemas["ForecastSeries"];
 export type ForecastEvaluation = Schemas["Evaluation"];
 export type ForecastVerdict = ForecastRunSummary["verdict"];
+export type ReportCatalog = Schemas["ReportCatalog"];
+export type ReportTypeInfo = Schemas["ReportTypeInfo"];
+export type ReportCreate = Schemas["ReportCreate"];
+export type ReportParams = ReportCreate["params"];
+export type ReportFormat = ReportCreate["format"];
+export type ReportType = ReportTypeInfo["type"];
+export type Report = Schemas["ReportOut"];
 export type SecurityRiskQuery = { symbol: string; window: number; benchmark: string };
 export type CorrelationQuery = { symbols: string[]; window: number };
 export type ComparisonQuery = {
@@ -365,6 +372,35 @@ export async function deleteForecastRun(id: number): Promise<void> {
   try {
     ({ response, error } = await api.DELETE("/api/v1/forecasts/runs/{run_id}", {
       params: { path: { run_id: id } },
+    }));
+  } catch {
+    throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);
+  }
+  if (response.ok) return;
+  if (isProblem(error)) {
+    throw new ApiError("http", error.detail ?? error.title, response.status, error);
+  }
+  throw new ApiError("http", `The API responded with HTTP ${response.status}.`, response.status);
+}
+
+// ----------------------------------------------------------------------- Phase 7 reports
+
+export const fetchReportCatalog = () => request(() => api.GET("/api/v1/reports/types"));
+
+export const fetchReports = () => request(() => api.GET("/api/v1/reports"));
+
+export const createReport = (body: ReportCreate) => request(() => api.POST("/api/v1/reports", { body }));
+
+/** Absolute URL of a stored report's file; the API sends it as an attachment. */
+export const reportDownloadUrl = (report: Pick<Report, "download_path">) => `${API_BASE_URL}${report.download_path}`;
+
+/** DELETE answers 204 with no body, so it is checked by status rather than unwrapped. */
+export async function deleteReport(id: number): Promise<void> {
+  let response: Response;
+  let error: unknown;
+  try {
+    ({ response, error } = await api.DELETE("/api/v1/reports/{report_id}", {
+      params: { path: { report_id: id } },
     }));
   } catch {
     throw new ApiError("unreachable", `The FinSight API could not be reached at ${API_BASE_URL}.`);

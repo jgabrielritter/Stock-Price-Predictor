@@ -40,6 +40,7 @@ import {
   formatSignedPercent,
   parseDecimal,
 } from "@/lib/format";
+import { ExportMenu } from "@/features/reports/ExportMenu";
 
 import { PrimaryButton, SecondaryButton, SelectField, TextField, WriteErrors } from "./fields";
 import {
@@ -672,6 +673,9 @@ export function PortfolioDetail({ id }: { id: string }) {
           <span>{portfolio.base_currency}</span>
           {portfolio.is_demo ? <StatusIndicator tone="planned" label="Demo data" /> : null}
         </p>
+        <div className="mt-4">
+          <ExportMenu params={{ type: "portfolio", portfolio_id: portfolio.id }} label="Export portfolio" />
+        </div>
       </header>
       <HoldingsSection portfolioId={portfolio.id} />
       <PerformancePanel portfolioId={portfolio.id} />

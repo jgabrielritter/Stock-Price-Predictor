@@ -878,6 +878,47 @@
         "title": "CompanySummary",
         "type": "object"
       },
+      "CompanySummaryParams": {
+        "properties": {
+          "cik": {
+            "examples": [
+              "0000320193"
+            ],
+            "pattern": "^[A-Za-z0-9]{1,13}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "periods": {
+            "default": 5,
+            "description": "The latest periods to include",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Periods",
+            "type": "integer"
+          },
+          "type": {
+            "const": "company_summary",
+            "title": "Type",
+            "type": "string"
+          },
+          "view": {
+            "default": "annual",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ttm"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "cik"
+        ],
+        "title": "CompanySummaryParams",
+        "type": "object"
+      },
       "ComparedCompany": {
         "properties": {
           "cik": {
@@ -1046,6 +1087,75 @@
           "results"
         ],
         "title": "ComparisonMetric",
+        "type": "object"
+      },
+      "ComparisonParams": {
+        "properties": {
+          "ciks": {
+            "items": {
+              "examples": [
+                "0000320193"
+              ],
+              "pattern": "^[A-Za-z0-9]{1,13}$",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Ciks",
+            "type": "array"
+          },
+          "fiscal_period": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FY",
+                  "Q1",
+                  "Q2",
+                  "Q3",
+                  "Q4"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Period"
+          },
+          "fiscal_year": {
+            "anyOf": [
+              {
+                "maximum": 2200.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year"
+          },
+          "type": {
+            "const": "comparison",
+            "title": "Type",
+            "type": "string"
+          },
+          "view": {
+            "default": "annual",
+            "enum": [
+              "annual",
+              "quarterly",
+              "ttm"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "ciks"
+        ],
+        "title": "ComparisonParams",
         "type": "object"
       },
       "ComparisonResult": {
@@ -2636,6 +2746,26 @@
           "vintages"
         ],
         "title": "ForecastInputs",
+        "type": "object"
+      },
+      "ForecastParams": {
+        "properties": {
+          "run_id": {
+            "minimum": 1.0,
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "type": {
+            "const": "forecast",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "run_id"
+        ],
+        "title": "ForecastParams",
         "type": "object"
       },
       "ForecastPointOut": {
@@ -5491,6 +5621,39 @@
         "title": "PortfolioOut",
         "type": "object"
       },
+      "PortfolioParams": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings date (default: latest)",
+            "title": "As Of"
+          },
+          "portfolio_id": {
+            "minimum": 1.0,
+            "title": "Portfolio Id",
+            "type": "integer"
+          },
+          "type": {
+            "const": "portfolio",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "portfolio_id"
+        ],
+        "title": "PortfolioParams",
+        "type": "object"
+      },
       "PortfolioPatch": {
         "properties": {
           "benchmark_symbol": {
@@ -5645,6 +5808,46 @@
           "methodology"
         ],
         "title": "PortfolioRisk",
+        "type": "object"
+      },
+      "PortfolioRiskParams": {
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "portfolio_id": {
+            "minimum": 1.0,
+            "title": "Portfolio Id",
+            "type": "integer"
+          },
+          "type": {
+            "const": "portfolio_risk",
+            "title": "Type",
+            "type": "string"
+          },
+          "window": {
+            "default": 252,
+            "description": "Daily return observations (252 \u2248 one year)",
+            "maximum": 2520.0,
+            "minimum": 60.0,
+            "title": "Window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "portfolio_id"
+        ],
+        "title": "PortfolioRiskParams",
         "type": "object"
       },
       "PortfolioWarning": {
@@ -6804,6 +7007,275 @@
         "title": "RecordCounts",
         "type": "object"
       },
+      "ReportCatalog": {
+        "properties": {
+          "export_policy": {
+            "title": "Export Policy",
+            "type": "string"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/ReportTypeInfo"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "types",
+          "export_policy"
+        ],
+        "title": "ReportCatalog",
+        "type": "object"
+      },
+      "ReportCreate": {
+        "properties": {
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "pdf"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "params": {
+            "discriminator": {
+              "mapping": {
+                "company_summary": "#/components/schemas/CompanySummaryParams",
+                "comparison": "#/components/schemas/ComparisonParams",
+                "forecast": "#/components/schemas/ForecastParams",
+                "portfolio": "#/components/schemas/PortfolioParams",
+                "portfolio_risk": "#/components/schemas/PortfolioRiskParams",
+                "security_risk": "#/components/schemas/SecurityRiskParams"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CompanySummaryParams"
+              },
+              {
+                "$ref": "#/components/schemas/ComparisonParams"
+              },
+              {
+                "$ref": "#/components/schemas/PortfolioParams"
+              },
+              {
+                "$ref": "#/components/schemas/SecurityRiskParams"
+              },
+              {
+                "$ref": "#/components/schemas/PortfolioRiskParams"
+              },
+              {
+                "$ref": "#/components/schemas/ForecastParams"
+              }
+            ],
+            "title": "Params"
+          }
+        },
+        "required": [
+          "format",
+          "params"
+        ],
+        "title": "ReportCreate",
+        "type": "object"
+      },
+      "ReportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ReportList",
+        "type": "object"
+      },
+      "ReportOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data As Of"
+          },
+          "download_path": {
+            "description": "API path of the file, e.g. /api/v1/reports/3/download",
+            "title": "Download Path",
+            "type": "string"
+          },
+          "file_format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "pdf"
+            ],
+            "title": "File Format",
+            "type": "string"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "generator_version": {
+            "title": "Generator Version",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "local_only": {
+            "title": "Local Only",
+            "type": "boolean"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "methodology_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methodology Version"
+          },
+          "notices": {
+            "description": "Values withheld by licence and other omissions",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "report_type": {
+            "enum": [
+              "company_summary",
+              "comparison",
+              "portfolio",
+              "security_risk",
+              "portfolio_risk",
+              "forecast"
+            ],
+            "title": "Report Type",
+            "type": "string"
+          },
+          "sha256": {
+            "description": "SHA-256 of the stored file, hex; the download is identical",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "report_type",
+          "title",
+          "subject",
+          "file_format",
+          "media_type",
+          "file_name",
+          "size_bytes",
+          "sha256",
+          "params",
+          "data_as_of",
+          "methodology_version",
+          "generator_version",
+          "local_only",
+          "notices",
+          "created_at",
+          "download_path"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportTypeInfo": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "formats": {
+            "items": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "local_only": {
+            "description": "Served only when FINSIGHT_ENV is development or test (no login yet)",
+            "title": "Local Only",
+            "type": "boolean"
+          },
+          "type": {
+            "enum": [
+              "company_summary",
+              "comparison",
+              "portfolio",
+              "security_risk",
+              "portfolio_risk",
+              "forecast"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "description",
+          "local_only",
+          "formats"
+        ],
+        "title": "ReportTypeInfo",
+        "type": "object"
+      },
       "ReturnMeasures": {
         "properties": {
           "beta": {
@@ -7288,6 +7760,60 @@
           "methodology"
         ],
         "title": "SecurityRisk",
+        "type": "object"
+      },
+      "SecurityRiskParams": {
+        "properties": {
+          "benchmark": {
+            "default": "SPY",
+            "examples": [
+              "SPY"
+            ],
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Benchmark",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "symbol": {
+            "examples": [
+              "SPY"
+            ],
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Symbol",
+            "type": "string"
+          },
+          "type": {
+            "const": "security_risk",
+            "title": "Type",
+            "type": "string"
+          },
+          "window": {
+            "default": 252,
+            "description": "Daily return observations (252 \u2248 one year)",
+            "maximum": 2520.0,
+            "minimum": 60.0,
+            "title": "Window",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "symbol"
+        ],
+        "title": "SecurityRiskParams",
         "type": "object"
       },
       "SensitivityRowOut": {
@@ -11293,6 +11819,376 @@
         "summary": "Standardized metrics and the SEC XBRL concepts mapped (or excluded) for each",
         "tags": [
           "reference"
+        ]
+      }
+    },
+    "/api/v1/reports": {
+      "get": {
+        "operationId": "list_reports_api_v1_reports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Stored reports, newest first (local only)",
+        "tags": [
+          "reports"
+        ]
+      },
+      "post": {
+        "description": "Company and comparison reports are available wherever the API runs. Portfolio, risk and forecast reports are local only, like the data they contain.",
+        "operationId": "create_report_api_v1_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Generate a report and store the file",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/types": {
+      "get": {
+        "operationId": "report_types_api_v1_reports_types_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCatalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Report types, formats, which are local only, and the export policy",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/{report_id}": {
+      "delete": {
+        "operationId": "delete_report_api_v1_reports__report_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Report Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Delete a stored report (local only)",
+        "tags": [
+          "reports"
+        ]
+      },
+      "get": {
+        "operationId": "get_report_api_v1_reports__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Report Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "One stored report's details",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/{report_id}/download": {
+      "get": {
+        "operationId": "download_api_v1_reports__report_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Report Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "text/csv": {}
+            },
+            "description": "The stored file, exactly as generated"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Portfolio, price, rate and risk features are off outside a development or test environment (no login exists yet)"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request parameters"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Database not configured or unavailable"
+          }
+        },
+        "summary": "Download the stored file; its SHA-256 is in the X-Content-SHA256 header",
+        "tags": [
+          "reports"
         ]
       }
     },

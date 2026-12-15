@@ -16,12 +16,17 @@ import {
   type RateImportRequest,
   type SecurityRiskQuery,
   type ForecastRunCreate,
+  type ReportCreate,
   addTransaction,
   createForecastRun,
+  createReport,
   deleteForecastRun,
+  deleteReport,
   fetchForecastCatalog,
   fetchForecastRun,
   fetchForecastRuns,
+  fetchReportCatalog,
+  fetchReports,
   fetchCorrelation,
   fetchPortfolioRisk,
   fetchRates,
@@ -86,6 +91,8 @@ export const queryKeys = {
   forecastCatalog: ["forecasts", "models"] as const,
   forecastRuns: ["forecasts", "runs"] as const,
   forecastRun: (id: number) => ["forecasts", "runs", id] as const,
+  reportCatalog: ["reports", "types"] as const,
+  reports: ["reports", "list"] as const,
 };
 
 export const useApiHealth = () =>
@@ -335,5 +342,27 @@ export const useDeleteForecastRun = () => {
       client.removeQueries({ queryKey: queryKeys.forecastRun(id) });
       return client.invalidateQueries({ queryKey: queryKeys.forecastRuns, exact: true });
     },
+  });
+};
+
+export const useReportCatalog = () =>
+  useQuery({ queryKey: queryKeys.reportCatalog, queryFn: fetchReportCatalog, staleTime: Infinity });
+
+export const useReports = (enabled = true) =>
+  useQuery({ queryKey: queryKeys.reports, queryFn: fetchReports, enabled });
+
+export const useCreateReport = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ReportCreate) => createReport(body),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.reports, exact: true }),
+  });
+};
+
+export const useDeleteReport = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => deleteReport(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.reports, exact: true }),
   });
 };

@@ -7,6 +7,7 @@ import { EmptyNotice, ErrorNotice, LoadingRows } from "@/components/ui/QueryStat
 import type { AnalyticsView, PeriodOut, StatementCell, StatementKey, StatementTable } from "@/lib/api/client";
 import { useStatement } from "@/lib/api/queries";
 import { formatDate, formatExact } from "@/lib/format";
+import { ExportMenu } from "@/features/reports/ExportMenu";
 
 import { SourcePanel } from "../companies/FactSource";
 import { STATEMENT_LABELS, derivationLabel } from "../companies/labels";
@@ -144,6 +145,7 @@ export function FinancialStatements({ cik }: { cik: string }) {
     <Panel
       title="Financial statements"
       description="Standardized statements built from normalized SEC facts. Values are shown in the reporting currency and never filled in; select a value to see the SEC facts and filings behind it."
+      actions={<ExportMenu params={{ type: "company_summary", cik, view, periods: 5 }} label="Export company summary" />}
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Segmented

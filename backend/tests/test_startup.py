@@ -49,6 +49,10 @@ EXPECTED_PATHS = {
     "/api/v1/forecasts/runs",
     "/api/v1/forecasts/runs/{run_id}",
     "/api/v1/forecasts/accuracy",
+    "/api/v1/reports/types",
+    "/api/v1/reports",
+    "/api/v1/reports/{report_id}",
+    "/api/v1/reports/{report_id}/download",
 }
 # Every other path is read-only. Writes exist only for prices and portfolios (Phase 4), rate
 # imports (Phase 5) and forecast runs (Phase 6).
@@ -61,6 +65,8 @@ WRITE_METHODS = {
     "/api/v1/portfolios/{portfolio_id}/transactions/{transaction_id}/void": {"post"},
     "/api/v1/forecasts/runs": {"get", "post"},
     "/api/v1/forecasts/runs/{run_id}": {"get", "delete"},
+    "/api/v1/reports": {"get", "post"},
+    "/api/v1/reports/{report_id}": {"get", "delete"},
 }
 
 

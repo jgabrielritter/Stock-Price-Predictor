@@ -58,6 +58,7 @@ Rule of thumb: if a number appears in the UI, the backend computed it and the AP
 | Server state in UI | TanStack Query | Caching, loading and error states without hand-rolled hooks |
 | Testing | pytest (+ `hypothesis` for metric edge cases), Vitest + Testing Library, Playwright (`--trace off` by default) | |
 | Jobs | **CLI commands** (`finsight ingest …`), run by cron or a GitHub Actions schedule | **Deviation:** no Celery, Redis or Airflow. Ingestion volume (hundreds of companies, daily) does not justify them. |
+| Reports | openpyxl (Excel) and ReportLab (PDF); CSV from the standard library | Added in Phase 7 (owner decision). Both are pure Python with no system libraries, so the API image is unchanged. |
 | Packaging | Docker images for backend and frontend; `docker-compose.yml` for db + api + web | |
 | CI | GitHub Actions: lint, type-check, unit tests, API tests against a Postgres service container, contract drift check, Playwright smoke | |
 
@@ -236,7 +237,7 @@ frontend/
 ├── components/ui/               # Panel, PageHeader, StatusIndicator, QueryStates (loading/error/empty)
 ├── features/system/             # readiness ledger, module directory, data sources, pipeline runs, configuration
 ├── features/metrics/            # metric definition list (expandable rows)
-├── features/modules/            # ModulePlaceholder: honest "planned for Phase N" pages
+├── features/modules/            # ModulePlaceholder: honest "planned for Phase N" pages (removed in Phase 7)
 ├── lib/api/                     # client.ts (openapi-fetch + ApiError), queries.ts, generated openapi.json + schema.d.ts
 ├── lib/format/                  # number, currency, percent and date formatters
 ├── lib/navigation.ts, lib/site.ts
@@ -246,7 +247,7 @@ frontend/
 * **One API client.** `lib/api/client.ts` is the only module that performs HTTP requests. Its paths and response types come from the generated `schema.d.ts`, so a renamed field or removed endpoint is a type error. Failures become an `ApiError` with `kind` `unreachable` (network) or `http` (with the problem document).
 * **Retries.** Queries retry up to twice on network errors and 5xx, never on 4xx. Status queries refresh every 30 s. Every panel has its own loading, error (with a Retry button) and empty state.
 * **Infrastructure vs data.** The Overview separates *Infrastructure* (API, database, migrations, configuration) from *Financial data* (available data, sources, runs). A healthy stack still reads "None ingested yet", because that is the truth.
-* **Unbuilt modules** show what they will do, what they depend on and their phase. They show no sample data.
+* **Unbuilt modules** showed what they would do, what they depended on and their phase, with no sample data. Phase 7 built the last one, and the placeholder was removed (§16.3).
 * **Design tokens.** A dark, low-glare palette with one emerald accent reserved for healthy and available states, amber for warnings and red for failures. Type is IBM Plex Sans and Mono, bundled with `@fontsource` (no font CDN at build or run time), with tabular numerals.
 
 ### 10.6 Deviations from the Phase 0 plan
@@ -503,3 +504,51 @@ Deleting a run takes a two-step, named confirmation. The navigation entry is now
 ### 15.4 End-to-end data
 
 `backend/tests/e2e_seed.py` also ingests the SYNTHETIC `RETAIL` fixture company: seasonal quarters, with one restated quarter so point-in-time handling is visible. It adds `SYNTH-TREND`, 421 weekdays of SYNTHETIC regime-switching prices. `frontend/e2e/forecasting.seeded.spec.ts` creates a revenue run as of 2024-03-01 and checks the verdict, the restatement and the tables against the API. It also creates a return run and deletes it.
+
+## 16. What Phase 7 implements
+
+Phase 7 adds CSV, Excel and PDF reports for every analysis. Formats, gating and storage are in [REPORTS.md](REPORTS.md), endpoints in [API_CONTRACTS.md §8](API_CONTRACTS.md#8-phase-7-endpoints-reports-implemented), and the table in [DATA_DICTIONARY.md](DATA_DICTIONARY.md#reports--implemented-phase-7).
+
+### 16.1 Backend layout added
+
+```text
+backend/app/
+├── reports/
+│   ├── document.py      # ReportDocument, Table, Column, Cell (typed values with notes), SourceUse
+│   ├── policy.py        # ExportPolicy: which raw values may be exported, from data_sources
+│   ├── builders.py      # one builder per report type, calling the same services as the API
+│   ├── formatting.py    # machine values, display formats, units, formula-injection guard
+│   ├── render_csv.py    # long format, one line per value
+│   ├── render_xlsx.py   # openpyxl workbook with typed cells and number formats
+│   └── render_pdf.py    # ReportLab landscape document, invariant output
+├── models/report.py     # GeneratedReport
+├── schemas/reports.py   # parameters per type (a union on `type`), ReportOut, catalog
+├── services/reports.py  # create (build, render, hash, store), list, get, download, delete
+└── api/v1/reports.py
+```
+
+Migration `0006` adds `generated_reports`. The builders turn service results into a document; they do not query the database for figures themselves. That is why a report's values are the page's values, and why the reconciliation tests compare each file with the matching endpoint. The renderers know nothing about finance: they turn typed cells (money, millions, per share, percent, multiple, date …) into each format.
+
+Generation is synchronous, in the request: reports are small, and the owner chose no job queue. A size limit (10 MiB) bounds the work.
+
+### 16.2 Access
+
+Company and comparison reports use only public SEC data and are served in every environment. Portfolio, risk and forecast reports, and the report history, use the local-only gate of §13.2. A stored report remembers whether it is local only, so `GET /reports/{id}` and its download apply the same rule.
+
+CORS was **not** relaxed: shared deployments still allow only `GET` from the browser (§13.2). In a shared deployment, company and comparison reports can be created by a direct request or from a web app served on the API's origin. Report creation there needs rate limiting and retention first (Phase 8).
+
+### 16.3 Frontend added
+
+`features/reports/` holds the Reports page (`app/reports`): a form for any report type, the export policy, and the stored history with download, SHA-256 and a two-step delete. `ExportMenu` adds an export form to the company statements panel, the comparison, each portfolio and its risk panel, the security risk view and each forecast run. Every page is now built, so the placeholder for unbuilt modules was removed.
+
+### 16.4 Deviations from the Phase 0 plan
+
+| Plan | Implemented | Why |
+|---|---|---|
+| `POST /reports` → `202` with a job id | `201` with the finished report | Generation takes well under a second; the owner chose synchronous generation without a queue. |
+| `storage_path` to a file on disk | The bytes in `generated_reports.content`, checked against `sha256` by the database | One store to back up; a file and its checksum cannot drift apart. |
+| Exports exclude every non-redistributable source | The owner's own CSV imports are exported, labelled user-provided | Owner decision: they are the owner's data. Licensed providers (Tiingo, FRED) are still withheld. |
+
+### 16.5 End-to-end data
+
+`frontend/e2e/reports.seeded.spec.ts` uses the existing seed. It exports a company summary and a portfolio from their pages and checks the downloaded CSV against the API. It creates a comparison PDF on the Reports page and checks that a download from the history has the stored SHA-256.

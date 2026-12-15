@@ -22,17 +22,8 @@ describe("navigation", () => {
     }
   });
 
-  it("marks only built pages as available", () => {
-    expect(MODULES.filter((module) => module.available).map((module) => module.id)).toEqual([
-      "overview",
-      "companies",
-      "comparisons",
-      "portfolios",
-      "risk",
-      "forecasting",
-      "data-sources",
-      "settings",
-    ]);
+  it("marks every page as available now that reports are built", () => {
+    expect(MODULES.filter((module) => !module.available)).toEqual([]);
   });
 
   it("matches active routes", () => {

@@ -185,6 +185,8 @@ jobs:
           curl -fsS http://localhost:8000/api/v1/reference-rates | grep -q '"items":\[\]'
           curl -fsS http://localhost:8000/api/v1/forecasts/runs | grep -q '"items":\[\]'
           curl -fsS http://localhost:8000/api/v1/forecasts/models | grep -q '"holt_winters"'
+          curl -fsS http://localhost:8000/api/v1/reports/types | grep -q '"company_summary"'
+          curl -fsS http://localhost:8000/api/v1/reports | grep -q '"items":\[\]'
           curl -fsS http://localhost:3000/ > /dev/null
       - name: Install Playwright browser
         working-directory: frontend
@@ -283,7 +285,7 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-      - name: Playwright (company, portfolio, risk and forecasting flows)
+      - name: Playwright (company, portfolio, risk, forecasting and report flows)
         working-directory: frontend
         env:
           E2E_SEEDED: "1"

@@ -128,8 +128,24 @@ Delivered (details in [ARCHITECTURE.md §15](ARCHITECTURE.md#15-what-phase-6-imp
 
 **Exit criteria:** every forecast is backtested walk-forward and compared with its baselines, and the UI says when it does not beat them. **Met for SYNTHETIC filings and prices** (`backend/tests/unit/test_forecasting_core.py`, `backend/tests/api/test_forecasting.py`, `frontend/e2e/forecasting.seeded.spec.ts`). On the fixture company, Holt-Winters does **not** beat the drift baseline, and the page says so. No forecast has yet been made on real filings or prices, because no live SEC, Tiingo or FRED run has been performed (open decisions 1–4).
 
-## Phase 7 — Reporting
-CSV/XLSX/PDF for company summary, comparison, portfolio, risk and forecast. Methodology/sources/limitations appendix. Export gating by `redistribution_allowed`. Reconciliation tests.
+## Phase 7 — Reporting — built
+**Goal:** CSV, Excel and PDF exports of every analysis, whose values match the app and which carry their sources, methodology and limitations.
+
+Owner decisions for this phase (2026-12-15): **openpyxl and ReportLab** for Excel and PDF; **allow the owner's own CSV data** in exports, withholding raw values only from licensed providers that forbid redistribution; **store each file in the database** with its parameters and SHA-256, generated synchronously; **split access by data**: company and comparison reports everywhere, portfolio, risk and forecast reports and the history local only.
+
+Delivered (details in [ARCHITECTURE.md §16](ARCHITECTURE.md#16-what-phase-7-implements) and [REPORTS.md](REPORTS.md)):
+
+1. A format-neutral report document built from the same service calls as the API, for six types: company summary, comparison, portfolio, security risk, portfolio risk and forecast.
+2. Renderers: long-format CSV with unrounded values, an Excel workbook with typed and formatted cells, and a landscape PDF. All three carry the same Report, Sources, Methodology and Limitations appendix.
+3. Export gating from each source's `redistribution_allowed` and `user_provided` settings: raw Tiingo and FRED values are withheld with a note; SEC data and the owner's CSV imports are included; derived figures are always included with attribution.
+4. Formula and markup injection protection; reproducible PDF bytes.
+5. Storage and API: migration `0006` (`generated_reports`, with database checks of size and SHA-256 against the bytes); six endpoints ([API_CONTRACTS.md §8](API_CONTRACTS.md#8-phase-7-endpoints-reports-implemented)).
+6. UI: the Reports page (create, history, download, delete) and Export controls on the company, comparison, portfolio, risk and forecast views.
+7. Tests: API reconciliation of every type against its endpoint, renderer unit tests, Vitest for the screens, and a seeded Playwright flow that checks downloaded files against the API and their stored checksums.
+
+**Deviations:** `POST /reports` returns the finished report (`201`) instead of a job id (`202`); files are stored in the database instead of on disk.
+
+**Exit criteria:** exported values reconcile with the API, every report carries its sources, methodology and limitations, and raw values that may not be redistributed are left out. **Met for SYNTHETIC filings, prices, rates and forecast runs** (`backend/tests/api/test_reports.py`, `frontend/e2e/reports.seeded.spec.ts`). No report has been generated from live SEC, Tiingo or FRED data (open decisions 1–4). A shared deployment needs rate limiting and retention for report creation (Phase 8).
 
 ## Phase 8 — Production readiness
 Performance (query plans, caching), security review (threat model, dependency audit, auth hardening), deployment config, screenshots, demo environment with clearly labelled demo portfolio, documentation pass.
@@ -148,6 +164,7 @@ Performance (query plans, caching), security review (threat model, dependency au
 | Portfolio access | **Single owner, local only**; accounts deferred | Phase 4 |
 | Forecasting stack and access | **Pure Python, no new dependencies; local only** | Phase 6 |
 | Fate of `legacy/` | **Removed** after the Phase 6 comparison ([FORECASTING.md §5](FORECASTING.md#5-compared-with-the-legacy-method)); git history and [PROJECT_AUDIT.md](PROJECT_AUDIT.md) keep the record | Phase 6 |
+| Report libraries, gating, storage and access | **openpyxl and ReportLab; the owner's CSV data may be exported, Tiingo and FRED raw values are withheld; files stored in the database; company and comparison reports everywhere, the rest local only** ([REPORTS.md](REPORTS.md)) | Phase 7 |
 
 ## Open decisions
 
